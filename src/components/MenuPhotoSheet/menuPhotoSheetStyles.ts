@@ -1,0 +1,97 @@
+import { StyleSheet } from 'react-native'
+
+import { colors, fonts, radius, spacing } from '@/theme/tokens'
+
+/** Shared bottom-sheet + form styles for menu-photo submission flows. */
+export const sheetStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: colors.card,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    padding: spacing.xl,
+    gap: spacing.md,
+    maxHeight: '90%',
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.dark,
+  },
+  hint: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.mutedForeground,
+    lineHeight: 20,
+  },
+  success: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.dark,
+    lineHeight: 20,
+  },
+  preview: {
+    width: '100%',
+    height: 160,
+    borderRadius: radius.lg,
+    backgroundColor: colors.background,
+  },
+  error: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: '#B91C1C',
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  photoActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  photoActionButton: {
+    flex: 1,
+  },
+  secondaryButtonText: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.dark,
+  },
+  cancelButton: {
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+  },
+  cancelText: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.mutedForeground,
+  },
+  buttonDisabled: {
+    opacity: 0.8,
+  },
+})

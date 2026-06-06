@@ -10,6 +10,7 @@ import {
 
 import { useAuth } from '@/hooks/useAuth'
 import { getSupabaseClient } from '@/lib/supabase'
+import { DEFAULT_CITY_META, normalizeVenues, VENUE_SELECT, type VenueRow } from '@/lib/venueQuery'
 import type { VenueDetail } from '@/types/venue'
 import { logger } from '@/utils/logger'
 
@@ -21,14 +22,6 @@ export interface UseFavoritesResult {
   toggleFavorite: (venueId: string) => Promise<void>
   refetch: () => Promise<void>
 }
-
-const VENUE_SELECT = `
-  *,
-  happy_hour_slots (
-    *,
-    happy_hour_deals ( * )
-  )
-`
 
 const FavoritesContext = createContext<UseFavoritesResult | null>(null)
 
@@ -76,24 +69,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         throw venueError
       }
 
-      const normalized = (venues ?? []).map((venue) => {
-        const slots = (venue.happy_hour_slots ?? [])
-          .filter((slot) => slot.is_active && slot.data_status === 'live')
-          .map((slot) => {
-            const { happy_hour_deals, ...rest } = slot
-            return {
-              ...rest,
-              deals: [...(happy_hour_deals ?? [])].sort((a, b) => a.sort_order - b.sort_order),
-            }
-          })
-        return {
-          ...venue,
-          city: { slug: 'bend-or', name: 'Bend, OR', timezone: 'America/Los_Angeles' },
-          happy_hour_slots: slots,
-        } as VenueDetail
-      })
-
-      setFavoriteVenues(normalized)
+      setFavoriteVenues(normalizeVenues((venues ?? []) as VenueRow[], DEFAULT_CITY_META))
     } catch (error) {
       logger.error('Failed to load favorites', error)
       setFavoriteVenueIds(new Set())

@@ -1,16 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { getSupabaseClient } from '@/lib/supabase'
+import { normalizeVenues, VENUE_SELECT, type VenueRow } from '@/lib/venueQuery'
 import type { VenueDetail } from '@/types/venue'
 import { logger } from '@/utils/logger'
-
-const VENUE_SELECT = `
-  *,
-  happy_hour_slots (
-    *,
-    happy_hour_deals ( * )
-  )
-`
 
 export interface UseVenuesOptions {
   citySlug?: string
@@ -21,34 +14,6 @@ export interface UseVenuesResult {
   loading: boolean
   error: Error | null
   refetch: () => Promise<void>
-}
-
-interface VenueQueryRow {
-  happy_hour_slots?: Array<
-    VenueDetail['happy_hour_slots'][number] & {
-      happy_hour_deals?: VenueDetail['happy_hour_slots'][number]['deals']
-    }
-  >
-}
-
-function normalizeVenues(
-  rows: Array<VenueQueryRow & Omit<VenueDetail, 'city' | 'happy_hour_slots'>>,
-  city: VenueDetail['city'],
-): VenueDetail[] {
-  return rows.map((venue) => ({
-    ...venue,
-    city,
-    happy_hour_slots: (venue.happy_hour_slots ?? [])
-      .filter((slot) => slot.is_active && slot.data_status === 'live')
-      .map((slot) => {
-        const { happy_hour_deals, ...rest } = slot
-        return {
-          ...rest,
-          deals: [...(happy_hour_deals ?? [])].sort((a, b) => a.sort_order - b.sort_order),
-        }
-      })
-      .sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time)),
-  }))
 }
 
 export function useVenues(options: UseVenuesOptions = {}): UseVenuesResult {
@@ -89,12 +54,7 @@ export function useVenues(options: UseVenuesOptions = {}): UseVenuesResult {
       }
 
       const cityMeta = { slug: city.slug, name: city.name, timezone: city.timezone }
-      setVenues(
-        normalizeVenues(
-          (data ?? []) as Array<VenueQueryRow & Omit<VenueDetail, 'city' | 'happy_hour_slots'>>,
-          cityMeta,
-        ),
-      )
+      setVenues(normalizeVenues((data ?? []) as VenueRow[], cityMeta))
     } catch (caught) {
       const nextError = caught instanceof Error ? caught : new Error('Failed to load venues')
       logger.error('useVenues fetch failed', nextError)
