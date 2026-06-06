@@ -9,27 +9,23 @@ export async function handleAuthDeepLink(url: string): Promise<void> {
     return
   }
 
-  const supabase = getSupabaseClient()
-  const hashIndex = url.indexOf('#')
+  // PKCE only: redeem the single-use `code` for a session. We intentionally do
+  // not accept access/refresh tokens from the URL — a custom scheme can be
+  // triggered by any app or website, so honoring inbound tokens would let an
+  // attacker fixate the victim's session onto an attacker-controlled account.
   const queryIndex = url.indexOf('?')
-
-  if (hashIndex !== -1) {
-    const params = new URLSearchParams(url.slice(hashIndex + 1))
-    const accessToken = params.get('access_token')
-    const refreshToken = params.get('refresh_token')
-    if (accessToken && refreshToken) {
-      await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
-      return
-    }
+  if (queryIndex === -1) {
+    return
   }
 
-  if (queryIndex !== -1) {
-    const params = new URLSearchParams(url.slice(queryIndex + 1))
-    const code = params.get('code')
-    if (code) {
-      await supabase.auth.exchangeCodeForSession(code)
-    }
+  const params = new URLSearchParams(url.slice(queryIndex + 1))
+  const code = params.get('code')
+  if (!code) {
+    return
   }
+
+  const supabase = getSupabaseClient()
+  await supabase.auth.exchangeCodeForSession(code)
 }
 
 export function subscribeToAuthLinks(onError?: (error: Error) => void): () => void {

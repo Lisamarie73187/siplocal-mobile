@@ -33,6 +33,9 @@ export function getSupabaseClient(): SupabaseClient<Database> {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // PKCE keeps the auth secret in-app: callbacks deliver a single-use `code`
+      // that only this client can redeem, instead of bearer tokens in the URL.
+      flowType: 'pkce',
     },
   })
   return client
