@@ -1,45 +1,87 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { useCallback, useEffect, useState } from 'react'
+import { StatusBar, StyleSheet, View } from 'react-native'
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SplashGate } from '@/components/SplashOverlay'
+import { AppReadyProvider, useAppReady } from '@/hooks/useAppReady'
+import { AuthProvider, useAuth } from '@/hooks/useAuth'
+import { ProfileOnboardingProvider } from '@/hooks/useProfileOnboarding'
+import { UserLocationProvider } from '@/hooks/useUserLocation'
+import { FavoritesProvider } from '@/hooks/useFavorites'
+import { subscribeToAuthLinks } from '@/lib/linking'
+import { RootNavigator } from '@/navigation/RootNavigator'
+import { colors } from '@/theme/tokens'
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function ReadyNotifier({ onReady }: { onReady: () => void }) {
+  const { isReady } = useAppReady()
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+  useEffect(() => {
+    if (isReady) {
+      onReady()
+    }
+  }, [isReady, onReady])
+
+  return null
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+function AppContent({ onReady }: { onReady: () => void }) {
+  const { markNavigationReady } = useAppReady()
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+    <View style={styles.root}>
+      <ReadyNotifier onReady={onReady} />
+      <FavoritesProvider>
+        <BottomSheetModalProvider>
+          <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+          <RootNavigator onNavigationReady={markNavigationReady} />
+        </BottomSheetModalProvider>
+      </FavoritesProvider>
     </View>
-  );
+  )
+}
+
+function AppShell({ onReady }: { onReady: () => void }) {
+  const { loading: authLoading } = useAuth()
+
+  return (
+    <AppReadyProvider authLoading={authLoading}>
+      <AppContent onReady={onReady} />
+    </AppReadyProvider>
+  )
+}
+
+function App() {
+  const [isReady, setIsReady] = useState(false)
+  const [splashMounted, setSplashMounted] = useState(true)
+  const handleSplashHidden = useCallback(() => setSplashMounted(false), [])
+
+  useEffect(() => subscribeToAuthLinks(), [])
+
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <ProfileOnboardingProvider>
+            <UserLocationProvider>
+              <AppShell onReady={() => setIsReady(true)} />
+            </UserLocationProvider>
+          </ProfileOnboardingProvider>
+        </AuthProvider>
+      </SafeAreaProvider>
+      {splashMounted ? (
+        <SplashGate visible={!isReady} onHidden={handleSplashHidden} />
+      ) : null}
+    </GestureHandlerRootView>
+  )
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
+    backgroundColor: colors.background,
   },
-});
+})
 
-export default App;
+export default App

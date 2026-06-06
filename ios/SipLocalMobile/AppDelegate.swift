@@ -22,6 +22,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeFactory = factory
 
     window = UIWindow(frame: UIScreen.main.bounds)
+    window?.backgroundColor = UIColor(
+      red: 1.0,
+      green: 0.9725490196078431,
+      blue: 0.9529411764705882,
+      alpha: 1.0
+    )
 
     factory.startReactNative(
       withModuleName: "SipLocalMobile",

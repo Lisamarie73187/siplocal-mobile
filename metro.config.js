@@ -1,4 +1,8 @@
-const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const path = require('path')
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config')
+
+const projectRoot = __dirname
+const srcRoot = path.resolve(projectRoot, 'src')
 
 /**
  * Metro configuration
@@ -6,6 +10,16 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = {};
+const config = {
+  resolver: {
+    resolveRequest: (context, moduleName, platform) => {
+      if (moduleName.startsWith('@/')) {
+        const filePath = path.join(srcRoot, moduleName.slice(2))
+        return context.resolveRequest(context, filePath, platform)
+      }
+      return context.resolveRequest(context, moduleName, platform)
+    },
+  },
+}
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+module.exports = mergeConfig(getDefaultConfig(projectRoot), config)

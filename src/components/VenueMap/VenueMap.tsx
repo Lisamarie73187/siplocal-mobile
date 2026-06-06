@@ -1,0 +1,238 @@
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import Mapbox, { Camera, MapView, PointAnnotation } from '@rnmapbox/maps'
+import Config from 'react-native-config'
+
+import type { UseMapResult } from '@/hooks/useMap'
+import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
+import type { VenueDetail } from '@/types/venue'
+import { colors, pinColors } from '@/theme/tokens'
+import { getVenueMapPinStatus, type MapPinStatus } from '@/utils/happyHour'
+
+import { MapZoomControls } from './MapZoomControls'
+
+Mapbox.setAccessToken(Config.MAPBOX_TOKEN ?? '')
+
+const MIN_ZOOM = 9
+const MAX_ZOOM = 18
+const ZOOM_STEP = 1
+
+export interface VenueMapProps {
+  venues: VenueDetail[]
+  map: UseMapResult
+  viewDay: ViewDayFilter
+  loading?: boolean
+  selectedVenueId: string | null
+  onVenueSelect: (venueId: string) => void
+}
+
+function pinColor(status: MapPinStatus, isSelected: boolean): string {
+  if (isSelected) {
+    return pinColors.selected
+  }
+  if (status === 'none') {
+    return pinColors.later_tonight
+  }
+  return pinColors[status] ?? pinColors.later_tonight
+}
+
+function clampZoom(zoom: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+}
+
+interface MapVenuePinProps {
+  color: string
+  isSelected: boolean
+}
+
+function MapVenuePin({ color, isSelected }: MapVenuePinProps) {
+  if (!isSelected) {
+    return <View pointerEvents="none" style={[styles.pin, { backgroundColor: color }]} />
+  }
+
+  return (
+    <View pointerEvents="none" style={styles.pinSelectedWrap}>
+      <View style={styles.pinHalo} />
+      <View style={[styles.pin, styles.pinSelected, { backgroundColor: color }]} />
+    </View>
+  )
+}
+
+export function VenueMap({
+  venues,
+  map,
+  viewDay,
+  loading,
+  selectedVenueId,
+  onVenueSelect,
+}: VenueMapProps) {
+  const now = useMemo(() => new Date(), [])
+  const cameraRef = useRef<Camera>(null)
+  const { viewport, flyToSeq, setViewport } = map
+
+  const orderedVenues = useMemo(() => {
+    if (!selectedVenueId) {
+      return venues
+    }
+    const selected = venues.find((venue) => venue.id === selectedVenueId)
+    if (!selected) {
+      return venues
+    }
+    return [...venues.filter((venue) => venue.id !== selectedVenueId), selected]
+  }, [venues, selectedVenueId])
+
+  const applyZoom = useCallback(
+    (nextZoom: number): void => {
+      const zoomLevel = clampZoom(nextZoom)
+      cameraRef.current?.setCamera({
+        zoomLevel,
+        animationDuration: 200,
+      })
+      setViewport({ zoom: zoomLevel })
+    },
+    [setViewport],
+  )
+
+  const zoomIn = useCallback((): void => {
+    applyZoom(viewport.zoom + ZOOM_STEP)
+  }, [applyZoom, viewport.zoom])
+
+  const zoomOut = useCallback((): void => {
+    applyZoom(viewport.zoom - ZOOM_STEP)
+  }, [applyZoom, viewport.zoom])
+
+  useEffect(() => {
+    if (flyToSeq === 0) {
+      return
+    }
+    cameraRef.current?.setCamera({
+      centerCoordinate: [viewport.longitude, viewport.latitude],
+      zoomLevel: viewport.zoom,
+      animationMode: 'flyTo',
+      animationDuration: 600,
+    })
+    // Only fly when a venue selection triggers flyToVenue, not after user pinch/pan.
+  }, [flyToSeq])
+
+  if (loading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </View>
+    )
+  }
+
+  return (
+    <View style={styles.container}>
+      <MapView
+        style={styles.map}
+        styleURL={Mapbox.StyleURL.Street}
+        zoomEnabled
+        scrollEnabled
+        pitchEnabled={false}
+        rotateEnabled={false}
+        gestureSettings={{
+          pinchZoomEnabled: true,
+          pinchPanEnabled: true,
+          doubleTapToZoomInEnabled: true,
+          doubleTouchToZoomOutEnabled: true,
+          quickZoomEnabled: true,
+          panEnabled: true,
+        }}
+        onMapIdle={(state) => {
+          const center = state.properties.center
+          setViewport({
+            latitude: center[1],
+            longitude: center[0],
+            zoom: state.properties.zoom,
+          })
+        }}
+      >
+        <Camera
+          ref={cameraRef}
+          defaultSettings={{
+            centerCoordinate: [viewport.longitude, viewport.latitude],
+            zoomLevel: viewport.zoom,
+          }}
+        />
+        {orderedVenues.map((venue) => {
+          const pinStatus = getVenueMapPinStatus(
+            venue.happy_hour_slots,
+            now,
+            venue.city.timezone,
+            viewDay,
+          )
+          const isSelected = selectedVenueId === venue.id
+          const color = pinColor(pinStatus, isSelected)
+
+          return (
+            <PointAnnotation
+              key={`${venue.id}-${isSelected ? 'selected' : 'default'}`}
+              id={venue.id}
+              coordinate={[venue.lng, venue.lat]}
+              selected={isSelected}
+              onSelected={() => onVenueSelect(venue.id)}
+            >
+              <MapVenuePin color={color} isSelected={isSelected} />
+            </PointAnnotation>
+          )
+        })}
+      </MapView>
+      <MapZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  map: {
+    flex: 1,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.muted,
+  },
+  pin: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  pinSelectedWrap: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pinHalo: {
+    position: 'absolute',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 3,
+    borderColor: colors.dark,
+    backgroundColor: `${colors.mapSelected}55`,
+  },
+  pinSelected: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    shadowColor: colors.dark,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 5,
+    elevation: 6,
+  },
+})

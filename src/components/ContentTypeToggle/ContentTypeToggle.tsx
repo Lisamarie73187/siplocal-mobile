@@ -1,0 +1,86 @@
+import { Calendar, Martini } from 'lucide-react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+
+import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
+import { colors, fonts, radius } from '@/theme/tokens'
+
+export interface ContentTypeToggleProps {
+  value: DiscoveryContentType
+  onChange: (value: DiscoveryContentType) => void
+}
+
+export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
+  const happyHoursActive = value === 'happy_hours'
+  const eventsActive = value === 'events'
+
+  return (
+    <View style={styles.container}>
+      <Pressable
+        style={[styles.option, happyHoursActive && styles.optionActive]}
+        onPress={() => onChange('happy_hours')}
+        accessibilityRole="button"
+        accessibilityState={{ selected: happyHoursActive }}
+      >
+        <Martini
+          size={16}
+          color={happyHoursActive ? colors.primary : colors.mutedForeground}
+          strokeWidth={2}
+        />
+        <Text style={[styles.text, happyHoursActive && styles.textActive]}>
+          Happy Hours
+        </Text>
+      </Pressable>
+      <Pressable
+        style={[styles.option, eventsActive && styles.optionActive]}
+        onPress={() => onChange('events')}
+        accessibilityRole="button"
+        accessibilityState={{ selected: eventsActive }}
+      >
+        <Calendar
+          size={16}
+          color={eventsActive ? colors.dark : colors.mutedForeground}
+          strokeWidth={2}
+        />
+        <Text style={[styles.text, eventsActive && styles.textActive]}>Events</Text>
+      </Pressable>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    backgroundColor: colors.muted,
+    borderRadius: radius.xl,
+    padding: 3,
+    gap: 3,
+  },
+  option: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 7,
+    paddingHorizontal: 8,
+    borderRadius: radius.lg,
+    minHeight: 38,
+    gap: 5,
+  },
+  optionActive: {
+    backgroundColor: colors.card,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  text: {
+    fontFamily: fonts.heading,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.mutedForeground,
+  },
+  textActive: {
+    color: colors.dark,
+  },
+})
