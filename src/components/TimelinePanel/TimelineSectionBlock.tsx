@@ -37,6 +37,7 @@ export interface TimelineSectionBlockProps {
   nowLabel: string | null
   isLiveDay: boolean
   selectedVenueId: string | null
+  hasUserLocation: boolean
   onSelectVenue: (venueId: string) => void
 }
 
@@ -45,6 +46,7 @@ export function TimelineSectionBlock({
   nowLabel,
   isLiveDay,
   selectedVenueId,
+  hasUserLocation,
   onSelectVenue,
 }: TimelineSectionBlockProps) {
   const dotTone = getTimelineSectionDotTone(section.id)
@@ -66,6 +68,7 @@ export function TimelineSectionBlock({
             key={entry.venue.id}
             entry={entry}
             isLiveDay={isLiveDay}
+            hasUserLocation={hasUserLocation}
             selected={selectedVenueId === entry.venue.id}
             onSelect={() => onSelectVenue(entry.venue.id)}
           />

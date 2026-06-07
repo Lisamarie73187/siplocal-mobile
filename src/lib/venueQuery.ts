@@ -1,5 +1,7 @@
 import type { VenueDetail } from '@/types/venue'
 
+export { DEFAULT_CITY_META } from '@/lib/cityConfig'
+
 export const VENUE_SELECT = `
   *,
   happy_hour_slots (
@@ -7,13 +9,6 @@ export const VENUE_SELECT = `
     happy_hour_deals ( * )
   )
 `
-
-/** Default city meta for the single launch city when a venue row carries no joined city. */
-export const DEFAULT_CITY_META: VenueDetail['city'] = {
-  slug: 'bend-or',
-  name: 'Bend, OR',
-  timezone: 'America/Los_Angeles',
-}
 
 interface VenueQueryRow {
   happy_hour_slots?: Array<

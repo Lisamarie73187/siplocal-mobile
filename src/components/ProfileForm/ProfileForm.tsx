@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   error: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: '#B91C1C',
+    color: colors.danger,
     marginTop: spacing.sm,
   },
   feedback: {

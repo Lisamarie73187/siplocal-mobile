@@ -1,11 +1,8 @@
-import type { DiscoveryFiltersState, PriceFilter, StatusFilter } from '@/hooks/useDiscoveryFilters'
+import type { DiscoveryFiltersState, PriceFilter } from '@/hooks/useDiscoveryFilters'
 import type { VenueDetail } from '@/types/venue'
 import {
-  getDayOfWeekInTimezone,
   getSlotsForDay,
-  getVenueTimelinePlacementForTimeAt,
   getVenueTimelinePlacementForViewDay,
-  isViewingToday,
   resolveViewDayForSlots,
   slotMatchesDealFilter,
   slotMatchesTimeAt,
@@ -62,124 +59,6 @@ function venueHasSlotMatchingTime(
   return daySlots.some((slot) => slotMatchesTimeAt(slot, timeAtMinutes))
 }
 
-/** When false, only venues with an active happy hour (happening now) appear — plus search matches. */
-export function discoveryFiltersExpandVisibility(filters: DiscoveryFiltersState): boolean {
-  return (
-    filters.search.trim().length > 0 ||
-    filters.viewDay !== 'any' ||
-    filters.timeAtMinutes !== null ||
-    filters.statusFilters.includes('starting_soon') ||
-    filters.statusFilters.includes('later_today') ||
-    filters.deals.length > 0 ||
-    filters.venueTypes.length > 0 ||
-    filters.priceLevels.length > 0
-  )
-}
-
-function isLaterTodaySection(sectionId: string): boolean {
-  return sectionId !== 'happening_now' && sectionId !== 'starting_soon'
-}
-
-export function sectionAllowedForStatusFilters(
-  sectionId: string,
-  statusFilters: StatusFilter[],
-): boolean {
-  if (statusFilters.length === 0) {
-    return true
-  }
-  if (sectionId === 'happening_now') {
-    return statusFilters.includes('happening_now')
-  }
-  if (sectionId === 'starting_soon') {
-    return statusFilters.includes('starting_soon')
-  }
-  if (isLaterTodaySection(sectionId)) {
-    return statusFilters.includes('later_today')
-  }
-  return false
-}
-
-export interface TimelineCategoryCounts {
-  happeningNow: number
-  startingSoon: number
-  laterToday: number
-}
-
-function venueMatchesSearchAndChipFilters(
-  venue: VenueDetail,
-  filters: DiscoveryFiltersState,
-  now: Date,
-): boolean {
-  const search = filters.search.trim().toLowerCase()
-  if (search && !venueMatchesSearch(venue, search)) {
-    return false
-  }
-  if (!venueMatchesVenueType(venue, filters.venueTypes)) {
-    return false
-  }
-  if (!venueMatchesDeals(venue, filters.deals, filters.viewDay, now)) {
-    return false
-  }
-  if (!venueMatchesPriceLevels(venue, filters.priceLevels)) {
-    return false
-  }
-  return true
-}
-
-export function countTimelineCategories(
-  venues: VenueDetail[],
-  filters: DiscoveryFiltersState,
-  now: Date,
-  isLiveDay: boolean,
-): TimelineCategoryCounts {
-  if (!isLiveDay) {
-    return { happeningNow: 0, startingSoon: 0, laterToday: 0 }
-  }
-
-  const counts: TimelineCategoryCounts = {
-    happeningNow: 0,
-    startingSoon: 0,
-    laterToday: 0,
-  }
-
-  for (const venue of venues) {
-    if (!venueMatchesSearchAndChipFilters(venue, filters, now)) {
-      continue
-    }
-
-    const timeZone = venue.city.timezone
-    const placement =
-      filters.timeAtMinutes !== null
-        ? getVenueTimelinePlacementForTimeAt(
-            venue.happy_hour_slots,
-            filters.viewDay,
-            filters.timeAtMinutes,
-            now,
-            timeZone,
-          )
-        : getVenueTimelinePlacementForViewDay(
-            venue.happy_hour_slots,
-            filters.viewDay,
-            now,
-            timeZone,
-          )
-
-    if (!placement) {
-      continue
-    }
-
-    if (placement.sectionId === 'happening_now') {
-      counts.happeningNow += 1
-    } else if (placement.sectionId === 'starting_soon') {
-      counts.startingSoon += 1
-    } else {
-      counts.laterToday += 1
-    }
-  }
-
-  return counts
-}
-
 export function venueMatchesDiscoveryFilters(
   venue: VenueDetail,
   filters: DiscoveryFiltersState,
@@ -208,34 +87,14 @@ export function venueMatchesDiscoveryFilters(
   }
 
   const timeZone = venue.city.timezone
-  const today = getDayOfWeekInTimezone(now, timeZone)
-  const isLiveDay = isViewingToday(filters.viewDay, today)
-  const happeningNowActive = filters.statusFilters.includes('happening_now')
-  const viewDayForPlacement = happeningNowActive ? 'any' : filters.viewDay
-
   const placement = getVenueTimelinePlacementForViewDay(
     venue.happy_hour_slots,
-    viewDayForPlacement,
+    filters.viewDay,
     now,
     timeZone,
   )
-  if (!placement) {
-    return false
-  }
 
-  if (placement.sectionId === 'happening_now') {
-    return true
-  }
-
-  if (!discoveryFiltersExpandVisibility(filters)) {
-    return false
-  }
-
-  if (isLiveDay && filters.statusFilters.length > 0) {
-    return sectionAllowedForStatusFilters(placement.sectionId, filters.statusFilters)
-  }
-
-  return true
+  return placement !== null
 }
 
 export function countVenuesMatchingFilters(

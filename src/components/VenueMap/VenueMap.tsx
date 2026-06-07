@@ -24,16 +24,14 @@ export interface VenueMapProps {
   loading?: boolean
   selectedVenueId: string | null
   onVenueSelect: (venueId: string) => void
+  zoomControlsBottom: number
 }
 
 function pinColor(status: MapPinStatus, isSelected: boolean): string {
   if (isSelected) {
     return pinColors.selected
   }
-  if (status === 'none') {
-    return pinColors.later_tonight
-  }
-  return pinColors[status] ?? pinColors.later_tonight
+  return pinColors[status] ?? pinColors.quiet
 }
 
 function clampZoom(zoom: number): number {
@@ -65,6 +63,7 @@ export function VenueMap({
   loading,
   selectedVenueId,
   onVenueSelect,
+  zoomControlsBottom,
 }: VenueMapProps) {
   const now = useMemo(() => new Date(), [])
   const cameraRef = useRef<Camera>(null)
@@ -178,7 +177,7 @@ export function VenueMap({
           )
         })}
       </MapView>
-      <MapZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} />
+      <MapZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} bottom={zoomControlsBottom} />
     </View>
   )
 }

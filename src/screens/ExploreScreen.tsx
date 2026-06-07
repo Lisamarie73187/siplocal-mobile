@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { List } from 'lucide-react-native'
 
 import { DiscoveryHeader } from '@/components/DiscoveryHeader/DiscoveryHeader'
 import { SuggestVenueSheet } from '@/components/SuggestVenueSheet/SuggestVenueSheet'
-import { LeftTimelineDrawer } from '@/components/LeftTimelineDrawer/LeftTimelineDrawer'
+import { MapFilterDrawer } from '@/components/MapOverlay/MapFilterDrawer'
+import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
+import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
+import { MapEmptyState } from '@/components/MapOverlay/MapEmptyState'
+import { MapLegend } from '@/components/MapOverlay/MapLegend'
+import { MapVenuePeekCard } from '@/components/MapOverlay/MapVenuePeekCard'
 import { TimelinePanel } from '@/components/TimelinePanel/TimelinePanel'
 import { EventDetailContent } from '@/components/EventDetailSheet/EventDetailContent'
 import { VenueDetailContent } from '@/components/VenueDetailSheet/VenueDetailContent'
 import { VenueDetailBottomSheet } from '@/components/VenueDetailSheet/VenueDetailBottomSheet'
 import { VenueMap } from '@/components/VenueMap/VenueMap'
+import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
 import { useAppReady } from '@/hooks/useAppReady'
 import { useDiscoveryFilters } from '@/hooks/useDiscoveryFilters'
 import { useEventTimeline } from '@/hooks/useEventTimeline'
@@ -19,7 +26,7 @@ import { useMap, type MapViewport } from '@/hooks/useMap'
 import { useUserLocation } from '@/hooks/useUserLocation'
 import { useVenues } from '@/hooks/useVenues'
 import type { VenueDetail } from '@/types/venue'
-import { colors } from '@/theme/tokens'
+import { colors, radius, spacing } from '@/theme/tokens'
 import { distanceMiles, formatDistanceMiles } from '@/utils/geo'
 
 type ViewMode = 'timeline' | 'map'
@@ -36,9 +43,9 @@ export function ExploreScreen() {
   const insets = useSafeAreaInsets()
   const { markContentReady } = useAppReady()
   const { venues, loading: venuesLoading, error: venuesError, refetch: refetchVenues } =
-    useVenues({ citySlug: 'bend-or' })
+    useVenues({ citySlug: DEFAULT_CITY_SLUG })
   const { events, loading: eventsLoading, error: eventsError, refetch: refetchEvents } =
-    useEvents({ citySlug: 'bend-or' })
+    useEvents({ citySlug: DEFAULT_CITY_SLUG })
 
   useEffect(() => {
     if (!venuesLoading && !eventsLoading) {
@@ -57,11 +64,12 @@ export function ExploreScreen() {
   const { contentType } = discoveryFilters.applied
 
   const [viewMode, setViewMode] = useState<ViewMode>('timeline')
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [suggestVenueOpen, setSuggestVenueOpen] = useState(false)
+  const [peekCardHeight, setPeekCardHeight] = useState(0)
   const distanceOrigin = useMemo((): MapViewport => {
     if (userLocation) {
       return {
@@ -95,13 +103,17 @@ export function ExploreScreen() {
     [contentType, venueTimeline.filteredVenues, eventMapVenues],
   )
 
+  const carouselVenueEntries = useMemo(
+    () => venueTimeline.sections.flatMap((section) => section.entries),
+    [venueTimeline.sections],
+  )
+
   const resultCount =
     contentType === 'events'
       ? eventTimeline.filteredEvents.length
       : venueTimeline.filteredVenues.length
 
   const isLiveDay = contentType === 'events' ? eventTimeline.isLiveDay : venueTimeline.isLiveDay
-  const categoryCounts = venueTimeline.categoryCounts
   const loading = contentType === 'events' ? eventsLoading : venuesLoading
   const error = venuesError ?? eventsError
   const cityName = venues[0]?.city.name ?? events[0]?.city.name ?? 'Bend, OR'
@@ -144,6 +156,25 @@ export function ExploreScreen() {
       ),
     )
   }, [contentType, selectedEvent, selectedVenue, distanceOrigin])
+
+  const selectedVenueEntry = useMemo(() => {
+    if (!map.selectedVenueId) {
+      return null
+    }
+    return (
+      carouselVenueEntries.find((entry) => entry.venue.id === map.selectedVenueId) ?? null
+    )
+  }, [carouselVenueEntries, map.selectedVenueId])
+
+  const searchPlaceholder =
+    contentType === 'events'
+      ? 'Search events, venues, or trivia…'
+      : 'Search venues, vibes, or deals…'
+
+  const floatingControlsBottom =
+    map.selectedVenueId && contentType === 'happy_hours' && !detailOpen
+      ? peekCardHeight + spacing.md
+      : spacing.md
 
   const handleUseMyLocation = useCallback((): void => {
     clearLocationError()
@@ -204,9 +235,16 @@ export function ExploreScreen() {
         }
         return
       }
-      handleSelectVenue(venueId)
+
+      setSelectedEventId(null)
+      map.selectVenue(venueId)
+      setDetailOpen(false)
+      const venue = venues.find((v) => v.id === venueId)
+      if (venue) {
+        map.flyToVenue(venue.lat, venue.lng)
+      }
     },
-    [contentType, eventTimeline.filteredEvents, handleSelectVenue, map, selectedEventId],
+    [contentType, eventTimeline.filteredEvents, map, selectedEventId, venues],
   )
 
   const handleCloseDetail = useCallback((): void => {
@@ -240,6 +278,7 @@ export function ExploreScreen() {
     error,
     selectedVenueId: map.selectedVenueId,
     selectedEventId,
+    hasUserLocation: userLocation != null,
     filters: discoveryFilters,
     onSelectVenue: handleSelectVenue,
     onSelectEvent: handleSelectEvent,
@@ -247,40 +286,35 @@ export function ExploreScreen() {
     onRefresh: () => void handleRefresh(),
     refreshing,
     onRetry: handleRetry,
-    citySlug: 'bend-or',
+    citySlug: DEFAULT_CITY_SLUG,
     onSuggestVenue: () => setSuggestVenueOpen(true),
   }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <DiscoveryHeader
-        cityName={cityName}
-        filters={discoveryFilters}
-        resultCount={resultCount}
-        isLiveDay={isLiveDay}
-        categoryCounts={categoryCounts}
-        showMapToggle
-        isMapMode={viewMode === 'map'}
-        onToggleMap={() => {
-          setViewMode((mode) => {
-            const nextMode = mode === 'timeline' ? 'map' : 'timeline'
-            if (nextMode === 'map' && map.selectedVenueId) {
+      {viewMode === 'timeline' ? (
+        <DiscoveryHeader
+          cityName={cityName}
+          filters={discoveryFilters}
+          resultCount={resultCount}
+          showMapToggle
+          isMapMode={false}
+          onToggleMap={() => {
+            setViewMode('map')
+            if (map.selectedVenueId) {
               const venue = venues.find((item) => item.id === map.selectedVenueId)
               if (venue) {
                 map.flyToVenue(venue.lat, venue.lng)
               }
             }
-            return nextMode
-          })
-          setDrawerOpen(false)
-        }}
-        onToggleDrawer={() => setDrawerOpen((open) => !open)}
-        onUseMyLocation={handleUseMyLocation}
-        useMyLocationLoading={locatingUser}
-        useMyLocationActive={userLocation != null}
-        locationError={locationError}
-        onSuggestVenue={() => setSuggestVenueOpen(true)}
-      />
+          }}
+          onUseMyLocation={handleUseMyLocation}
+          useMyLocationLoading={locatingUser}
+          useMyLocationActive={userLocation != null}
+          locationError={locationError}
+          onSuggestVenue={() => setSuggestVenueOpen(true)}
+        />
+      ) : null}
 
       {viewMode === 'timeline' ? (
         <TimelinePanel {...timelineProps} />
@@ -293,14 +327,56 @@ export function ExploreScreen() {
             loading={loading}
             selectedVenueId={map.selectedVenueId}
             onVenueSelect={handleMapPinSelect}
+            zoomControlsBottom={floatingControlsBottom}
           />
-          <LeftTimelineDrawer
-            open={drawerOpen}
-            onOpenChange={setDrawerOpen}
-            enabled={viewMode === 'map'}
-          >
-            <TimelinePanel {...timelineProps} variant="drawer" />
-          </LeftTimelineDrawer>
+
+          {!loading && contentType === 'happy_hours' && mapVenues.length === 0 ? (
+            <View style={styles.emptyStateOverlay} pointerEvents="box-none">
+              <MapEmptyState hasActiveFilters={discoveryFilters.hasActiveFilters} />
+            </View>
+          ) : null}
+
+          {!loading ? (
+            <>
+              <View style={styles.topOverlay}>
+                <MapSearchBar
+                  search={discoveryFilters.applied.search}
+                  onChangeSearch={discoveryFilters.setSearch}
+                  placeholder={searchPlaceholder}
+                  onUseMyLocation={handleUseMyLocation}
+                  useMyLocationLoading={locatingUser}
+                  useMyLocationActive={userLocation != null}
+                  locationError={locationError}
+                />
+                <View style={styles.filtersRow}>
+                  <Pressable
+                    onPress={() => setViewMode('timeline')}
+                    style={styles.listViewButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Show list"
+                  >
+                    <List size={18} color={colors.dark} strokeWidth={2} />
+                  </Pressable>
+                  <MapFiltersPill
+                    active={filterDrawerOpen}
+                    badgeCount={discoveryFilters.chipFilterCount}
+                    onPress={() => setFilterDrawerOpen((open) => !open)}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.legendOverlay}>
+                <MapLegend vertical />
+              </View>
+
+            </>
+          ) : null}
+
+          <MapFilterDrawer
+            open={filterDrawerOpen}
+            onOpenChange={setFilterDrawerOpen}
+            filters={discoveryFilters}
+          />
         </View>
       )}
 
@@ -315,7 +391,7 @@ export function ExploreScreen() {
       ) : null}
 
       {detailOpen && contentType === 'happy_hours' && selectedVenue ? (
-        <VenueDetailBottomSheet onClose={handleCloseDetail}>
+        <VenueDetailBottomSheet key={selectedVenue.id} onClose={handleCloseDetail}>
           <VenueDetailContent
             venue={selectedVenue}
             viewDay={discoveryFilters.applied.viewDay}
@@ -324,8 +400,30 @@ export function ExploreScreen() {
         </VenueDetailBottomSheet>
       ) : null}
 
+      {!detailOpen &&
+      viewMode === 'map' &&
+      contentType === 'happy_hours' &&
+      selectedVenue ? (
+        <View
+          style={styles.peekCardOverlay}
+          onLayout={(event) => setPeekCardHeight(event.nativeEvent.layout.height)}
+        >
+          <MapVenuePeekCard
+            venue={selectedVenue}
+            distanceLabel={userLocation ? selectedDistanceLabel : undefined}
+            hhWindow={selectedVenueEntry?.hhWindow}
+            dealChips={selectedVenueEntry?.dealChips}
+            badgeTone={selectedVenueEntry?.badgeTone ?? 'scheduled'}
+            badgeLabel={selectedVenueEntry?.badgeLabel ?? ''}
+            isLiveDay={isLiveDay}
+            onDetails={() => setDetailOpen(true)}
+            onDismiss={() => map.clearSelection()}
+          />
+        </View>
+      ) : null}
+
       <SuggestVenueSheet
-        citySlug="bend-or"
+        citySlug={DEFAULT_CITY_SLUG}
         visible={suggestVenueOpen}
         onClose={() => setSuggestVenueOpen(false)}
       />
@@ -341,5 +439,55 @@ const styles = StyleSheet.create({
   mapContainer: {
     flex: 1,
     position: 'relative',
+  },
+  topOverlay: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.lg,
+    right: spacing.lg,
+    gap: spacing.sm,
+    zIndex: 12,
+  },
+  filtersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  listViewButton: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.lg,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  legendOverlay: {
+    position: 'absolute',
+    left: spacing.lg,
+    bottom: spacing.lg,
+    zIndex: 10,
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+  },
+  peekCardOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+  },
+  emptyStateOverlay: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    top: '40%',
+    zIndex: 8,
   },
 })

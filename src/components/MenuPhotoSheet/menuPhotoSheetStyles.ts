@@ -6,7 +6,7 @@ import { colors, fonts, radius, spacing } from '@/theme/tokens'
 export const sheetStyles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -44,7 +44,7 @@ export const sheetStyles = StyleSheet.create({
   error: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: '#B91C1C',
+    color: colors.danger,
   },
   primaryButton: {
     backgroundColor: colors.primary,

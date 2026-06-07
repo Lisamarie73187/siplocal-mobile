@@ -46,7 +46,7 @@ export function TimelineEmptyVenueSuggest({
         <View style={styles.suggestSection}>
           <Text style={styles.suggestPrompt}>Are you not seeing the venue?</Text>
           <Pressable onPress={handleSuggestPress} accessibilityRole="button">
-            <Text style={styles.suggestLink}>Suggest a venue for review</Text>
+            <Text style={styles.suggestLink}>Know a Spot? Let us know.</Text>
           </Pressable>
         </View>
       </View>

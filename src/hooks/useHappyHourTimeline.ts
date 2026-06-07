@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import { DEFAULT_TIMEZONE } from '@/lib/cityConfig'
 import type { DiscoveryFiltersState } from '@/hooks/useDiscoveryFilters'
 import type { VenueDetail } from '@/types/venue'
-import {
-  countTimelineCategories,
-  sectionAllowedForStatusFilters,
-  type TimelineCategoryCounts,
-  venueMatchesDiscoveryFilters,
-} from '@/utils/discoveryFilters'
+import { getDealChipsForVenuePanel } from '@/utils/dealChips'
+import { venueMatchesDiscoveryFilters } from '@/utils/discoveryFilters'
 import { distanceMiles, formatDistanceMiles } from '@/utils/geo'
 import {
   getDayName,
@@ -23,6 +20,7 @@ export interface TimelineVenueEntry {
   distanceLabel: string
   hhWindow: string
   dealSummary: string
+  dealChips: string[]
   badgeTone: 'open' | 'soon' | 'scheduled'
   badgeLabel: string
   emphasis: boolean
@@ -44,9 +42,6 @@ export interface UseHappyHourTimelineOptions {
 
 export interface UseHappyHourTimelineResult {
   sections: TimelineSection[]
-  happeningNowCount: number
-  startingSoonCount: number
-  categoryCounts: TimelineCategoryCounts
   nowLabel: string
   viewDayLabel: string
   isLiveDay: boolean
@@ -59,7 +54,7 @@ export function useHappyHourTimeline(
   const { venues, filters, origin } = options
   const [now, setNow] = useState(() => new Date())
 
-  const timeZone = venues[0]?.city.timezone ?? 'America/Los_Angeles'
+  const timeZone = venues[0]?.city.timezone ?? DEFAULT_TIMEZONE
   const today = getDayOfWeekInTimezone(now, timeZone)
   const isLiveDay = isViewingToday(filters.viewDay, today)
 
@@ -130,6 +125,13 @@ export function useHappyHourTimeline(
               venue.happy_hour_slots.length > 0
                 ? getDealSummaryForSlot(venue.happy_hour_slots, venue.happy_hour_slots[0])
                 : '',
+            dealChips: getDealChipsForVenuePanel(
+              venue.happy_hour_slots,
+              venue.happy_hour_slots[0] ?? null,
+              now,
+              venue.city.timezone,
+              4,
+            ),
             badgeTone: 'scheduled',
             badgeLabel: 'Search match',
             emphasis: false,
@@ -138,18 +140,18 @@ export function useHappyHourTimeline(
         continue
       }
 
-      if (
-        isLiveDay &&
-        !sectionAllowedForStatusFilters(placement.sectionId, filters.statusFilters)
-      ) {
-        continue
-      }
-
       const entry: TimelineVenueEntry = {
         venue,
         distanceLabel,
         hhWindow: placement.hhWindow,
         dealSummary: getDealSummaryForSlot(venue.happy_hour_slots, placement.focusSlot),
+        dealChips: getDealChipsForVenuePanel(
+          venue.happy_hour_slots,
+          placement.focusSlot,
+          now,
+          venue.city.timezone,
+          4,
+        ),
         badgeTone: placement.badgeTone,
         badgeLabel: placement.badgeLabel,
         emphasis: isLiveDay && placement.sectionId === 'happening_now',
@@ -194,32 +196,8 @@ export function useHappyHourTimeline(
     return sorted
   }, [filteredVenues, filters, now, origin, isLiveDay, searchQuery])
 
-  const happeningNowCount = useMemo(
-    () =>
-      isLiveDay
-        ? (sections.find((section) => section.id === 'happening_now')?.entries.length ?? 0)
-        : 0,
-    [sections, isLiveDay],
-  )
-
-  const startingSoonCount = useMemo(
-    () =>
-      isLiveDay
-        ? (sections.find((section) => section.id === 'starting_soon')?.entries.length ?? 0)
-        : 0,
-    [sections, isLiveDay],
-  )
-
-  const categoryCounts = useMemo(
-    () => countTimelineCategories(venues, filters, now, isLiveDay),
-    [venues, filters, now, isLiveDay],
-  )
-
   return {
     sections,
-    happeningNowCount,
-    startingSoonCount,
-    categoryCounts,
     nowLabel,
     viewDayLabel,
     isLiveDay,

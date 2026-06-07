@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import type { EventTimelineSection } from '@/hooks/useEventTimeline'
 import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
 import type { DiscoveryContentType, UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
+import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 
 import { TimelineEmptyVenueSuggest } from '@/components/TimelineEmptyVenueSuggest/TimelineEmptyVenueSuggest'
@@ -20,6 +21,7 @@ export interface TimelinePanelProps {
   error?: Error | null
   selectedVenueId: string | null
   selectedEventId: string | null
+  hasUserLocation: boolean
   filters: UseDiscoveryFiltersResult
   onSelectVenue: (venueId: string) => void
   onSelectEvent: (eventId: string, venueId: string) => void
@@ -48,6 +50,7 @@ export function TimelinePanel({
   error,
   selectedVenueId,
   selectedEventId,
+  hasUserLocation,
   filters,
   onSelectVenue,
   onSelectEvent,
@@ -56,7 +59,7 @@ export function TimelinePanel({
   refreshing,
   onRetry,
   variant = 'default',
-  citySlug = 'bend-or',
+  citySlug = DEFAULT_CITY_SLUG,
   onSuggestVenue,
 }: TimelinePanelProps) {
   const isDrawer = variant === 'drawer'
@@ -133,6 +136,7 @@ export function TimelinePanel({
               nowLabel={section.id === 'happening_now' && isLiveDay ? nowLabel : null}
               isLiveDay={isLiveDay}
               selectedVenueId={selectedVenueId}
+              hasUserLocation={hasUserLocation}
               onSelectVenue={onSelectVenue}
             />
           ))}

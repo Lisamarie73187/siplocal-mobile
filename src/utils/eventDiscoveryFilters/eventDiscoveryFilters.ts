@@ -1,10 +1,9 @@
-import type { DiscoveryFiltersState, StatusFilter } from '@/hooks/useDiscoveryFilters'
+import type { DiscoveryFiltersState } from '@/hooks/useDiscoveryFilters'
 import type { EventDetail } from '@/types/event'
 import {
   eventMatchesTimeAt,
   getEventTimelinePlacement,
   isEventOnViewDay,
-  isViewingTodayForEvents,
 } from '@/utils/eventTime'
 import { venueMatchesVenueType } from '@/utils/venueType'
 function eventMatchesSearch(event: EventDetail, query: string): boolean {
@@ -44,33 +43,6 @@ function eventVenueMatchesType(
   )
 }
 
-function sectionAllowedForEventStatus(
-  sectionId: string,
-  statusFilters: StatusFilter[],
-): boolean {
-  if (statusFilters.length === 0) {
-    return true
-  }
-  if (sectionId === 'happening_now') {
-    return statusFilters.includes('happening_now')
-  }
-  if (sectionId === 'starting_soon') {
-    return statusFilters.includes('starting_soon')
-  }
-  return false
-}
-
-export function eventDiscoveryFiltersExpandVisibility(filters: DiscoveryFiltersState): boolean {
-  return (
-    filters.search.trim().length > 0 ||
-    filters.viewDay !== 'any' ||
-    filters.timeAtMinutes !== null ||
-    filters.statusFilters.includes('starting_soon') ||
-    filters.venueTypes.length > 0 ||
-    filters.priceLevels.length > 0
-  )
-}
-
 export function eventMatchesDiscoveryFilters(
   event: EventDetail,
   filters: DiscoveryFiltersState,
@@ -105,27 +77,11 @@ export function eventMatchesDiscoveryFilters(
     return true
   }
 
-  const isLiveDay = isViewingTodayForEvents(filters.viewDay, now, timeZone)
-  const happeningNowActive = filters.statusFilters.includes('happening_now')
-  const viewDay = happeningNowActive ? 'any' : filters.viewDay
-
+  const viewDay = filters.viewDay
   if (viewDay !== 'any' && !isEventOnViewDay(event, viewDay, now, timeZone)) {
     return false
   }
 
   const placement = getEventTimelinePlacement(event, viewDay, now, timeZone)
-
-  if (!placement) {
-    return false
-  }
-
-  if (!eventDiscoveryFiltersExpandVisibility(filters)) {
-    return placement.sectionId === 'happening_now'
-  }
-
-  if (isLiveDay && filters.statusFilters.length > 0) {
-    return sectionAllowedForEventStatus(placement.sectionId, filters.statusFilters)
-  }
-
-  return true
+  return placement !== null
 }

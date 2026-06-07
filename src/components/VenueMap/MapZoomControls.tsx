@@ -5,11 +5,12 @@ import { colors, fonts, radius, spacing } from '@/theme/tokens'
 export interface MapZoomControlsProps {
   onZoomIn: () => void
   onZoomOut: () => void
+  bottom: number
 }
 
-export function MapZoomControls({ onZoomIn, onZoomOut }: MapZoomControlsProps) {
+export function MapZoomControls({ onZoomIn, onZoomOut, bottom }: MapZoomControlsProps) {
   return (
-    <View style={styles.container} pointerEvents="box-none">
+    <View style={[styles.container, { bottom }]} pointerEvents="box-none">
       <Pressable
         style={styles.button}
         onPress={onZoomIn}
@@ -34,7 +35,6 @@ const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     right: spacing.lg,
-    top: spacing.lg,
     gap: spacing.sm,
     zIndex: 10,
   },

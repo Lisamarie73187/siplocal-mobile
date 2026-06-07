@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: '#B91C1C',
+    color: colors.danger,
     lineHeight: 20,
   },
   statusTextInfo: {

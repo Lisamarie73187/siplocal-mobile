@@ -16,6 +16,15 @@ export function getVenueDisplaySubtitle(venue: VenueDetail): string {
   return 'Happy hour spot'
 }
 
+/** Address for display — drops a trailing ZIP code and country segment, e.g. "USA". */
+export function getVenueShortAddress(addressLine1: string): string {
+  return addressLine1
+    .replace(/,?\s*(united states( of america)?|usa|us)\s*$/i, '')
+    .replace(/,?\s*\d{5}(-\d{4})?\s*$/, '')
+    .trim()
+    .replace(/,\s*$/, '')
+}
+
 /** Raw description stored on the venue row (owner preview). */
 export function getStoredVenueDescription(description: string | null | undefined): string | null {
   const trimmed = description?.trim()

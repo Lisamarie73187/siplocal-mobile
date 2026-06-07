@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
 import { getSupabaseClient } from '@/lib/supabase'
 import type { EventDetail, EventVenueSummary } from '@/types/event'
 import { logger } from '@/utils/logger'
@@ -70,7 +71,7 @@ function normalizeEvents(
 }
 
 export function useEvents(options: UseEventsOptions = {}): UseEventsResult {
-  const citySlug = options.citySlug ?? 'bend-or'
+  const citySlug = options.citySlug ?? DEFAULT_CITY_SLUG
   const [events, setEvents] = useState<EventDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
 import { getSupabaseClient } from '@/lib/supabase'
 import { normalizeVenues, VENUE_SELECT, type VenueRow } from '@/lib/venueQuery'
 import type { VenueDetail } from '@/types/venue'
@@ -17,7 +18,7 @@ export interface UseVenuesResult {
 }
 
 export function useVenues(options: UseVenuesOptions = {}): UseVenuesResult {
-  const citySlug = options.citySlug ?? 'bend-or'
+  const citySlug = options.citySlug ?? DEFAULT_CITY_SLUG
   const [venues, setVenues] = useState<VenueDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)

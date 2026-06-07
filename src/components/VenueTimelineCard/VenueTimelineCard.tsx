@@ -1,3 +1,4 @@
+import { Clock, MapPin, Navigation } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
@@ -5,12 +6,13 @@ import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { isStartsInBadgeLabel } from '@/utils/happyHour'
-import { getVenueDisplaySubtitle } from '@/utils/venueDisplay'
+import { getVenueShortAddress } from '@/utils/venueDisplay'
 
 export interface VenueTimelineCardProps {
   entry: TimelineVenueEntry
   selected?: boolean
   isLiveDay: boolean
+  hasUserLocation: boolean
   onSelect: () => void
 }
 
@@ -18,13 +20,13 @@ export function VenueTimelineCard({
   entry,
   selected,
   isLiveDay,
+  hasUserLocation,
   onSelect,
 }: VenueTimelineCardProps) {
-  const { venue, hhWindow, badgeTone, badgeLabel, emphasis } = entry
+  const { venue, hhWindow, dealChips, badgeTone, badgeLabel, emphasis, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge =
     !isOpenNow && badgeLabel && (!isStartsInBadgeLabel(badgeLabel) || isLiveDay)
-  const subtitle = getVenueDisplaySubtitle(venue)
 
   return (
     <Pressable
@@ -43,9 +45,6 @@ export function VenueTimelineCard({
             <Text style={styles.name}>{venue.name}</Text>
             <VenuePriceLevel level={venue.price_level} />
           </View>
-          <Text style={styles.subtitle} numberOfLines={2}>
-            {subtitle}
-          </Text>
         </View>
         {isOpenNow ? (
           <NowBadge />
@@ -70,12 +69,37 @@ export function VenueTimelineCard({
 
       <View style={styles.metaRow}>
         {hhWindow ? (
-          <Text style={styles.metaItem}>🕐 {hhWindow}</Text>
+          <View style={styles.metaItemRow}>
+            <Clock size={13} color={colors.secondary} strokeWidth={2} />
+            <Text style={[styles.metaItem, styles.metaItemTime]}>{hhWindow}</Text>
+          </View>
         ) : null}
-        <Text style={styles.metaItem} numberOfLines={2}>
-          📍 {venue.address_line1}
-        </Text>
+        {hasUserLocation ? (
+          <View style={styles.metaItemRow}>
+            <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={styles.metaItem} numberOfLines={1}>
+              {distanceLabel} away
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.metaItemRow}>
+            <MapPin size={13} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={styles.metaItem} numberOfLines={2}>
+              {getVenueShortAddress(venue.address_line1)}
+            </Text>
+          </View>
+        )}
       </View>
+
+      {dealChips.length > 0 ? (
+        <View style={styles.chipRow}>
+          {dealChips.map((chip) => (
+            <View key={chip} style={styles.chip}>
+              <Text style={styles.chipText}>{chip}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </Pressable>
   )
 }
@@ -123,13 +147,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.dark,
   },
-  subtitle: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    color: colors.mutedForeground,
-    marginTop: 4,
-    lineHeight: 20,
-  },
   badge: {
     backgroundColor: colors.muted,
     paddingHorizontal: 10,
@@ -154,9 +171,38 @@ const styles = StyleSheet.create({
   metaRow: {
     gap: 6,
   },
+  metaItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   metaItem: {
+    flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 14,
     color: colors.mutedForeground,
+  },
+  metaItemTime: {
+    color: colors.secondary,
+    fontWeight: '600',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  chip: {
+    backgroundColor: `${colors.primary}14`,
+    borderWidth: 1,
+    borderColor: `${colors.primary}30`,
+    borderRadius: radius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  chipText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.dark,
   },
 })

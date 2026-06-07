@@ -151,6 +151,7 @@ export type MapPinStatus =
   | 'happening_now'
   | 'starting_soon'
   | 'later_tonight'
+  | 'quiet'
   | 'other_day'
   | 'none'
 
@@ -158,9 +159,12 @@ export const MAP_PIN_STATUS_PRIORITY: Record<MapPinStatus, number> = {
   happening_now: 3,
   starting_soon: 2,
   later_tonight: 1,
+  quiet: 1,
   other_day: 1,
   none: 0,
 }
+
+const QUIET_PIN_MINUTES = 5 * 60
 
 export function getVenueMapPinStatus(
   slots: HappyHourSlot[],
@@ -184,6 +188,12 @@ export function getVenueMapPinStatus(
   }
   if (placement.sectionId === 'starting_soon') {
     return 'starting_soon'
+  }
+  if (
+    placement.minutesUntilStart !== null &&
+    placement.minutesUntilStart > QUIET_PIN_MINUTES
+  ) {
+    return 'quiet'
   }
   return 'later_tonight'
 }

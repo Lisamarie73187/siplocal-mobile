@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { VenueDetailContent } from '@/components/VenueDetailSheet/VenueDetailContent'
+import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
 import { useDiscoveryFilters } from '@/hooks/useDiscoveryFilters'
 import { useVenues } from '@/hooks/useVenues'
 import type { RootStackParamList } from '@/navigation/types'
@@ -14,7 +15,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'VenueDetail'>
 export function VenueDetailScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets()
   const { venueId } = route.params
-  const { venues, loading } = useVenues({ citySlug: 'bend-or' })
+  const { venues, loading } = useVenues({ citySlug: DEFAULT_CITY_SLUG })
   const { applied } = useDiscoveryFilters()
 
   const venue = useMemo(

@@ -1,9 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Navigation } from 'lucide-react-native'
+import { List, Map, Navigation } from 'lucide-react-native'
 
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
-import type { TimelineCategoryCounts } from '@/utils/discoveryFilters'
 
 import { DiscoveryFilterBar } from './DiscoveryFilterBar'
 
@@ -11,12 +10,9 @@ export interface DiscoveryHeaderProps {
   cityName: string
   filters: UseDiscoveryFiltersResult
   resultCount: number
-  isLiveDay: boolean
-  categoryCounts: TimelineCategoryCounts
   showMapToggle?: boolean
   isMapMode?: boolean
   onToggleMap?: () => void
-  onToggleDrawer?: () => void
   onUseMyLocation?: () => void
   useMyLocationLoading?: boolean
   useMyLocationActive?: boolean
@@ -28,12 +24,9 @@ export function DiscoveryHeader({
   cityName,
   filters,
   resultCount,
-  isLiveDay,
-  categoryCounts,
   showMapToggle,
   isMapMode,
   onToggleMap,
-  onToggleDrawer,
   onUseMyLocation,
   useMyLocationLoading = false,
   useMyLocationActive = false,
@@ -52,14 +45,18 @@ export function DiscoveryHeader({
       <View style={styles.topRow}>
         <Text style={styles.cityName}>{cityName}</Text>
         <View style={styles.headerActions}>
-          {isMapMode && onToggleDrawer ? (
-            <Pressable onPress={onToggleDrawer} style={styles.mapButton} accessibilityLabel="Open timeline">
-              <Text style={styles.mapButtonText}>≡</Text>
-            </Pressable>
-          ) : null}
           {showMapToggle && onToggleMap ? (
-            <Pressable onPress={onToggleMap} style={styles.mapButton}>
-              <Text style={styles.mapButtonText}>{isMapMode ? 'List' : 'Map'}</Text>
+            <Pressable
+              onPress={onToggleMap}
+              style={styles.mapButton}
+              accessibilityRole="button"
+              accessibilityLabel={isMapMode ? 'Show list' : 'Show map'}
+            >
+              {isMapMode ? (
+                <List size={18} color={colors.dark} strokeWidth={2} />
+              ) : (
+                <Map size={18} color={colors.dark} strokeWidth={2} />
+              )}
             </Pressable>
           ) : null}
         </View>
@@ -117,8 +114,6 @@ export function DiscoveryHeader({
       <DiscoveryFilterBar
         filters={filters}
         resultCount={resultCount}
-        isLiveDay={isLiveDay}
-        categoryCounts={categoryCounts}
         onSuggestVenue={onSuggestVenue}
       />
     </View>
@@ -144,20 +139,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   mapButton: {
+    width: 36,
+    height: 36,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.lg,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    minHeight: 34,
+    alignItems: 'center',
     justifyContent: 'center',
-  },
-  mapButtonText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.dark,
   },
   cityName: {
     flex: 1,
@@ -226,7 +215,7 @@ const styles = StyleSheet.create({
   locationError: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: '#B91C1C',
+    color: colors.danger,
     marginTop: -2,
   },
 })

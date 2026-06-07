@@ -1,10 +1,12 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Clock, Globe, MapPin, Navigation, Phone, Share2 } from 'lucide-react-native'
+import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext } from 'react'
 
 import { FavoriteButton } from '@/components/FavoriteButton/FavoriteButton'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
+import { VenueInfoCorrection } from '@/components/VenueInfoCorrection/VenueInfoCorrection'
 import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import { VenueTrustFooter } from '@/components/VenueTrustFooter/VenueTrustFooter'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
@@ -13,7 +15,7 @@ import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { getDealChipsForVenuePanel } from '@/utils/dealChips'
 import { formatHappyHourWindow } from '@/utils/happyHour'
 import { groupHappyHourSlotsForDisplay } from '@/utils/happyHourSchedule'
-import { getVenueDisplaySubtitle } from '@/utils/venueDisplay'
+import { getVenueDisplaySubtitle, getVenueShortAddress } from '@/utils/venueDisplay'
 import { getVenueOverlayStatusForVenue } from '@/utils/venueOverlayStatus'
 import { formatVenueWebsiteUrl, openVenueDirections } from '@/utils/venueLinks'
 import { getVenueTrustMeta } from '@/utils/venueTrust'
@@ -47,12 +49,33 @@ export function VenueDetailContent({
   )
   const hhWindow = placement?.hhWindow ?? null
   const subtitle = getVenueDisplaySubtitle(venue)
+  const shortAddress = getVenueShortAddress(venue.address_line1)
   const isOpenNow = pinStatus === 'happening_now'
   const showStartsInPill = isLiveDay && pinStatus === 'starting_soon'
   const trustMeta = getVenueTrustMeta(venue, placement?.focusSlot)
   const scheduleGroups = groupHappyHourSlotsForDisplay(venue.happy_hour_slots)
   const websiteUrl = venue.website_url?.trim() ? formatVenueWebsiteUrl(venue.website_url) : null
+  const phoneNumber = venue.phone?.trim() || null
   const sheetScroll = useContext(VenueDetailSheetScrollContext)
+
+  const handleShare = (): void => {
+    const details = [`${venue.name} — ${shortAddress}`, hhWindow ? `🕐 ${hhWindow}` : null]
+      .filter(Boolean)
+      .join('\n')
+    const message = websiteUrl ? `${details}\n${websiteUrl}` : details
+
+    void Share.share(
+      Platform.OS === 'ios' && websiteUrl
+        ? { message: details, url: websiteUrl, title: venue.name }
+        : { message, title: venue.name },
+    )
+  }
+
+  const handleCall = (): void => {
+    if (phoneNumber) {
+      void Linking.openURL(`tel:${phoneNumber}`)
+    }
+  }
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -78,7 +101,17 @@ export function VenueDetailContent({
               <VenuePriceLevel level={venue.price_level} />
             </View>
           </View>
-          <FavoriteButton venueId={venue.id} />
+          <View style={styles.headerActions}>
+            <FavoriteButton venueId={venue.id} />
+            <Pressable
+              onPress={handleShare}
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel={`Share ${venue.name}`}
+            >
+              <Share2 size={18} color={colors.dark} strokeWidth={2} />
+            </Pressable>
+          </View>
         </View>
         <Text style={styles.subtitle}>{subtitle}</Text>
         <View style={styles.badges}>
@@ -95,16 +128,65 @@ export function VenueDetailContent({
             <Text style={styles.distance}>{distanceLabel}</Text>
           ) : null}
         </View>
+        <View style={styles.info}>
+          {hhWindow ? (
+            <View style={styles.infoRow}>
+              <Clock size={13} color={colors.secondary} strokeWidth={2} />
+              <Text style={[styles.infoText, styles.hhWindow]}>{hhWindow}</Text>
+            </View>
+          ) : null}
+          <View style={styles.infoRow}>
+            <MapPin size={13} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={styles.infoText}>{shortAddress}</Text>
+          </View>
+        </View>
       </View>
 
-      <View style={styles.info}>
-        {hhWindow ? <Text style={styles.hhWindow}>🕐 {hhWindow}</Text> : null}
-        <Text style={styles.address}>📍 {venue.address_line1}</Text>
+      <View style={styles.actionRow}>
+        <Pressable
+          style={styles.actionChip}
+          onPress={() => void openVenueDirections(venue)}
+          accessibilityRole="button"
+          accessibilityLabel="Get directions"
+        >
+          <Navigation size={16} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.actionChipText} numberOfLines={1}>
+            Directions
+          </Text>
+        </Pressable>
+
+        {phoneNumber ? (
+          <Pressable
+            style={styles.actionChip}
+            onPress={handleCall}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${venue.name}`}
+          >
+            <Phone size={16} color={colors.primary} strokeWidth={2} />
+            <Text style={styles.actionChipText} numberOfLines={1}>
+              Call
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {websiteUrl ? (
+          <Pressable
+            style={styles.actionChip}
+            onPress={() => void Linking.openURL(websiteUrl)}
+            accessibilityRole="button"
+            accessibilityLabel={`Open website for ${venue.name}`}
+          >
+            <Globe size={16} color={colors.primary} strokeWidth={2} />
+            <Text style={styles.actionChipText} numberOfLines={1}>
+              Website
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {dealChips.length > 0 ? (
         <View style={styles.specials}>
-          <Text style={styles.sectionLabel}>SPECIALS</Text>
+          <Text style={styles.sectionLabel}>DEALS</Text>
           <View style={styles.chipRow}>
             {dealChips.map((chip) => (
               <View key={chip} style={styles.chip}>
@@ -114,13 +196,6 @@ export function VenueDetailContent({
           </View>
         </View>
       ) : null}
-
-      <Pressable
-        style={styles.directionsButton}
-        onPress={() => void openVenueDirections(venue)}
-      >
-        <Text style={styles.directionsText}>Get directions</Text>
-      </Pressable>
 
       <View style={styles.schedule}>
         <Text style={styles.sectionLabel}>HAPPY HOUR SCHEDULE</Text>
@@ -144,16 +219,20 @@ export function VenueDetailContent({
         )}
       </View>
 
-      <VenueTrustFooter meta={trustMeta} venueId={venue.id} />
+      <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
 
-      {websiteUrl ? (
-        <Pressable
-          style={styles.websiteButton}
-          onPress={() => void Linking.openURL(websiteUrl)}
-        >
-          <Text style={styles.websiteText}>Website</Text>
-        </Pressable>
-      ) : null}
+      <View style={styles.correctionSection}>
+        <Text style={styles.correctionTitle}>Help keep the good times accurate</Text>
+        <Text style={styles.correctionHint}>
+          Spot a happy hour that&apos;s changed or missing? You could be the hero this venue
+          needs.
+        </Text>
+        <VenueInfoCorrection
+          venueId={venue.id}
+          triggerLabel="Spill the Tea"
+          triggerTextStyle={styles.correctionTriggerText}
+        />
+      </View>
     </Animated.ScrollView>
   )
 
@@ -182,9 +261,22 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  iconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    backgroundColor: colors.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   titleBlock: {
     flex: 1,
@@ -241,19 +333,26 @@ const styles = StyleSheet.create({
   info: {
     gap: 6,
   },
-  hhWindow: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.primary,
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  address: {
+  infoText: {
+    flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 14,
     color: colors.mutedForeground,
   },
+  hhWindow: {
+    fontWeight: '600',
+    color: colors.secondary,
+  },
   specials: {
     gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.lg,
   },
   sectionLabel: {
     fontFamily: fonts.body,
@@ -281,19 +380,28 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.dark,
   },
-  directionsButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    minHeight: 44,
-    justifyContent: 'center',
+  actionRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
-  directionsText: {
+  actionChip: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: colors.muted,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 44,
+  },
+  actionChipText: {
+    flexShrink: 1,
     fontFamily: fonts.body,
-    fontSize: 15,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: colors.dark,
   },
   schedule: {
     borderTopWidth: 1,
@@ -326,19 +434,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mutedForeground,
   },
-  websiteButton: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
+  correctionSection: {
     alignItems: 'center',
-    minHeight: 44,
-    justifyContent: 'center',
+    gap: spacing.xs,
+    backgroundColor: `${colors.goldenPeach}1F`,
+    borderWidth: 1,
+    borderColor: `${colors.goldenPeach}55`,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
   },
-  websiteText: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontWeight: '600',
+  correctionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 16,
+    fontWeight: '700',
     color: colors.dark,
+    textAlign: 'center',
+  },
+  correctionHint: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.mutedForeground,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  correctionTriggerText: {
+    fontSize: 15,
   },
 })

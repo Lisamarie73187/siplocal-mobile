@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import { DEFAULT_TIMEZONE } from '@/lib/cityConfig'
 import type { DiscoveryFiltersState } from '@/hooks/useDiscoveryFilters'
 import type { EventDetail } from '@/types/event'
 import { eventMatchesDiscoveryFilters } from '@/utils/eventDiscoveryFilters'
@@ -34,8 +35,6 @@ export interface UseEventTimelineOptions {
 
 export interface UseEventTimelineResult {
   sections: EventTimelineSection[]
-  happeningNowCount: number
-  startingSoonCount: number
   nowLabel: string
   isLiveDay: boolean
   filteredEvents: EventDetail[]
@@ -45,7 +44,7 @@ export function useEventTimeline(options: UseEventTimelineOptions): UseEventTime
   const { events, filters, origin } = options
   const [now, setNow] = useState(() => new Date())
 
-  const timeZone = events[0]?.city.timezone ?? 'America/Los_Angeles'
+  const timeZone = events[0]?.city.timezone ?? DEFAULT_TIMEZONE
   const isLiveDay = isViewingTodayForEvents(filters.viewDay, now, timeZone)
 
   useEffect(() => {
@@ -104,17 +103,6 @@ export function useEventTimeline(options: UseEventTimelineOptions): UseEventTime
         continue
       }
 
-      if (
-        isLiveDay &&
-        filters.statusFilters.length > 0 &&
-        ((placement.sectionId === 'happening_now' &&
-          !filters.statusFilters.includes('happening_now')) ||
-          (placement.sectionId === 'starting_soon' &&
-            !filters.statusFilters.includes('starting_soon')))
-      ) {
-        continue
-      }
-
       const entry: TimelineEventEntry = {
         event,
         distanceLabel,
@@ -163,26 +151,8 @@ export function useEventTimeline(options: UseEventTimelineOptions): UseEventTime
     return sorted
   }, [filteredEvents, filters, now, origin, isLiveDay, searchQuery, timeZone])
 
-  const happeningNowCount = useMemo(
-    () =>
-      isLiveDay
-        ? (sections.find((section) => section.id === 'happening_now')?.entries.length ?? 0)
-        : 0,
-    [sections, isLiveDay],
-  )
-
-  const startingSoonCount = useMemo(
-    () =>
-      isLiveDay
-        ? (sections.find((section) => section.id === 'starting_soon')?.entries.length ?? 0)
-        : 0,
-    [sections, isLiveDay],
-  )
-
   return {
     sections,
-    happeningNowCount,
-    startingSoonCount,
     nowLabel,
     isLiveDay,
     filteredEvents,

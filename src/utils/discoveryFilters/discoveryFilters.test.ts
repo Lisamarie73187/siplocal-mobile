@@ -4,11 +4,7 @@ import { DEFAULT_FILTERS } from '@/hooks/useDiscoveryFilters'
 import type { HappyHourSlot } from '@/types/venue'
 import type { VenueDetail } from '@/types/venue'
 
-import {
-  countTimelineCategories,
-  sectionAllowedForStatusFilters,
-  venueMatchesDiscoveryFilters,
-} from './discoveryFilters'
+import { venueMatchesDiscoveryFilters } from './discoveryFilters'
 import {
   getVenueTimelinePlacement,
   getVenueTimelinePlacementForTimeAt,
@@ -112,7 +108,7 @@ describe('discoveryFilters default visibility', () => {
     expect(matches).toBe(true)
   })
 
-  it('excludes later-tonight venues when only live status filters are on', () => {
+  it('includes later-tonight venues by default (no status filtering)', () => {
     const testVenue = venue([slot({ day_of_week: 1, start_time: '21:30', end_time: '23:00' })])
     const placement = getVenueTimelinePlacement(
       testVenue.happy_hour_slots,
@@ -122,49 +118,13 @@ describe('discoveryFilters default visibility', () => {
     expect(placement?.sectionId).toBe('later_tonight')
 
     const matches = venueMatchesDiscoveryFilters(testVenue, DEFAULT_FILTERS, mondaySevenPm)
+    expect(matches).toBe(true)
+  })
+
+  it('excludes venues with no happy hour placement for the viewed day', () => {
+    const testVenue = venue([slot({ day_of_week: 2, start_time: '16:00', end_time: '18:00' })])
+    const matches = venueMatchesDiscoveryFilters(testVenue, DEFAULT_FILTERS, mondaySevenPm)
     expect(matches).toBe(false)
-  })
-
-  it('includes starting-soon venues when that status filter is on', () => {
-    const testVenue = venue([slot({ day_of_week: 1, start_time: '19:30', end_time: '21:00' })])
-    const matches = venueMatchesDiscoveryFilters(
-      testVenue,
-      { ...DEFAULT_FILTERS, statusFilters: ['starting_soon'] },
-      mondaySevenPm,
-    )
-    expect(matches).toBe(true)
-  })
-
-  it('includes later-tonight venues when later_today status filter is on', () => {
-    const testVenue = venue([slot({ day_of_week: 1, start_time: '21:30', end_time: '23:00' })])
-    const matches = venueMatchesDiscoveryFilters(
-      testVenue,
-      { ...DEFAULT_FILTERS, statusFilters: ['later_today'] },
-      mondaySevenPm,
-    )
-    expect(matches).toBe(true)
-  })
-
-  it('allows later-tonight sections when later_today is selected', () => {
-    expect(sectionAllowedForStatusFilters('later_tonight', ['later_today'])).toBe(true)
-    expect(sectionAllowedForStatusFilters('later_tonight', ['happening_now'])).toBe(false)
-  })
-})
-
-describe('countTimelineCategories', () => {
-  const mondaySevenPm = new Date('2026-06-01T19:00:00-07:00')
-
-  it('counts venues in each live-day category', () => {
-    const venues = [
-      venue([slot({ day_of_week: 1, start_time: '16:00', end_time: '21:00' })]),
-      venue([slot({ id: '2', day_of_week: 1, start_time: '19:30', end_time: '21:00' })]),
-      venue([slot({ id: '3', day_of_week: 1, start_time: '21:30', end_time: '23:00' })]),
-    ]
-
-    const counts = countTimelineCategories(venues, DEFAULT_FILTERS, mondaySevenPm, true)
-    expect(counts.happeningNow).toBe(1)
-    expect(counts.startingSoon).toBe(1)
-    expect(counts.laterToday).toBe(1)
   })
 })
 

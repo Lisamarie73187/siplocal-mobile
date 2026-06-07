@@ -6,14 +6,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
 
 import { colors, radius, spacing } from '@/theme/tokens'
 
 import { VenueDetailSheetScrollContext } from './VenueDetailSheetScrollContext'
 
-const SHEET_HEIGHT_RATIO = 0.92
-const SHEET_TOP_OFFSET = 100
+const SHEET_HEIGHT_RATIO = 0.96
+const SHEET_TOP_OFFSET = 56
 
 export interface VenueDetailBottomSheetProps {
   onClose: () => void
@@ -72,10 +73,10 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
         dragStartY.value = translateY.value
       })
       .onUpdate((event) => {
-        if (event.translationY <= 0) {
+        if (requireScrollTop && scrollY.value > 0 && event.translationY > 0) {
           return
         }
-        if (requireScrollTop && scrollY.value > 0) {
+        if (event.translationY <= 0) {
           return
         }
         translateY.value = Math.min(hiddenOffset.value, dragStartY.value + event.translationY)
@@ -94,9 +95,7 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
   }))
 
   return (
-    <VenueDetailSheetScrollContext.Provider
-      value={{ scrollY, nativeScrollGesture }}
-    >
+    <VenueDetailSheetScrollContext.Provider value={{ scrollY, nativeScrollGesture }}>
       <View
         style={StyleSheet.absoluteFill}
         pointerEvents="box-none"
@@ -106,9 +105,7 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
 
         {sheetHeight ? (
           <GestureDetector gesture={sheetPanGesture}>
-            <Animated.View
-              style={[styles.sheet, { height: sheetHeight }, sheetStyle]}
-            >
+            <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetStyle]}>
               <GestureDetector gesture={handlePanGesture}>
                 <View style={styles.handleRow}>
                   <View style={styles.handle} />

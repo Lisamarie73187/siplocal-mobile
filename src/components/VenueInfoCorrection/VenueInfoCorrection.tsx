@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text } from 'react-native'
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  type StyleProp,
+  type TextStyle,
+} from 'react-native'
 
 import {
   PhotoActionButtons,
@@ -14,9 +22,15 @@ import { colors, fonts } from '@/theme/tokens'
 
 export interface VenueInfoCorrectionProps {
   venueId: string
+  triggerLabel?: string
+  triggerTextStyle?: StyleProp<TextStyle>
 }
 
-export function VenueInfoCorrection({ venueId }: VenueInfoCorrectionProps) {
+export function VenueInfoCorrection({
+  venueId,
+  triggerLabel = 'Is this information incorrect?',
+  triggerTextStyle,
+}: VenueInfoCorrectionProps) {
   const { user, loading: authLoading } = useAuth()
   const { photoPayload, previewUri, submitting, submitted, error, pickPhoto, submit } =
     useMenuPhotoSubmission()
@@ -53,7 +67,7 @@ export function VenueInfoCorrection({ venueId }: VenueInfoCorrectionProps) {
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button">
-        <Text style={styles.trigger}>Is this information incorrect?</Text>
+        <Text style={[styles.trigger, triggerTextStyle]}>{triggerLabel}</Text>
       </Pressable>
 
       <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
