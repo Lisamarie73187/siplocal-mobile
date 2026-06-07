@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Modal, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native'
 
 import { sheetStyles } from './menuPhotoSheetStyles'
 
@@ -13,9 +13,20 @@ export interface SheetModalProps {
 export function SheetModal({ visible, onRequestClose, children }: SheetModalProps) {
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onRequestClose}>
-      <View style={sheetStyles.overlay}>
-        <View style={sheetStyles.sheet}>{children}</View>
-      </View>
+      <KeyboardAvoidingView
+        style={sheetStyles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={sheetStyles.sheet}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={sheetStyles.sheetContent}
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }

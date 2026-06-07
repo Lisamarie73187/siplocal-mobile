@@ -13,9 +13,11 @@ export const sheetStyles = StyleSheet.create({
     backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    maxHeight: '90%',
+  },
+  sheetContent: {
     padding: spacing.xl,
     gap: spacing.md,
-    maxHeight: '90%',
   },
   title: {
     fontFamily: fonts.heading,
