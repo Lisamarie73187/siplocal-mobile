@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import type { DayOfWeek } from '@/types/venue'
-import type { VenueTypeFilter } from '@/utils/venueType'
+import type { AmenityFilter, VenueTypeFilter } from '@/utils/venueType'
 
 export type ViewDayFilter = 'any' | DayOfWeek
 export type DealFilter = 'drinks' | 'food'
@@ -19,6 +19,7 @@ export interface DiscoveryFiltersState {
   deals: DealFilter[]
   venueTypes: VenueTypeFilter[]
   priceLevels: PriceFilter[]
+  amenities: AmenityFilter[]
 }
 
 export interface UseDiscoveryFiltersResult {
@@ -34,6 +35,7 @@ export interface UseDiscoveryFiltersResult {
   toggleAppliedDeal: (deal: DealFilter) => void
   toggleAppliedVenueType: (type: VenueTypeFilter) => void
   toggleAppliedPriceLevel: (priceLevel: PriceFilter) => void
+  toggleAppliedAmenity: (amenity: AmenityFilter) => void
   clearAllFilters: () => void
   chipFilterCount: number
   hasActiveFilters: boolean
@@ -47,6 +49,7 @@ export const DEFAULT_FILTERS: DiscoveryFiltersState = {
   deals: [],
   venueTypes: [],
   priceLevels: [],
+  amenities: [],
 }
 
 function cloneFilters(filters: DiscoveryFiltersState): DiscoveryFiltersState {
@@ -55,11 +58,17 @@ function cloneFilters(filters: DiscoveryFiltersState): DiscoveryFiltersState {
     deals: [...filters.deals],
     venueTypes: [...filters.venueTypes],
     priceLevels: [...filters.priceLevels],
+    amenities: [...filters.amenities],
   }
 }
 
 function countChipFilters(filters: DiscoveryFiltersState): number {
-  return filters.deals.length + filters.venueTypes.length + filters.priceLevels.length
+  return (
+    filters.deals.length +
+    filters.venueTypes.length +
+    filters.priceLevels.length +
+    filters.amenities.length
+  )
 }
 
 function hasAnyActiveFilters(filters: DiscoveryFiltersState): boolean {
@@ -70,7 +79,8 @@ function hasAnyActiveFilters(filters: DiscoveryFiltersState): boolean {
     filters.timeAtMinutes !== null ||
     filters.deals.length > 0 ||
     filters.venueTypes.length > 0 ||
-    filters.priceLevels.length > 0
+    filters.priceLevels.length > 0 ||
+    filters.amenities.length > 0
   )
 }
 
@@ -105,6 +115,7 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
 
       if (contentType === 'events') {
         next.deals = []
+        next.amenities = []
       }
 
       return next
@@ -150,6 +161,15 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
     })
   }, [])
 
+  const toggleAppliedAmenity = useCallback((amenity: AmenityFilter): void => {
+    setApplied((current) => {
+      const amenities = current.amenities.includes(amenity)
+        ? current.amenities.filter((item) => item !== amenity)
+        : [...current.amenities, amenity]
+      return { ...current, amenities }
+    })
+  }, [])
+
   const clearAllFilters = useCallback((): void => {
     setApplied(cloneFilters(DEFAULT_FILTERS))
     setIsFiltersExpanded(false)
@@ -172,6 +192,7 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
     toggleAppliedDeal,
     toggleAppliedVenueType,
     toggleAppliedPriceLevel,
+    toggleAppliedAmenity,
     clearAllFilters,
     chipFilterCount,
     hasActiveFilters,

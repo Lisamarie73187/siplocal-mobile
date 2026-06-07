@@ -3,6 +3,10 @@ import type { EventType } from '@/types/event'
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   trivia: 'Trivia',
   live_music: 'Live music',
+  game_night: 'Game night',
+  comedy: 'Comedy',
+  sports: 'Sports',
+  nightlife: 'Nightlife',
   special: 'Special',
   other: 'Event',
 }

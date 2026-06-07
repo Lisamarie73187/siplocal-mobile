@@ -7,6 +7,7 @@ import {
   DEAL_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VENUE_TYPE_FILTER_OPTIONS,
+  VIBE_FILTER_OPTIONS,
 } from '@/components/FilterChip/filterConfig'
 import { LeftTimelineDrawer } from '@/components/LeftTimelineDrawer/LeftTimelineDrawer'
 import { DayTimeControls } from '@/components/TimelineFilters/DayTimeControls'
@@ -30,6 +31,7 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
     toggleAppliedDeal,
     toggleAppliedVenueType,
     toggleAppliedPriceLevel,
+    toggleAppliedAmenity,
     clearAllFilters,
     hasActiveFilters,
   } = filters
@@ -80,6 +82,14 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
           activeValues={applied.venueTypes}
           onToggle={toggleAppliedVenueType}
         />
+        {showHappyHourFilters ? (
+          <FilterChipGroup
+            label="VIBES"
+            options={VIBE_FILTER_OPTIONS}
+            activeValues={applied.amenities}
+            onToggle={toggleAppliedAmenity}
+          />
+        ) : null}
         <FilterChipGroup
           label="PRICE"
           options={PRICE_FILTER_OPTIONS}

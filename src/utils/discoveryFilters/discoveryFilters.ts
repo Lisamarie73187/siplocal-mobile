@@ -7,7 +7,7 @@ import {
   slotMatchesDealFilter,
   slotMatchesTimeAt,
 } from '@/utils/happyHour'
-import { venueMatchesVenueType } from '@/utils/venueType'
+import { venueMatchesAmenities, venueMatchesVenueType } from '@/utils/venueType'
 
 function venueMatchesSearch(venue: VenueDetail, query: string): boolean {
   const slotSummaries = venue.happy_hour_slots
@@ -69,6 +69,9 @@ export function venueMatchesDiscoveryFilters(
     return false
   }
   if (!venueMatchesVenueType(venue, filters.venueTypes)) {
+    return false
+  }
+  if (!venueMatchesAmenities(venue, filters.amenities)) {
     return false
   }
   if (!venueMatchesDeals(venue, filters.deals, filters.viewDay, now)) {

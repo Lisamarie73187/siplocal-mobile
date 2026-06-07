@@ -1,3 +1,4 @@
+import { Calendar, Clock, MapPin } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
@@ -13,7 +14,7 @@ export interface EventTimelineCardProps {
 }
 
 export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCardProps) {
-  const { event, badgeTone, badgeLabel } = entry
+  const { event, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge = !isOpenNow && badgeLabel
   const dateLabel = formatEventDateLabel(event)
@@ -28,12 +29,18 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
     >
       <View style={styles.topRow}>
         <View style={styles.content}>
-          <View style={styles.timeRow}>
-            {dateLabel ? <Text style={styles.dateText}>📅 {dateLabel}</Text> : null}
-            <Text style={styles.timeText}>🕐 {timeLabel}</Text>
-          </View>
           <Text style={styles.title}>{event.title}</Text>
           <Text style={styles.venueName}>{event.venue.name}</Text>
+          {dateLabel ? (
+            <View style={styles.metaItemRow}>
+              <Calendar size={14} color={colors.mutedForeground} strokeWidth={2} />
+              <Text style={styles.dateText}>{dateLabel}</Text>
+            </View>
+          ) : null}
+          <View style={styles.metaItemRow}>
+            <Clock size={14} color={colors.secondary} strokeWidth={2.25} />
+            <Text style={styles.timeText}>{timeLabel}</Text>
+          </View>
           {event.description?.trim() ? (
             <Text style={styles.description} numberOfLines={2}>
               {event.description}
@@ -49,7 +56,16 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
         ) : null}
       </View>
       <View style={styles.footer}>
-        <Text style={styles.address}>📍 {event.venue.address_line1}</Text>
+        <View style={styles.distanceSlot}>
+          {distanceLabel ? (
+            <View style={styles.distanceRow}>
+              <MapPin size={14} color={colors.mutedForeground} strokeWidth={2} />
+              <Text style={styles.address} numberOfLines={1}>
+                {distanceLabel}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <View style={styles.typePill}>
           <Text style={styles.typeText}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
@@ -81,23 +97,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  timeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  dateText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.dark,
-  },
-  timeText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    color: colors.mutedForeground,
-  },
   title: {
     fontFamily: fonts.heading,
     fontSize: 16,
@@ -109,6 +108,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mutedForeground,
     marginTop: 4,
+  },
+  metaItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.xs,
+  },
+  dateText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.dark,
+  },
+  timeText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.secondary,
   },
   description: {
     fontFamily: fonts.body,
@@ -131,15 +148,23 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  distanceSlot: {
+    flex: 1,
+    minWidth: 0,
+  },
+  distanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   address: {
     fontFamily: fonts.body,
     fontSize: 12,
     color: colors.mutedForeground,
-    flex: 1,
   },
   typePill: {
     backgroundColor: colors.muted,

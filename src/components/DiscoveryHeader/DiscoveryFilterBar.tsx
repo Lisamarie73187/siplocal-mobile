@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { ContentTypeToggle } from '@/components/ContentTypeToggle/ContentTypeToggle'
 import { FilterChipGroup } from '@/components/FilterChip/FilterChipGroup'
@@ -7,6 +7,7 @@ import {
   DEAL_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VENUE_TYPE_FILTER_OPTIONS,
+  VIBE_FILTER_OPTIONS,
 } from '@/components/FilterChip/filterConfig'
 import { DayTimeControls } from '@/components/TimelineFilters/DayTimeControls'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
@@ -38,6 +39,7 @@ export function DiscoveryFilterBar({
     toggleAppliedDeal,
     toggleAppliedVenueType,
     toggleAppliedPriceLevel,
+    toggleAppliedAmenity,
     setContentType,
   } = filters
 
@@ -98,26 +100,41 @@ export function DiscoveryFilterBar({
 
       {isFiltersExpanded ? (
         <View style={styles.expandedPanel}>
-          {showHappyHourFilters ? (
+          <ScrollView
+            style={styles.expandedPanelScroll}
+            contentContainerStyle={styles.expandedPanelContent}
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+          >
+            {showHappyHourFilters ? (
+              <FilterChipGroup
+                label="DEAL TYPE"
+                options={DEAL_FILTER_OPTIONS}
+                activeValues={applied.deals}
+                onToggle={toggleAppliedDeal}
+              />
+            ) : null}
             <FilterChipGroup
-              label="DEAL TYPE"
-              options={DEAL_FILTER_OPTIONS}
-              activeValues={applied.deals}
-              onToggle={toggleAppliedDeal}
+              label="VENUE TYPE"
+              options={VENUE_TYPE_FILTER_OPTIONS}
+              activeValues={applied.venueTypes}
+              onToggle={toggleAppliedVenueType}
             />
-          ) : null}
-          <FilterChipGroup
-            label="VENUE TYPE"
-            options={VENUE_TYPE_FILTER_OPTIONS}
-            activeValues={applied.venueTypes}
-            onToggle={toggleAppliedVenueType}
-          />
-          <FilterChipGroup
-            label="PRICE"
-            options={PRICE_FILTER_OPTIONS}
-            activeValues={applied.priceLevels}
-            onToggle={toggleAppliedPriceLevel}
-          />
+            {showHappyHourFilters ? (
+              <FilterChipGroup
+                label="VIBES"
+                options={VIBE_FILTER_OPTIONS}
+                activeValues={applied.amenities}
+                onToggle={toggleAppliedAmenity}
+              />
+            ) : null}
+            <FilterChipGroup
+              label="PRICE"
+              options={PRICE_FILTER_OPTIONS}
+              activeValues={applied.priceLevels}
+              onToggle={toggleAppliedPriceLevel}
+            />
+          </ScrollView>
         </View>
       ) : null}
     </View>
@@ -193,6 +210,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    maxHeight: 470,
+  },
+  expandedPanelScroll: {
+    flexGrow: 0,
+  },
+  expandedPanelContent: {
     padding: spacing.md,
     gap: spacing.md,
   },

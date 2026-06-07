@@ -1,6 +1,6 @@
 import type { DealFilter, PriceFilter } from '@/hooks/useDiscoveryFilters'
-import type { VenueTypeFilter } from '@/utils/venueType'
-import { VENUE_TYPE_EMOJI, VENUE_TYPE_LABELS } from '@/utils/venueType'
+import type { AmenityFilter, VenueTypeFilter } from '@/utils/venueType'
+import { AMENITY_FILTER_LABELS, VENUE_TYPE_EMOJI, VENUE_TYPE_LABELS } from '@/utils/venueType'
 
 export interface FilterOption<T extends string = string> {
   id: T
@@ -26,3 +26,25 @@ export const PRICE_FILTER_OPTIONS: FilterOption<PriceFilter>[] = [
   { id: '$$', label: '$$' },
   { id: '$$$', label: '$$$' },
 ]
+
+const VIBE_FILTER_EMOJI: Partial<Record<AmenityFilter, string>> = {
+  patio: '🌿',
+  dog_friendly: '🐶',
+  family_friendly: '👨‍👩‍👧',
+  group_friendly: '🎉',
+  tvs: '📺',
+}
+
+const VIBE_FILTER_IDS: AmenityFilter[] = [
+  'patio',
+  'dog_friendly',
+  'family_friendly',
+  'group_friendly',
+  'tvs',
+]
+
+export const VIBE_FILTER_OPTIONS: FilterOption<AmenityFilter>[] = VIBE_FILTER_IDS.map((id) => ({
+  id,
+  label: AMENITY_FILTER_LABELS[id],
+  emoji: VIBE_FILTER_EMOJI[id],
+}))

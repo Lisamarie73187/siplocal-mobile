@@ -10,6 +10,7 @@ import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
 import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
 import { MapEmptyState } from '@/components/MapOverlay/MapEmptyState'
 import { MapLegend } from '@/components/MapOverlay/MapLegend'
+import { MapEventPeekCard } from '@/components/MapOverlay/MapEventPeekCard'
 import { MapVenuePeekCard } from '@/components/MapOverlay/MapVenuePeekCard'
 import { TimelinePanel } from '@/components/TimelinePanel/TimelinePanel'
 import { EventDetailContent } from '@/components/EventDetailSheet/EventDetailContent'
@@ -172,7 +173,9 @@ export function ExploreScreen() {
       : 'Search venues, vibes, or deals…'
 
   const floatingControlsBottom =
-    map.selectedVenueId && contentType === 'happy_hours' && !detailOpen
+    !detailOpen &&
+    ((contentType === 'happy_hours' && map.selectedVenueId) ||
+      (contentType === 'events' && selectedEvent))
       ? peekCardHeight + spacing.md
       : spacing.md
 
@@ -230,7 +233,7 @@ export function ExploreScreen() {
         if (eventAtVenue) {
           setSelectedEventId(eventAtVenue.id)
           map.selectVenue(venueId)
-          setDetailOpen(true)
+          setDetailOpen(false)
           map.flyToVenue(eventAtVenue.venue.lat, eventAtVenue.venue.lng)
         }
         return
@@ -418,6 +421,23 @@ export function ExploreScreen() {
             isLiveDay={isLiveDay}
             onDetails={() => setDetailOpen(true)}
             onDismiss={() => map.clearSelection()}
+          />
+        </View>
+      ) : null}
+
+      {!detailOpen && viewMode === 'map' && contentType === 'events' && selectedEvent ? (
+        <View
+          style={styles.peekCardOverlay}
+          onLayout={(event) => setPeekCardHeight(event.nativeEvent.layout.height)}
+        >
+          <MapEventPeekCard
+            event={selectedEvent}
+            distanceLabel={userLocation ? selectedDistanceLabel : undefined}
+            onDetails={() => setDetailOpen(true)}
+            onDismiss={() => {
+              setSelectedEventId(null)
+              map.clearSelection()
+            }}
           />
         </View>
       ) : null}

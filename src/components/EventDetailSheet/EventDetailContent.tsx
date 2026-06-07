@@ -1,12 +1,14 @@
-import { Calendar, Clock, MapPin } from 'lucide-react-native'
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Calendar, Clock, Globe, Heart, Navigation, Phone, Share2 } from 'lucide-react-native'
+import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 
+import { EventInfoCorrection } from '@/components/EventInfoCorrection/EventInfoCorrection'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import { VenueTrustFooter } from '@/components/VenueTrustFooter/VenueTrustFooter'
 import { VenueDetailSheetScrollContext } from '@/components/VenueDetailSheet/VenueDetailSheetScrollContext'
+import { useFavorites } from '@/hooks/useFavorites'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { EventDetail } from '@/types/event'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
@@ -37,7 +39,30 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
   const websiteUrl = event.venue.website_url?.trim()
     ? formatVenueWebsiteUrl(event.venue.website_url)
     : null
+  const phoneNumber = event.venue.phone?.trim() || null
   const sheetScroll = useContext(VenueDetailSheetScrollContext)
+  const { isFavorite, toggleFavorite } = useFavorites()
+  const favorited = isFavorite(event.venue.id)
+  const [correctionOpen, setCorrectionOpen] = useState(false)
+
+  const handleCall = (): void => {
+    if (phoneNumber) {
+      void Linking.openURL(`tel:${phoneNumber}`)
+    }
+  }
+
+  const handleShare = (): void => {
+    const details = [`${event.title} — ${event.venue.name}`, dateLabel, timeLabel]
+      .filter(Boolean)
+      .join('\n')
+    const message = websiteUrl ? `${details}\n${websiteUrl}` : details
+
+    void Share.share(
+      Platform.OS === 'ios' && websiteUrl
+        ? { message: details, url: websiteUrl, title: event.title }
+        : { message, title: event.title },
+    )
+  }
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (scrollEvent) => {
@@ -56,68 +81,127 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
       bounces={sheetScroll != null}
     >
       <View style={styles.header}>
-        {(isOpenNow || showStatusPill || distanceLabel) && (
-          <View style={styles.badges}>
-            {isOpenNow ? (
-              <NowBadge label={placement?.badgeLabel} />
-            ) : showStatusPill ? (
-              <View style={styles.statusBadge}>
-                <Text style={styles.statusText}>{placement.badgeLabel}</Text>
-              </View>
-            ) : null}
-            {distanceLabel ? <Text style={styles.distance}>{distanceLabel}</Text> : null}
-          </View>
-        )}
-
-        <View style={styles.scheduleBlock}>
-          {dateLabel ? (
-            <View style={styles.scheduleRow}>
-              <Calendar size={16} color={colors.secondary} strokeWidth={2} />
-              <Text style={styles.scheduleText}>{dateLabel}</Text>
-            </View>
-          ) : null}
-          <View style={styles.scheduleRow}>
-            <Clock size={16} color={colors.secondary} strokeWidth={2} />
-            <Text style={styles.scheduleText}>{timeLabel}</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>{event.title}</Text>
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={() => void toggleFavorite(event.venue.id)}
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel={favorited ? 'Remove from favorites' : 'Add to favorites'}
+              accessibilityState={{ selected: favorited }}
+            >
+              <Heart
+                size={18}
+                color={favorited ? colors.primary : colors.dark}
+                fill={favorited ? colors.primary : 'transparent'}
+                strokeWidth={2}
+              />
+            </Pressable>
+            <Pressable
+              onPress={handleShare}
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel={`Share ${event.title}`}
+            >
+              <Share2 size={18} color={colors.dark} strokeWidth={2} />
+            </Pressable>
           </View>
         </View>
-      </View>
-
-      <View style={styles.main}>
-        <Text style={styles.title}>{event.title}</Text>
         <Text style={styles.venueName}>{event.venue.name}</Text>
         {event.description?.trim() ? (
           <Text style={styles.description}>{event.description.trim()}</Text>
         ) : null}
       </View>
 
-      <View style={styles.meta}>
-        <View style={styles.addressRow}>
-          <MapPin size={14} color={colors.secondary} strokeWidth={2} />
-          <Text style={styles.address}>{event.venue.address_line1}</Text>
+      <View style={styles.scheduleBlock}>
+        <View style={styles.badges}>
+          {isOpenNow ? (
+            <NowBadge label={placement?.badgeLabel} />
+          ) : showStatusPill ? (
+            <View style={styles.statusBadge}>
+              <Text style={styles.statusText}>{placement.badgeLabel}</Text>
+            </View>
+          ) : null}
+          {distanceLabel ? <Text style={styles.distance}>{distanceLabel}</Text> : null}
+        </View>
+        {dateLabel ? (
+          <View style={styles.scheduleRow}>
+            <Calendar size={16} color={colors.dark} strokeWidth={2} />
+            <Text style={styles.scheduleText}>{dateLabel}</Text>
+          </View>
+        ) : null}
+        <View style={styles.scheduleRow}>
+          <Clock size={16} color={colors.secondary} strokeWidth={2} />
+          <Text style={[styles.scheduleText, styles.scheduleTime]}>{timeLabel}</Text>
         </View>
         <View style={styles.typePill}>
           <Text style={styles.typeText}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
       </View>
 
-      <Pressable
-        style={styles.directionsButton}
-        onPress={() => void openVenueDirections(event.venue)}
-      >
-        <Text style={styles.directionsText}>Get directions</Text>
-      </Pressable>
+      <View style={styles.actionRow}>
+        <Pressable
+          style={styles.actionChip}
+          onPress={() => void openVenueDirections(event.venue)}
+          accessibilityRole="button"
+          accessibilityLabel="Get directions"
+        >
+          <Navigation size={16} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.actionChipText} numberOfLines={1}>
+            Directions
+          </Text>
+        </Pressable>
+
+        {phoneNumber ? (
+          <Pressable
+            style={styles.actionChip}
+            onPress={handleCall}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${event.venue.name}`}
+          >
+            <Phone size={16} color={colors.primary} strokeWidth={2} />
+            <Text style={styles.actionChipText} numberOfLines={1}>
+              Call
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {websiteUrl ? (
+          <Pressable
+            style={styles.actionChip}
+            onPress={() => void Linking.openURL(websiteUrl)}
+            accessibilityRole="button"
+            accessibilityLabel={`Open website for ${event.venue.name}`}
+          >
+            <Globe size={16} color={colors.primary} strokeWidth={2} />
+            <Text style={styles.actionChipText} numberOfLines={1}>
+              Website
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       <VenueTrustFooter meta={trustMeta} />
 
-      {websiteUrl ? (
-        <Pressable
-          style={styles.websiteButton}
-          onPress={() => void Linking.openURL(websiteUrl)}
-        >
-          <Text style={styles.websiteText}>Website</Text>
+      <View style={styles.correctionSection}>
+        <Text style={styles.correctionTitle}>Got the inside scoop?</Text>
+        <Text style={styles.correctionHint}>
+          Help the fellow locals keep the good times fresh.
+        </Text>
+        <Pressable onPress={() => setCorrectionOpen(true)} accessibilityRole="button">
+          <Text style={styles.correctionLink}>Fill us in</Text>
         </Pressable>
-      ) : null}
+      </View>
+
+      <EventInfoCorrection
+        visible={correctionOpen}
+        onClose={() => setCorrectionOpen(false)}
+        eventId={event.id}
+        venueId={event.venue.id}
+        venueName={event.venue.name}
+        eventTitle={event.title}
+      />
     </Animated.ScrollView>
   )
 
@@ -142,7 +226,50 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   header: {
-    gap: spacing.md,
+    gap: spacing.xs,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  title: {
+    flex: 1,
+    fontFamily: fonts.heading,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.dark,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: -4,
+  },
+  iconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    backgroundColor: colors.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  venueName: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.mutedForeground,
+  },
+  description: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.mutedForeground,
+    lineHeight: 20,
+    marginTop: spacing.xs,
+  },
+  scheduleBlock: {
+    gap: spacing.sm,
   },
   badges: {
     flexDirection: 'row',
@@ -168,9 +295,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.mutedForeground,
   },
-  scheduleBlock: {
-    gap: spacing.sm,
-  },
   scheduleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -182,42 +306,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.dark,
   },
-  main: {
-    gap: spacing.xs,
-  },
-  title: {
-    fontFamily: fonts.heading,
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.dark,
-  },
-  venueName: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.mutedForeground,
-  },
-  description: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    color: colors.mutedForeground,
-    lineHeight: 20,
-    marginTop: spacing.xs,
-  },
-  meta: {
-    gap: spacing.sm,
-  },
-  addressRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  address: {
-    flex: 1,
-    fontFamily: fonts.body,
-    fontSize: 14,
-    color: colors.mutedForeground,
-    lineHeight: 20,
+  scheduleTime: {
+    color: colors.secondary,
   },
   typePill: {
     alignSelf: 'flex-start',
@@ -232,33 +322,57 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.dark,
   },
-  directionsButton: {
-    backgroundColor: colors.secondary,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    minHeight: 44,
-    justifyContent: 'center',
+  actionRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
-  directionsText: {
+  actionChip: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: colors.muted,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 44,
+  },
+  actionChipText: {
+    flexShrink: 1,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.dark,
+  },
+  correctionSection: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: `${colors.goldenPeach}1F`,
+    borderWidth: 1,
+    borderColor: `${colors.goldenPeach}55`,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+  },
+  correctionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.dark,
+    textAlign: 'center',
+  },
+  correctionHint: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.mutedForeground,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  correctionLink: {
     fontFamily: fonts.body,
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  websiteButton: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  websiteText: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.dark,
+    color: colors.primary,
+    textDecorationLine: 'underline',
   },
 })
