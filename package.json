@@ -12,6 +12,7 @@
     "test:utils": "vitest run",
     "test:jest": "jest",
     "db:types": "WEB_ROOT=../SipLocal MOBILE_ROOT=. bash scripts/sync-db-types.sh",
+    "db:types:local": "WEB_ROOT=../SipLocal MOBILE_ROOT=. bash scripts/sync-db-types.sh --local",
     "sync:splash": "bash scripts/sync-splash.sh"
   },
   "dependencies": {
