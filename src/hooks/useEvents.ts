@@ -31,8 +31,9 @@ const EVENT_SELECT = `
     lat,
     lng,
     price_level,
-    venue_type,
+    venue_types,
     website_url,
+    phone,
     last_verified_at,
     last_scraped_at
   )

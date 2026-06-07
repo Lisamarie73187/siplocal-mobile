@@ -7,11 +7,27 @@ export type VenueTypeFilter = VenueType
 export type AmenityFilter =
   | 'patio'
   | 'dog_friendly'
+  | 'family_friendly'
+  | 'group_friendly'
+  | 'tvs'
   | 'live_music'
   | 'sports'
   | 'fire_pit'
   | 'games'
   | 'food_available'
+
+export const AMENITY_FILTER_LABELS: Record<AmenityFilter, string> = {
+  patio: 'Patio vibes',
+  dog_friendly: 'Dog friendly',
+  family_friendly: 'Family friendly',
+  group_friendly: 'Group friendly',
+  tvs: 'Has TVs',
+  live_music: 'Live music',
+  sports: 'Sports',
+  fire_pit: 'Fire pit',
+  games: 'Games',
+  food_available: 'Food available',
+}
 
 export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
   bar: 'Bar',
@@ -55,6 +71,9 @@ const VENUE_TYPE_KEYWORDS: Record<VenueType, string[]> = {
 const AMENITY_KEYWORDS: Record<AmenityFilter, string[]> = {
   patio: ['patio', 'outdoor seating', 'outdoor'],
   dog_friendly: ['dog', 'pet friendly', 'pets welcome'],
+  family_friendly: ['family friendly', 'family-friendly', 'kid friendly', 'kid-friendly', 'all ages'],
+  group_friendly: ['group friendly', 'group-friendly', 'large groups', 'groups welcome', 'private events'],
+  tvs: ['tv', 'tvs', 'big screen', 'screens', 'television'],
   live_music: ['live music', 'live band'],
   sports: ['sports', 'big screen', 'game day', 'screens'],
   fire_pit: ['fire pit', 'firepit'],
@@ -112,10 +131,21 @@ export function inferVenueType(
   return null
 }
 
+export function resolveVenueTypes(
+  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_types'>,
+): VenueType[] {
+  if (venue.venue_types.length > 0) {
+    return venue.venue_types
+  }
+  const inferred = inferVenueType(venue)
+  return inferred ? [inferred] : []
+}
+
+/** First resolved venue type — used where a single representative type is needed (emoji, subtitle). */
 export function resolveVenueType(
-  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_type'>,
+  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_types'>,
 ): VenueType | null {
-  return venue.venue_type ?? inferVenueType(venue)
+  return resolveVenueTypes(venue)[0] ?? null
 }
 
 export function getVenueTypeLabel(type: VenueType): string {
@@ -123,16 +153,16 @@ export function getVenueTypeLabel(type: VenueType): string {
 }
 
 export function venueMatchesVenueType(
-  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_type'>,
+  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_types'>,
   types: VenueTypeFilter[],
 ): boolean {
   if (types.length === 0) {
     return true
   }
 
-  const resolved = resolveVenueType(venue)
-  if (resolved) {
-    return types.includes(resolved)
+  const resolved = resolveVenueTypes(venue)
+  if (resolved.length > 0) {
+    return resolved.some((type) => types.includes(type))
   }
 
   const haystack = getVenueTypeHaystack(venue)
@@ -155,7 +185,7 @@ export function venueMatchesAmenities(
 }
 
 export function getVenueCategoryEmoji(
-  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_type'>,
+  venue: Pick<VenueDetail, 'name' | 'description' | 'venue_types'>,
 ): string {
   const type = resolveVenueType(venue)
   return type ? VENUE_TYPE_EMOJI[type] : DEFAULT_VENUE_EMOJI

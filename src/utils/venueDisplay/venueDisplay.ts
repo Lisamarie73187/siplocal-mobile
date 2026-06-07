@@ -33,7 +33,7 @@ export function getStoredVenueDescription(description: string | null | undefined
 
 /** Subtitle for owner live-preview cards — same logic as the public map. */
 export function getOwnerPreviewCardSubtitle(
-  venue: Pick<VenueDetail, 'description' | 'name' | 'venue_type'>,
+  venue: Pick<VenueDetail, 'description' | 'name' | 'venue_types'>,
 ): string {
   return getVenueDisplaySubtitle(venue as VenueDetail)
 }

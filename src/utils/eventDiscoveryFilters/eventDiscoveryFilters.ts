@@ -38,7 +38,7 @@ function eventVenueMatchesType(
     return true
   }
   return venueMatchesVenueType(
-    { name: event.venue.name, description: null, venue_type: event.venue.venue_type },
+    { name: event.venue.name, description: null, venue_types: event.venue.venue_types },
     venueTypes,
   )
 }
