@@ -20,7 +20,7 @@ describe('recurring event timeline', () => {
     expect(isEventOnViewDay(schedule, 1, thursdayNoon, 'America/Los_Angeles')).toBe(false)
   })
 
-  it('places a later-today event on the matching weekday', () => {
+  it('returns null for a later-today event (not starting soon)', () => {
     const thursdayFourPm = new Date('2026-06-04T16:00:00-07:00')
     const placement = getEventTimelinePlacement(
       schedule,
@@ -29,8 +29,7 @@ describe('recurring event timeline', () => {
       'America/Los_Angeles',
     )
 
-    expect(placement?.sectionId).toBe('later_tonight')
-    expect(placement?.timeWindow).toContain('7')
+    expect(placement).toBeNull()
   })
 })
 

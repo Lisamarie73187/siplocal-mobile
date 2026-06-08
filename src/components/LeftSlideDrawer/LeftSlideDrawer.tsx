@@ -13,19 +13,19 @@ import { colors } from '@/theme/tokens'
 const SCREEN_WIDTH = Dimensions.get('window').width
 const DRAWER_WIDTH = SCREEN_WIDTH * 0.88
 
-export interface LeftTimelineDrawerProps {
+export interface LeftSlideDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   children: ReactNode
   enabled?: boolean
 }
 
-export function LeftTimelineDrawer({
+export function LeftSlideDrawer({
   open,
   onOpenChange,
   children,
   enabled = true,
-}: LeftTimelineDrawerProps) {
+}: LeftSlideDrawerProps) {
   const translateX = useSharedValue(open ? 0 : -DRAWER_WIDTH)
 
   const setOpen = (next: boolean): void => {

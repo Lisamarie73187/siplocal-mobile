@@ -136,13 +136,14 @@ describe('happyHour utils', () => {
         'America/Los_Angeles',
       ),
     ).toBe('later_tonight')
+
   })
 
   it('picks highest-priority pin status for clusters', () => {
     expect(
-      highestMapPinStatus(['later_tonight', 'starting_soon', 'happening_now']),
+      highestMapPinStatus(['quiet', 'starting_soon', 'happening_now']),
     ).toBe('happening_now')
-    expect(highestMapPinStatus(['later_tonight', 'starting_soon'])).toBe('starting_soon')
+    expect(highestMapPinStatus(['quiet', 'starting_soon'])).toBe('starting_soon')
   })
 
   it('uses other_day pin status when viewing a different weekday', () => {

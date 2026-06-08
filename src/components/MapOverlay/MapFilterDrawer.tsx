@@ -9,7 +9,7 @@ import {
   VENUE_TYPE_FILTER_OPTIONS,
   VIBE_FILTER_OPTIONS,
 } from '@/components/FilterChip/filterConfig'
-import { LeftTimelineDrawer } from '@/components/LeftTimelineDrawer/LeftTimelineDrawer'
+import { LeftSlideDrawer } from '@/components/LeftSlideDrawer/LeftSlideDrawer'
 import { DayTimeControls } from '@/components/TimelineFilters/DayTimeControls'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import { colors, fonts, spacing } from '@/theme/tokens'
@@ -40,7 +40,7 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
   const showEventFilters = applied.contentType === 'events'
 
   return (
-    <LeftTimelineDrawer open={open} onOpenChange={onOpenChange} enabled={open}>
+    <LeftSlideDrawer open={open} onOpenChange={onOpenChange} enabled={open}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, styles.contentTopSpacing]}
@@ -106,7 +106,7 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
           onToggle={toggleAppliedPriceLevel}
         />
       </ScrollView>
-    </LeftTimelineDrawer>
+    </LeftSlideDrawer>
   )
 }
 

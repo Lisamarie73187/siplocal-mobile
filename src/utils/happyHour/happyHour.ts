@@ -178,21 +178,29 @@ export function getVenueMapPinStatus(
     return getSlotsForDay(slots, viewDay).length > 0 ? 'other_day' : 'none'
   }
 
-  const placement = getVenueTimelinePlacement(slots, now, timeZone)
-  if (!placement) {
+  const currentMinutes = getMinutesInTimezone(now, timeZone)
+  const todaySlots = getSlotsForDay(slots, today).sort(
+    (a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time),
+  )
+
+  if (todaySlots.length === 0) {
     return 'none'
   }
 
-  if (placement.sectionId === 'happening_now') {
+  if (todaySlots.some((slot) => isSlotActiveNow(slot, now, timeZone))) {
     return 'happening_now'
   }
-  if (placement.sectionId === 'starting_soon') {
+
+  const upcoming = todaySlots.find((slot) => timeToMinutes(slot.start_time) > currentMinutes)
+  if (!upcoming) {
+    return 'none'
+  }
+
+  const minutesUntilStart = timeToMinutes(upcoming.start_time) - currentMinutes
+  if (minutesUntilStart <= STARTING_SOON_MINUTES) {
     return 'starting_soon'
   }
-  if (
-    placement.minutesUntilStart !== null &&
-    placement.minutesUntilStart > QUIET_PIN_MINUTES
-  ) {
+  if (minutesUntilStart > QUIET_PIN_MINUTES) {
     return 'quiet'
   }
   return 'later_tonight'
@@ -332,19 +340,6 @@ export function getVenueTimelinePlacementForViewDay(
   const startMinutes = timeToMinutes(focusSlot.start_time)
   const hhWindow = formatHappyHourWindow(focusSlot)
 
-  if (startMinutes >= LATER_TONIGHT_START_MINUTES) {
-    return {
-      sectionId: 'later_tonight',
-      sectionTitle: 'Later Tonight',
-      sectionSortKey: 10_000,
-      focusSlot,
-      badgeTone: 'scheduled',
-      badgeLabel: hhWindow,
-      hhWindow,
-      minutesUntilStart: null,
-    }
-  }
-
   return {
     sectionId: `time_${startMinutes}`,
     sectionTitle: formatTime12h(focusSlot.start_time),
@@ -410,26 +405,13 @@ export function getVenueTimelinePlacement(
     }
   }
 
-  if (startMinutes >= LATER_TONIGHT_START_MINUTES) {
-    return {
-      sectionId: 'later_tonight',
-      sectionTitle: 'Later Tonight',
-      sectionSortKey: 10_000,
-      focusSlot: upcoming,
-      badgeTone: 'scheduled',
-      badgeLabel: formatStartsInLabel(minutesUntilStart),
-      hhWindow,
-      minutesUntilStart,
-    }
-  }
-
   return {
-    sectionId: `time_${startMinutes}`,
-    sectionTitle: formatTime12h(upcoming.start_time),
-    sectionSortKey: startMinutes,
+    sectionId: 'later_tonight',
+    sectionTitle: 'Later Tonight',
+    sectionSortKey: 2,
     focusSlot: upcoming,
     badgeTone: 'scheduled',
-    badgeLabel: formatStartsInLabel(minutesUntilStart),
+    badgeLabel: formatHappyHourWindow(upcoming),
     hhWindow,
     minutesUntilStart,
   }

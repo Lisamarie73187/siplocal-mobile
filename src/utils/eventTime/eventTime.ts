@@ -11,7 +11,6 @@ import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 export type EventTimelineSectionId =
   | 'happening_now'
   | 'starting_soon'
-  | 'later_tonight'
   | 'upcoming'
   | 'search_results'
 
@@ -257,7 +256,6 @@ function placementForTodayTimes(
   const current = getMinutesInTimezone(now, timeZone)
   const start = timeToMinutes(schedule.start_time)
   const end = eventEndMinutes(start, schedule.end_time)
-  const startLabel = formatTime12h(schedule.start_time)
 
   if (current >= start && current < end) {
     return {
@@ -278,17 +276,6 @@ function placementForTodayTimes(
       sectionSortKey: 1,
       badgeTone: 'soon',
       badgeLabel: `Starts in ${minutesUntilStart} min`,
-      timeWindow,
-    }
-  }
-
-  if (minutesUntilStart > 0) {
-    return {
-      sectionId: 'later_tonight',
-      sectionTitle: 'Later tonight',
-      sectionSortKey: 2,
-      badgeTone: 'scheduled',
-      badgeLabel: startLabel,
       timeWindow,
     }
   }

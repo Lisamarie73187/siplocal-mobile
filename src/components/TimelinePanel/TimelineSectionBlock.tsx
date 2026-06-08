@@ -4,7 +4,7 @@ import { VenueTimelineCard } from '@/components/VenueTimelineCard/VenueTimelineC
 import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
 import { colors, fonts, spacing } from '@/theme/tokens'
 
-export type TimelineSectionDotTone = 'now' | 'soon' | 'time' | 'later'
+export type TimelineSectionDotTone = 'now' | 'soon' | 'later' | 'time'
 
 export function getTimelineSectionDotTone(sectionId: string): TimelineSectionDotTone {
   if (sectionId === 'happening_now') {
