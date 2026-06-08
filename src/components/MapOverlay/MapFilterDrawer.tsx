@@ -1,10 +1,10 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ContentTypeToggle } from '@/components/ContentTypeToggle/ContentTypeToggle'
 import { FilterChipGroup } from '@/components/FilterChip/FilterChipGroup'
 import {
   DEAL_FILTER_OPTIONS,
+  EVENT_TYPE_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VENUE_TYPE_FILTER_OPTIONS,
   VIBE_FILTER_OPTIONS,
@@ -21,7 +21,6 @@ export interface MapFilterDrawerProps {
 }
 
 export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawerProps) {
-  const insets = useSafeAreaInsets()
   const {
     applied,
     setContentType,
@@ -30,6 +29,7 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
     clearAppliedTime,
     toggleAppliedDeal,
     toggleAppliedVenueType,
+    toggleAppliedEventType,
     toggleAppliedPriceLevel,
     toggleAppliedAmenity,
     clearAllFilters,
@@ -37,12 +37,13 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
   } = filters
 
   const showHappyHourFilters = applied.contentType === 'happy_hours'
+  const showEventFilters = applied.contentType === 'events'
 
   return (
     <LeftTimelineDrawer open={open} onOpenChange={onOpenChange} enabled={open}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
+        contentContainerStyle={[styles.content, styles.contentTopSpacing]}
       >
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Filters</Text>
@@ -74,6 +75,14 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
             options={DEAL_FILTER_OPTIONS}
             activeValues={applied.deals}
             onToggle={toggleAppliedDeal}
+          />
+        ) : null}
+        {showEventFilters ? (
+          <FilterChipGroup
+            label="EVENT TYPE"
+            options={EVENT_TYPE_FILTER_OPTIONS}
+            activeValues={applied.eventTypes}
+            onToggle={toggleAppliedEventType}
           />
         ) : null}
         <FilterChipGroup
@@ -109,6 +118,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.xl,
+  },
+  contentTopSpacing: {
+    paddingTop: spacing.lg,
   },
   headerRow: {
     flexDirection: 'row',

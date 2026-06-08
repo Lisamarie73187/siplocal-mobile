@@ -27,14 +27,11 @@ export interface DayTimeControlsProps {
 }
 
 const DAY_OPTIONS: { id: ViewDayFilter; label: string }[] = [
-  { id: 'any', label: 'Today' },
+  { id: 'any', label: 'Any day' },
   ...WEEKDAY_PICKER_OPTIONS,
 ]
 
 function getDayFilterLabel(viewDay: ViewDayFilter): string {
-  if (viewDay === 'any') {
-    return 'Today'
-  }
   return getViewDayButtonLabel(viewDay)
 }
 

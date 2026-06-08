@@ -33,11 +33,14 @@ Bare React Native CLI, New Architecture, React 19/RN ~0.85, TypeScript strict, S
 
 ## Components
 - Function components with destructured props.
+- Destructure nested objects in props and hook results at the top of the function body.
 - `StyleSheet.create` as `styles` at file bottom.
 - Presentational components receive data/callbacks via props; no fetching.
 - Add accessibility props to interactive elements.
 - Tap targets must be at least 44px.
 - One component per folder unless tightly related; use an `index.ts` barrel for grouped domain components.
+- Keep files under 200 lines. If a file exceeds this, extract components or hooks.
+- Use `&&` for conditional rendering instead of ternary `? ... : null`.
 
 ## Styling
 - Use `@/theme/tokens`; avoid hardcoded colors, spacing, radius.
@@ -46,6 +49,7 @@ Bare React Native CLI, New Architecture, React 19/RN ~0.85, TypeScript strict, S
 
 ## State & hooks
 - Data/shared behavior lives in `src/hooks`.
+- Move non-trivial logic out of screens and components into hooks; screens should mostly compose hooks and render.
 - Cross-screen shared state uses Context provider hooks.
 - Memoize values/callbacks passed to children or deps.
 - Reset modal/sheet transient state when closed.

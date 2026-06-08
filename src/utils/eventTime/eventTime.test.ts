@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   getEventTimelinePlacement,
+  getNextOccurrenceDateString,
   isEventOnViewDay,
 } from './eventTime'
 
@@ -49,11 +50,44 @@ describe('dated event timeline', () => {
     expect(placement?.badgeLabel).toContain('Jun')
   })
 
-  it('only appears on its date when browsing any day', () => {
+  it('appears on any day of the week once its date has arrived', () => {
     const friday = new Date('2026-06-06T12:00:00-07:00')
     expect(isEventOnViewDay(schedule, 'any', friday, 'America/Los_Angeles')).toBe(true)
 
     const thursday = new Date('2026-06-05T12:00:00-07:00')
-    expect(isEventOnViewDay(schedule, 'any', thursday, 'America/Los_Angeles')).toBe(false)
+    expect(isEventOnViewDay(schedule, 'any', thursday, 'America/Los_Angeles')).toBe(true)
+  })
+
+  it('does not appear once its date has passed', () => {
+    const saturday = new Date('2026-06-07T12:00:00-07:00')
+    expect(isEventOnViewDay(schedule, 'any', saturday, 'America/Los_Angeles')).toBe(false)
+  })
+})
+
+describe('getNextOccurrenceDateString', () => {
+  it('returns the calendar date as-is for dated events', () => {
+    const monday = new Date('2026-06-01T12:00:00-07:00')
+    expect(
+      getNextOccurrenceDateString(
+        { event_date: '2026-06-06', day_of_week: null },
+        monday,
+        'America/Los_Angeles',
+      ),
+    ).toBe('2026-06-06')
+  })
+
+  it('resolves recurring events to their next matching weekday', () => {
+    // Monday 2026-06-01, next Thursday (4) is 2026-06-04
+    const monday = new Date('2026-06-01T12:00:00-07:00')
+    expect(
+      getNextOccurrenceDateString({ event_date: null, day_of_week: 4 }, monday, 'America/Los_Angeles'),
+    ).toBe('2026-06-04')
+  })
+
+  it('treats today as the next occurrence when the weekday matches', () => {
+    const thursday = new Date('2026-06-04T12:00:00-07:00')
+    expect(
+      getNextOccurrenceDateString({ event_date: null, day_of_week: 4 }, thursday, 'America/Los_Angeles'),
+    ).toBe('2026-06-04')
   })
 })

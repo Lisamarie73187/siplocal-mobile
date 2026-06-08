@@ -102,6 +102,28 @@ function dayOfWeekFromDateString(eventDate: string, timeZone: string): DayOfWeek
   return getDayOfWeekInTimezone(noonUtc, timeZone)
 }
 
+export function getNextOccurrenceDateString(
+  schedule: Pick<EventSchedule, 'event_date' | 'day_of_week'>,
+  now: Date,
+  timeZone: string,
+): string | null {
+  if (schedule.event_date) {
+    return schedule.event_date
+  }
+  if (schedule.day_of_week == null) {
+    return null
+  }
+
+  const todayIso = getTodayDateString(now, timeZone)
+  const today = getDayOfWeekInTimezone(now, timeZone)
+  const daysUntil = (schedule.day_of_week - today + 7) % 7
+
+  const todayDate = new Date(`${todayIso}T12:00:00Z`)
+  todayDate.setUTCDate(todayDate.getUTCDate() + daysUntil)
+
+  return todayDate.toISOString().slice(0, 10)
+}
+
 function resolveScheduleDay(schedule: EventSchedule, timeZone: string): DayOfWeek | null {
   if (schedule.event_date) {
     return dayOfWeekFromDateString(schedule.event_date, timeZone)
@@ -129,14 +151,13 @@ export function isEventOnViewDay(
       return false
     }
     if (viewDay === 'any') {
-      return schedule.event_date === todayIso
+      return true
     }
     return scheduleDay === viewDay
   }
 
   if (viewDay === 'any') {
-    const today = getDayOfWeekInTimezone(now, timeZone)
-    return schedule.day_of_week === today
+    return true
   }
   return schedule.day_of_week === viewDay
 }
@@ -182,10 +203,7 @@ export function getEventTimelinePlacement(
     const isToday = schedule.event_date === todayIso
 
     if (!isToday) {
-      if (viewDay === 'any') {
-        return null
-      }
-      if (scheduleDay !== targetDay) {
+      if (viewDay !== 'any' && scheduleDay !== targetDay) {
         return null
       }
       return {
@@ -202,7 +220,7 @@ export function getEventTimelinePlacement(
   }
 
   if (schedule.day_of_week !== targetDay) {
-    if (viewDay === 'any') {
+    if (viewDay !== 'any') {
       return null
     }
     return {

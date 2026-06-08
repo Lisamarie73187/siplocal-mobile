@@ -96,7 +96,7 @@ export function RootNavigator({ onNavigationReady }: { onNavigationReady?: () =>
           <Stack.Screen
             name="VenueDetail"
             component={VenueDetailScreen}
-            options={{ presentation: 'modal' }}
+            options={{ presentation: 'transparentModal', animation: 'none' }}
           />
         </Stack.Navigator>
       </OnboardingGate>

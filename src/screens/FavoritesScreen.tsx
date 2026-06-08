@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useFavorites } from '@/hooks/useFavorites'
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { getDealChipsForVenuePanel } from '@/utils/dealChips'
 import { getHappyHourStatus } from '@/utils/happyHour'
 import { getVenueDisplaySubtitle } from '@/utils/venueDisplay'
 
@@ -73,7 +74,8 @@ export function FavoritesScreen() {
       <Text style={styles.header}>Favorites</Text>
       <View style={styles.list}>
         {favoriteVenues.map((venue) => {
-          const status = getHappyHourStatus(venue.happy_hour_slots, new Date(), venue.city.timezone)
+          const now = new Date()
+          const status = getHappyHourStatus(venue.happy_hour_slots, now, venue.city.timezone)
           return (
             <VenueTimelineCard
               key={venue.id}
@@ -82,11 +84,13 @@ export function FavoritesScreen() {
                 distanceLabel: '—',
                 hhWindow: status.label,
                 dealSummary: getVenueDisplaySubtitle(venue),
+                dealChips: getDealChipsForVenuePanel(venue.happy_hour_slots, null, now, venue.city.timezone),
                 badgeTone: status.kind === 'active' ? 'open' : 'scheduled',
                 badgeLabel: status.label,
                 emphasis: status.kind === 'active',
               }}
               isLiveDay
+              hasUserLocation={false}
               onSelect={() => handleVenuePress(venue.id)}
             />
           )

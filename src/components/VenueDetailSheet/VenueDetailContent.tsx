@@ -1,4 +1,4 @@
-import { Clock, Globe, MapPin, Navigation, Phone, Share2 } from 'lucide-react-native'
+import { Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
@@ -109,7 +109,7 @@ export function VenueDetailContent({
               accessibilityRole="button"
               accessibilityLabel={`Share ${venue.name}`}
             >
-              <Share2 size={18} color={colors.dark} strokeWidth={2} />
+              <ShareIcon size={18} color={colors.dark} strokeWidth={2} />
             </Pressable>
           </View>
         </View>

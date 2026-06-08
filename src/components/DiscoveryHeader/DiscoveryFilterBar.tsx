@@ -5,6 +5,7 @@ import { ContentTypeToggle } from '@/components/ContentTypeToggle/ContentTypeTog
 import { FilterChipGroup } from '@/components/FilterChip/FilterChipGroup'
 import {
   DEAL_FILTER_OPTIONS,
+  EVENT_TYPE_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VENUE_TYPE_FILTER_OPTIONS,
   VIBE_FILTER_OPTIONS,
@@ -38,12 +39,14 @@ export function DiscoveryFilterBar({
     clearAppliedTime,
     toggleAppliedDeal,
     toggleAppliedVenueType,
+    toggleAppliedEventType,
     toggleAppliedPriceLevel,
     toggleAppliedAmenity,
     setContentType,
   } = filters
 
   const showHappyHourFilters = applied.contentType === 'happy_hours'
+  const showEventFilters = applied.contentType === 'events'
 
   const resultLabel =
     applied.contentType === 'events'
@@ -112,6 +115,14 @@ export function DiscoveryFilterBar({
                 options={DEAL_FILTER_OPTIONS}
                 activeValues={applied.deals}
                 onToggle={toggleAppliedDeal}
+              />
+            ) : null}
+            {showEventFilters ? (
+              <FilterChipGroup
+                label="EVENT TYPE"
+                options={EVENT_TYPE_FILTER_OPTIONS}
+                activeValues={applied.eventTypes}
+                onToggle={toggleAppliedEventType}
               />
             ) : null}
             <FilterChipGroup

@@ -33,7 +33,7 @@ export function TimelineEmptyVenueSuggest({
         <Text style={styles.emoji} accessibilityElementsHidden>
           🌅
         </Text>
-        <Text style={styles.title}>No happy hours found</Text>
+        <Text style={styles.title}>Looks like this neighborhood is off the clock</Text>
         {hasActiveFilters ? (
           <Text style={styles.hint}>Try clearing some filters.</Text>
         ) : null}
@@ -44,9 +44,13 @@ export function TimelineEmptyVenueSuggest({
         ) : null}
 
         <View style={styles.suggestSection}>
-          <Text style={styles.suggestPrompt}>Are you not seeing the venue?</Text>
+          <Text style={styles.suggestPrompt}>
+            <Text style={styles.suggestPromptBold}>Did we miss a good one?</Text>
+            {'\n'}Throw us a lifeline. Add the spot and earn an unofficial neighborhood hero
+            status.
+          </Text>
           <Pressable onPress={handleSuggestPress} accessibilityRole="button">
-            <Text style={styles.suggestLink}>Know a Spot? Let us know.</Text>
+            <Text style={styles.suggestLink}>Let us know</Text>
           </Pressable>
         </View>
       </View>
@@ -117,6 +121,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     color: colors.mutedForeground,
+    textAlign: 'center',
+  },
+  suggestPromptBold: {
+    fontFamily: fonts.body,
+    fontWeight: '700',
+    color: colors.dark,
   },
   suggestLink: {
     fontFamily: fonts.body,

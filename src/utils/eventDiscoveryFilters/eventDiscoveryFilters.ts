@@ -30,6 +30,16 @@ function eventMatchesPriceLevels(
   return priceLevels.includes(event.venue.price_level)
 }
 
+function eventMatchesEventTypes(
+  event: EventDetail,
+  eventTypes: DiscoveryFiltersState['eventTypes'],
+): boolean {
+  if (eventTypes.length === 0) {
+    return true
+  }
+  return eventTypes.includes(event.event_type)
+}
+
 function eventVenueMatchesType(
   event: EventDetail,
   venueTypes: DiscoveryFiltersState['venueTypes'],
@@ -54,6 +64,10 @@ export function eventMatchesDiscoveryFilters(
   }
 
   if (!eventVenueMatchesType(event, filters.venueTypes)) {
+    return false
+  }
+
+  if (!eventMatchesEventTypes(event, filters.eventTypes)) {
     return false
   }
 

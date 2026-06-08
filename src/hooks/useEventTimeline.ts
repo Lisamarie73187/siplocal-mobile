@@ -6,6 +6,7 @@ import type { EventDetail } from '@/types/event'
 import { eventMatchesDiscoveryFilters } from '@/utils/eventDiscoveryFilters'
 import {
   getEventTimelinePlacement,
+  getNextOccurrenceDateString,
   isViewingTodayForEvents,
 } from '@/utils/eventTime'
 import { distanceMiles, formatDistanceMiles } from '@/utils/geo'
@@ -143,6 +144,15 @@ export function useEventTimeline(options: UseEventTimelineOptions): UseEventTime
       section.entries.sort((a, b) => {
         if (a.emphasis !== b.emphasis) {
           return a.emphasis ? -1 : 1
+        }
+        if (section.id === 'upcoming') {
+          const aDate = getNextOccurrenceDateString(a.event, now, timeZone)
+          const bDate = getNextOccurrenceDateString(b.event, now, timeZone)
+          if (aDate !== bDate) {
+            if (aDate == null) return 1
+            if (bDate == null) return -1
+            return aDate.localeCompare(bDate)
+          }
         }
         return a.event.title.localeCompare(b.event.title)
       })

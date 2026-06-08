@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
+import type { EventType } from '@/types/event'
 import type { DayOfWeek } from '@/types/venue'
 import type { AmenityFilter, VenueTypeFilter } from '@/utils/venueType'
 
@@ -18,6 +19,7 @@ export interface DiscoveryFiltersState {
   timeAtMinutes: number | null
   deals: DealFilter[]
   venueTypes: VenueTypeFilter[]
+  eventTypes: EventType[]
   priceLevels: PriceFilter[]
   amenities: AmenityFilter[]
 }
@@ -34,6 +36,7 @@ export interface UseDiscoveryFiltersResult {
   clearAppliedTime: () => void
   toggleAppliedDeal: (deal: DealFilter) => void
   toggleAppliedVenueType: (type: VenueTypeFilter) => void
+  toggleAppliedEventType: (type: EventType) => void
   toggleAppliedPriceLevel: (priceLevel: PriceFilter) => void
   toggleAppliedAmenity: (amenity: AmenityFilter) => void
   clearAllFilters: () => void
@@ -48,6 +51,7 @@ export const DEFAULT_FILTERS: DiscoveryFiltersState = {
   timeAtMinutes: null,
   deals: [],
   venueTypes: [],
+  eventTypes: [],
   priceLevels: [],
   amenities: [],
 }
@@ -57,6 +61,7 @@ function cloneFilters(filters: DiscoveryFiltersState): DiscoveryFiltersState {
     ...filters,
     deals: [...filters.deals],
     venueTypes: [...filters.venueTypes],
+    eventTypes: [...filters.eventTypes],
     priceLevels: [...filters.priceLevels],
     amenities: [...filters.amenities],
   }
@@ -66,6 +71,7 @@ function countChipFilters(filters: DiscoveryFiltersState): number {
   return (
     filters.deals.length +
     filters.venueTypes.length +
+    filters.eventTypes.length +
     filters.priceLevels.length +
     filters.amenities.length
   )
@@ -79,6 +85,7 @@ function hasAnyActiveFilters(filters: DiscoveryFiltersState): boolean {
     filters.timeAtMinutes !== null ||
     filters.deals.length > 0 ||
     filters.venueTypes.length > 0 ||
+    filters.eventTypes.length > 0 ||
     filters.priceLevels.length > 0 ||
     filters.amenities.length > 0
   )
@@ -116,6 +123,8 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
       if (contentType === 'events') {
         next.deals = []
         next.amenities = []
+      } else {
+        next.eventTypes = []
       }
 
       return next
@@ -149,6 +158,15 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
         ? current.venueTypes.filter((item) => item !== type)
         : [...current.venueTypes, type]
       return { ...current, venueTypes }
+    })
+  }, [])
+
+  const toggleAppliedEventType = useCallback((type: EventType): void => {
+    setApplied((current) => {
+      const eventTypes = current.eventTypes.includes(type)
+        ? current.eventTypes.filter((item) => item !== type)
+        : [...current.eventTypes, type]
+      return { ...current, eventTypes }
     })
   }, [])
 
@@ -191,6 +209,7 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
     clearAppliedTime,
     toggleAppliedDeal,
     toggleAppliedVenueType,
+    toggleAppliedEventType,
     toggleAppliedPriceLevel,
     toggleAppliedAmenity,
     clearAllFilters,
