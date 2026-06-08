@@ -3,6 +3,7 @@ import { StatusBar, StyleSheet, View } from 'react-native'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { SplashGate } from '@/components/SplashOverlay'
 import { AppReadyProvider, useAppReady } from '@/hooks/useAppReady'
@@ -52,6 +53,8 @@ function AppShell({ onReady }: { onReady: () => void }) {
   )
 }
 
+const queryClient = new QueryClient()
+
 function App() {
   const [isReady, setIsReady] = useState(false)
   const [splashMounted, setSplashMounted] = useState(true)
@@ -62,6 +65,7 @@ function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ProfileOnboardingProvider>
             <UserLocationProvider>
@@ -69,6 +73,7 @@ function App() {
             </UserLocationProvider>
           </ProfileOnboardingProvider>
         </AuthProvider>
+        </QueryClientProvider>
       </SafeAreaProvider>
       {splashMounted ? (
         <SplashGate visible={!isReady} onHidden={handleSplashHidden} />

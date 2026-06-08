@@ -24,11 +24,13 @@ export function useExploreData(): UseExploreDataResult {
     useEvents({ citySlug: DEFAULT_CITY_SLUG })
   const [refreshing, setRefreshing] = useState(false)
 
+  const loading = venuesLoading || eventsLoading
+
   useEffect(() => {
-    if (!venuesLoading && !eventsLoading) {
+    if (!loading) {
       markContentReady()
     }
-  }, [venuesLoading, eventsLoading, markContentReady])
+  }, [loading, markContentReady])
 
   const handleRefresh = useCallback(async (): Promise<void> => {
     setRefreshing(true)
@@ -48,7 +50,7 @@ export function useExploreData(): UseExploreDataResult {
   return {
     venues,
     events,
-    loading: venuesLoading || eventsLoading,
+    loading,
     error: venuesError ?? eventsError,
     cityName,
     refreshing,
