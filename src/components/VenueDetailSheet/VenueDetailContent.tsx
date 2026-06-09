@@ -13,13 +13,15 @@ import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { VenueDetail } from '@/types/venue'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { getDealChipsForVenuePanel } from '@/utils/dealChips'
-import { formatHappyHourWindow } from '@/utils/happyHour'
+import { formatHappyHourWindow, resolveViewDayForSlots } from '@/utils/happyHour'
 import { groupHappyHourSlotsForDisplay } from '@/utils/happyHourSchedule'
 import { getVenueDisplaySubtitle, getVenueShortAddress } from '@/utils/venueDisplay'
 import { getVenueOverlayStatusForVenue } from '@/utils/venueOverlayStatus'
 import { formatVenueWebsiteUrl, openVenueDirections } from '@/utils/venueLinks'
 import { getVenueTrustMeta } from '@/utils/venueTrust'
+import { formatVenueHours, getVenueHoursForDay } from '@/utils/venueHours/venueHours'
 
+import { HappyHourMenuSection } from './HappyHourMenuSection'
 import { VenueDetailSheetScrollContext } from './VenueDetailSheetScrollContext'
 
 export interface VenueDetailContentProps {
@@ -54,6 +56,8 @@ export function VenueDetailContent({
   const showStartsInPill = isLiveDay && pinStatus === 'starting_soon'
   const trustMeta = getVenueTrustMeta(venue, placement?.focusSlot)
   const scheduleGroups = groupHappyHourSlotsForDisplay(venue.happy_hour_slots)
+  const resolvedDay = resolveViewDayForSlots(viewDay, now, timeZone)
+  const todayHours = getVenueHoursForDay(venue.hours_of_operation, resolvedDay)
   const websiteUrl = venue.website_url?.trim() ? formatVenueWebsiteUrl(venue.website_url) : null
   const phoneNumber = venue.phone?.trim() || null
   const sheetScroll = useContext(VenueDetailSheetScrollContext)
@@ -218,6 +222,15 @@ export function VenueDetailContent({
           ))
         )}
       </View>
+
+      <HappyHourMenuSection venueId={venue.id} />
+
+      {todayHours ? (
+        <View style={styles.hoursSection}>
+          <Text style={styles.sectionLabel}>HOURS TODAY</Text>
+          <Text style={styles.hoursText}>{formatVenueHours(todayHours.open, todayHours.close)}</Text>
+        </View>
+      ) : null}
 
       <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
 
@@ -439,6 +452,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mutedForeground,
   },
+  hoursSection: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  hoursText: {
+    fontFamily: fonts.body,
+    fontSize: 16,
+    color: colors.dark,
+    fontWeight: '500',
+  },
   correctionSection: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -454,14 +479,14 @@ const styles = StyleSheet.create({
   },
   correctionTitle: {
     fontFamily: fonts.heading,
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: colors.dark,
     textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: 13,
     color: colors.mutedForeground,
     lineHeight: 16,
     textAlign: 'center',
@@ -479,7 +504,7 @@ const styles = StyleSheet.create({
   },
   correctionButtonText: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     color: '#FFFFFF',
   },

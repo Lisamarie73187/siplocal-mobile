@@ -690,10 +690,11 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["menu_submission_status"]
-          storage_path: string
+          storage_path: string | null
           submitter_lat: number | null
           submitter_lng: number | null
           updated_at: string
+          user_description: string | null
           user_id: string
           venue_name: string
         }
@@ -705,10 +706,11 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["menu_submission_status"]
-          storage_path: string
+          storage_path?: string | null
           submitter_lat?: number | null
           submitter_lng?: number | null
           updated_at?: string
+          user_description?: string | null
           user_id: string
           venue_name: string
         }
@@ -720,10 +722,11 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["menu_submission_status"]
-          storage_path?: string
+          storage_path?: string | null
           submitter_lat?: number | null
           submitter_lng?: number | null
           updated_at?: string
+          user_description?: string | null
           user_id?: string
           venue_name?: string
         }
@@ -741,6 +744,7 @@ export type Database = {
         Row: {
           address_line1: string
           address_line2: string | null
+          admin_notes: string | null
           archived_at: string | null
           city_id: string
           community_verified_at: string | null
@@ -749,6 +753,8 @@ export type Database = {
           description: string | null
           featured_until: string | null
           happy_hour_menu_storage_path: string | null
+          happy_hour_menu_url: string | null
+          hours_of_operation: Json | null
           id: string
           image_url: string | null
           is_featured: boolean
@@ -780,6 +786,7 @@ export type Database = {
         Insert: {
           address_line1: string
           address_line2?: string | null
+          admin_notes?: string | null
           archived_at?: string | null
           city_id: string
           community_verified_at?: string | null
@@ -788,6 +795,8 @@ export type Database = {
           description?: string | null
           featured_until?: string | null
           happy_hour_menu_storage_path?: string | null
+          happy_hour_menu_url?: string | null
+          hours_of_operation?: Json | null
           id?: string
           image_url?: string | null
           is_featured?: boolean
@@ -819,6 +828,7 @@ export type Database = {
         Update: {
           address_line1?: string
           address_line2?: string | null
+          admin_notes?: string | null
           archived_at?: string | null
           city_id?: string
           community_verified_at?: string | null
@@ -827,6 +837,8 @@ export type Database = {
           description?: string | null
           featured_until?: string | null
           happy_hour_menu_storage_path?: string | null
+          happy_hour_menu_url?: string | null
+          hours_of_operation?: Json | null
           id?: string
           image_url?: string | null
           is_featured?: boolean
