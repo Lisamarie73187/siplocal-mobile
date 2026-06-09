@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useState } from 'react'
 import { List } from 'lucide-react-native'
 
 import { MapFilterDrawer } from '@/components/MapOverlay/MapFilterDrawer'
@@ -6,11 +7,14 @@ import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
 import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
 import { MapEmptyState } from '@/components/MapOverlay/MapEmptyState'
 import { MapLegend } from '@/components/MapOverlay/MapLegend'
+import { MapVenueCarousel } from '@/components/MapOverlay/MapVenueCarousel'
 import { VenueMap } from '@/components/VenueMap/VenueMap'
-import type { UseMapResult } from '@/hooks/useMap'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
+import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
+import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
+import type { UseMapResult } from '@/hooks/useMap'
 import type { VenueDetail } from '@/types/venue'
-import { colors, radius, spacing } from '@/theme/tokens'
+import { colors, fonts, radius, spacing } from '@/theme/tokens'
 
 export interface ExploreMapViewProps {
   map: UseMapResult
@@ -22,10 +26,15 @@ export interface ExploreMapViewProps {
   locatingUser: boolean
   userLocationActive: boolean
   locationError: string | null | undefined
+  resultCount: number
+  carouselVenueEntries: TimelineVenueEntry[]
+  carouselEventEntries: TimelineEventEntry[]
+  isLiveDay: boolean
   onVenueSelect: (venueId: string) => void
   onFilterDrawerChange: (open: boolean) => void
   onSwitchToList: () => void
   onUseMyLocation: () => void
+  onSelectEvent: (eventId: string, venueId: string) => void
 }
 
 export function ExploreMapView({
@@ -38,12 +47,18 @@ export function ExploreMapView({
   locatingUser,
   userLocationActive,
   locationError,
+  resultCount,
+  carouselVenueEntries,
+  carouselEventEntries,
+  isLiveDay,
   onVenueSelect,
   onFilterDrawerChange,
   onSwitchToList,
   onUseMyLocation,
+  onSelectEvent,
 }: ExploreMapViewProps) {
   const { contentType } = discoveryFilters.applied
+  const [carouselHeight, setCarouselHeight] = useState(0)
 
   const searchPlaceholder =
     contentType === 'events'
@@ -59,7 +74,9 @@ export function ExploreMapView({
         loading={loading}
         selectedVenueId={map.selectedVenueId}
         onVenueSelect={onVenueSelect}
-        zoomControlsBottom={floatingControlsBottom}
+        zoomControlsBottom={
+          !map.selectedVenueId ? floatingControlsBottom + carouselHeight + spacing.sm : floatingControlsBottom
+        }
       />
 
       {!loading && contentType === 'happy_hours' && mapVenues.length === 0 && (
@@ -89,6 +106,11 @@ export function ExploreMapView({
               >
                 <List size={18} color={colors.dark} strokeWidth={2} />
               </Pressable>
+              <View style={styles.countPill}>
+                <Text style={styles.countText}>
+                  {resultCount} {contentType === 'events' ? 'events' : 'spots'}
+                </Text>
+              </View>
               <MapFiltersPill
                 active={filterDrawerOpen}
                 badgeCount={discoveryFilters.chipFilterCount}
@@ -97,9 +119,25 @@ export function ExploreMapView({
             </View>
           </View>
 
-          <View style={styles.legendOverlay}>
+          <View style={[styles.legendOverlay, { bottom: carouselHeight + spacing.sm }]}>
             <MapLegend vertical />
           </View>
+
+          {!map.selectedVenueId ? (
+            <View style={styles.carouselOverlay} pointerEvents="box-none">
+              <MapVenueCarousel
+                contentType={contentType}
+                venueEntries={carouselVenueEntries}
+                eventEntries={carouselEventEntries}
+                selectedVenueId={map.selectedVenueId}
+                isLiveDay={isLiveDay}
+                onSelectVenue={onVenueSelect}
+                onSelectEvent={onSelectEvent}
+                onViewAll={onSwitchToList}
+                onHeightChange={setCarouselHeight}
+              />
+            </View>
+          ) : null}
         </>
       )}
 
@@ -129,6 +167,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  countPill: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  countText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.dark,
   },
   listViewButton: {
     width: 40,
@@ -159,5 +219,12 @@ const styles = StyleSheet.create({
     right: spacing.lg,
     top: '40%',
     zIndex: 8,
+  },
+  carouselOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 10,
   },
 })

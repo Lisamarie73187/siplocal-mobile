@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import Mapbox, { Camera, MapView, PointAnnotation } from '@rnmapbox/maps'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  Easing,
+} from 'react-native-reanimated'
+import Mapbox, { Camera, MapView, MarkerView, PointAnnotation } from '@rnmapbox/maps'
 import Config from 'react-native-config'
 
 import type { UseMapResult } from '@/hooks/useMap'
@@ -41,11 +48,45 @@ function clampZoom(zoom: number): number {
 interface MapVenuePinProps {
   color: string
   isSelected: boolean
+  isHappeningNow: boolean
 }
 
-function MapVenuePin({ color, isSelected }: MapVenuePinProps) {
+function MapVenuePin({ color, isSelected, isHappeningNow }: MapVenuePinProps) {
+  const pulseScale = useSharedValue(1)
+  const pulseOpacity = useSharedValue(0.7)
+
+  useEffect(() => {
+    if (!isHappeningNow || isSelected) {
+      pulseScale.value = 1
+      pulseOpacity.value = 0
+      return
+    }
+    pulseScale.value = withRepeat(
+      withTiming(1.9, { duration: 1400, easing: Easing.out(Easing.ease) }),
+      -1,
+      false,
+    )
+    pulseOpacity.value = withRepeat(
+      withTiming(0, { duration: 1400, easing: Easing.out(Easing.ease) }),
+      -1,
+      false,
+    )
+  }, [isHappeningNow, isSelected, pulseScale, pulseOpacity])
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.value }],
+    opacity: pulseOpacity.value,
+  }))
+
   if (!isSelected) {
-    return <View pointerEvents="none" style={[styles.pin, { backgroundColor: color }]} />
+    return (
+      <View pointerEvents="none" style={styles.pinWrap}>
+        {isHappeningNow ? (
+          <Animated.View style={[styles.pulseRing, { borderColor: color }, pulseStyle]} />
+        ) : null}
+        <View style={[styles.pin, { backgroundColor: color }]} />
+      </View>
+    )
   }
 
   return (
@@ -164,6 +205,22 @@ export function VenueMap({
           const isSelected = selectedVenueId === venue.id
           const color = pinColor(pinStatus, isSelected)
 
+          const isHappeningNow = pinStatus === 'happening_now'
+
+          if (isHappeningNow) {
+            return (
+              <MarkerView
+                key={`${venue.id}-${isSelected ? 'selected' : 'default'}`}
+                coordinate={[venue.lng, venue.lat]}
+                isSelected={isSelected}
+              >
+                <Pressable onPress={() => onVenueSelect(venue.id)} accessibilityRole="button">
+                  <MapVenuePin color={color} isSelected={isSelected} isHappeningNow />
+                </Pressable>
+              </MarkerView>
+            )
+          }
+
           return (
             <PointAnnotation
               key={`${venue.id}-${isSelected ? 'selected' : 'default'}`}
@@ -172,7 +229,7 @@ export function VenueMap({
               selected={isSelected}
               onSelected={() => onVenueSelect(venue.id)}
             >
-              <MapVenuePin color={color} isSelected={isSelected} />
+              <MapVenuePin color={color} isSelected={isSelected} isHappeningNow={false} />
             </PointAnnotation>
           )
         })}
@@ -194,6 +251,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.muted,
+  },
+  pinWrap: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pulseRing: {
+    position: 'absolute',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2.5,
   },
   pin: {
     width: 28,

@@ -38,8 +38,6 @@ export function DiscoveryHeader({
     applied.contentType === 'events'
       ? 'Search events, venues, or trivia…'
       : 'Search venues, vibes, or deals…'
-  const hasSearch = applied.search.trim().length > 0
-
   return (
     <View style={styles.header}>
       <View style={styles.topRow}>
@@ -73,11 +71,6 @@ export function DiscoveryHeader({
             returnKeyType="search"
             clearButtonMode="while-editing"
           />
-          {hasSearch ? (
-            <Pressable onPress={() => setSearch('')} style={styles.clearSearch}>
-              <Text style={styles.clearSearchText}>✕</Text>
-            </Pressable>
-          ) : null}
         </View>
         {onUseMyLocation ? (
           <Pressable
@@ -175,19 +168,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.dark,
     minHeight: 36,
-  },
-  clearSearch: {
-    position: 'absolute',
-    right: 10,
-    top: 6,
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clearSearchText: {
-    fontSize: 14,
-    color: colors.mutedForeground,
   },
   locationIconButton: {
     width: 36,

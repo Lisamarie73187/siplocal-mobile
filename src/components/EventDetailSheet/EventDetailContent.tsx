@@ -4,6 +4,7 @@ import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext, useState } from 'react'
 
+import { DealDisclaimer } from '@/components/DealDisclaimer/DealDisclaimer'
 import { EventInfoCorrection } from '@/components/EventInfoCorrection/EventInfoCorrection'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import { VenueTrustFooter } from '@/components/VenueTrustFooter/VenueTrustFooter'
@@ -220,6 +221,8 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
         venueName={event.venue.name}
         eventTitle={event.title}
       />
+
+      <DealDisclaimer />
     </Animated.ScrollView>
   )
 

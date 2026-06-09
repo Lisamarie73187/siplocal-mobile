@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Navigation } from 'lucide-react-native'
 
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
@@ -22,8 +22,6 @@ export function MapSearchBar({
   useMyLocationActive = false,
   locationError = null,
 }: MapSearchBarProps) {
-  const hasSearch = search.trim().length > 0
-
   return (
     <View style={styles.container}>
       <View style={styles.searchRow}>
@@ -37,11 +35,6 @@ export function MapSearchBar({
             returnKeyType="search"
             clearButtonMode="while-editing"
           />
-          {hasSearch ? (
-            <Pressable onPress={() => onChangeSearch('')} style={styles.clearSearch}>
-              <Text style={styles.clearSearchText}>✕</Text>
-            </Pressable>
-          ) : null}
         </View>
         {onUseMyLocation ? (
           <Pressable
@@ -108,19 +101,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.dark,
     minHeight: 36,
-  },
-  clearSearch: {
-    position: 'absolute',
-    right: 10,
-    top: 6,
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clearSearchText: {
-    fontSize: 14,
-    color: colors.mutedForeground,
   },
   locationIconButton: {
     width: 36,

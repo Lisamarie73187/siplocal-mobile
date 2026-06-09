@@ -21,6 +21,8 @@ import { formatVenueWebsiteUrl, openVenueDirections } from '@/utils/venueLinks'
 import { getVenueTrustMeta } from '@/utils/venueTrust'
 import { formatVenueHours, getVenueHoursForDay } from '@/utils/venueHours/venueHours'
 
+import { DealDisclaimer } from '@/components/DealDisclaimer/DealDisclaimer'
+
 import { HappyHourMenuSection } from './HappyHourMenuSection'
 import { VenueDetailSheetScrollContext } from './VenueDetailSheetScrollContext'
 
@@ -251,6 +253,8 @@ export function VenueDetailContent({
           />
         </View>
       </View>
+
+      <DealDisclaimer />
     </Animated.ScrollView>
   )
 

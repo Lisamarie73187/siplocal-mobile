@@ -66,6 +66,7 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
           <Text style={[styles.typeText, { color: EVENT_TYPE_COLORS[event.event_type].text }]}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
       </View>
+
     </Pressable>
   )
 }
