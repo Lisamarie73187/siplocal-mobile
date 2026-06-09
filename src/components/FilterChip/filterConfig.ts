@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react-native'
+
 import type { DealFilter, PriceFilter } from '@/hooks/useDiscoveryFilters'
 import type { EventType } from '@/types/event'
 import { EVENT_TYPE_LABELS } from '@/utils/eventType'
@@ -8,6 +10,7 @@ export interface FilterOption<T extends string = string> {
   id: T
   label: string
   emoji?: string
+  icon?: LucideIcon
 }
 
 export const DEAL_FILTER_OPTIONS: FilterOption<DealFilter>[] = [

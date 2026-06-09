@@ -5,7 +5,7 @@ import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { formatEventDateLabel, formatEventTimeRange } from '@/utils/eventTime'
-import { getEventTypeLabel } from '@/utils/eventType'
+import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/eventType'
 
 export interface EventTimelineCardProps {
   entry: TimelineEventEntry
@@ -32,7 +32,7 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
           <Text style={styles.title}>{event.title}</Text>
           <Text style={styles.venueName}>{event.venue.name}</Text>
           {dateLabel ? (
-            <View style={styles.metaItemRow}>
+            <View style={[styles.metaItemRow, styles.dateRow]}>
               <Calendar size={14} color={colors.mutedForeground} strokeWidth={2} />
               <Text style={styles.dateText}>{dateLabel}</Text>
             </View>
@@ -41,11 +41,6 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
             <Clock size={14} color={colors.secondary} strokeWidth={2.25} />
             <Text style={styles.timeText}>{timeLabel}</Text>
           </View>
-          {event.description?.trim() ? (
-            <Text style={styles.description} numberOfLines={2}>
-              {event.description}
-            </Text>
-          ) : null}
         </View>
         {isOpenNow ? (
           <NowBadge label={badgeLabel} />
@@ -66,8 +61,9 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
             </View>
           ) : null}
         </View>
-        <View style={styles.typePill}>
-          <Text style={styles.typeText}>{getEventTypeLabel(event.event_type)}</Text>
+        <View style={[styles.typePill, { backgroundColor: EVENT_TYPE_COLORS[event.event_type].bg }]}>
+          {(() => { const Icon = EVENT_TYPE_ICONS[event.event_type]; return <Icon size={11} color={EVENT_TYPE_COLORS[event.event_type].text} strokeWidth={2.5} /> })()}
+          <Text style={[styles.typeText, { color: EVENT_TYPE_COLORS[event.event_type].text }]}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
       </View>
     </Pressable>
@@ -82,7 +78,7 @@ const styles = StyleSheet.create({
     borderColor: `${colors.secondary}55`,
     borderRadius: radius.xl,
     padding: spacing.lg,
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   cardSelected: {
     borderColor: colors.secondary,
@@ -115,6 +111,10 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: spacing.xs,
   },
+  dateRow: {
+    marginTop: spacing.sm,
+  },
+
   dateText: {
     fontFamily: fonts.body,
     fontSize: 13,
@@ -126,12 +126,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.secondary,
-  },
-  description: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    color: colors.mutedForeground,
-    marginTop: 4,
   },
   badge: {
     backgroundColor: `${colors.secondary}30`,
@@ -167,6 +161,9 @@ const styles = StyleSheet.create({
     color: colors.mutedForeground,
   },
   typePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: colors.muted,
     paddingHorizontal: 8,
     paddingVertical: 4,

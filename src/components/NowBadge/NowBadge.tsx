@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
+import LinearGradient from 'react-native-linear-gradient'
 
 import { colors, fonts, radius } from '@/theme/tokens'
 
@@ -8,29 +9,36 @@ export interface NowBadgeProps {
 
 export function NowBadge({ label = 'Now' }: NowBadgeProps) {
   return (
-    <View style={styles.badge}>
-      <View style={styles.dot} />
-      <Text style={styles.text}>{label}</Text>
-    </View>
+    <LinearGradient
+      colors={[colors.primary, colors.goldenPeach]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.gradient}
+    >
+      <View style={styles.inner}>
+        <View style={styles.dot} />
+        <Text style={styles.text}>{label}</Text>
+      </View>
+    </LinearGradient>
   )
 }
 
 const styles = StyleSheet.create({
-  badge: {
+  gradient: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.full,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 1, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  inner: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    flexShrink: 0,
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: radius.full,
-    backgroundColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 2,
   },
   dot: {
     width: 5,
@@ -40,7 +48,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 0.4,

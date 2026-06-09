@@ -107,7 +107,7 @@ export function DiscoveryHeader({
       </View>
 
       {onUseMyLocation && !useMyLocationActive && !useMyLocationLoading ? (
-        <Text style={styles.locationHint}>Tap the location icon to find venues near you</Text>
+        <Text style={styles.locationHint}>Tap the location icon to see whats pouring near you</Text>
       ) : null}
       {locationError ? <Text style={styles.locationError}>{locationError}</Text> : null}
 

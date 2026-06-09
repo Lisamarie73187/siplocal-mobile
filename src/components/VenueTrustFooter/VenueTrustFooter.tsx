@@ -74,7 +74,8 @@ export function VenueTrustFooter({
 const styles = StyleSheet.create({
   container: {
     gap: spacing.sm,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },

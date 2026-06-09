@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowRight } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { SuggestVenueSheet } from '@/components/SuggestVenueSheet/SuggestVenueSheet'
@@ -44,13 +45,13 @@ export function TimelineEmptyVenueSuggest({
         ) : null}
 
         <View style={styles.suggestSection}>
+          <Text style={styles.suggestPromptBold}>Did we miss a spot?</Text>
           <Text style={styles.suggestPrompt}>
-            <Text style={styles.suggestPromptBold}>Did we miss a good one?</Text>
-            {'\n'}Throw us a lifeline. Add the spot and earn an unofficial neighborhood hero
-            status.
+            Let us know about a happy hour or event and earn an unofficial neighborhood hero status.
           </Text>
-          <Pressable onPress={handleSuggestPress} accessibilityRole="button">
-            <Text style={styles.suggestLink}>Let us know</Text>
+          <Pressable style={styles.suggestButton} onPress={handleSuggestPress} accessibilityRole="button">
+            <Text style={styles.suggestButtonText}>Share it</Text>
+            <ArrowRight size={12} color="#FFFFFF" strokeWidth={2.5} />
           </Pressable>
         </View>
       </View>
@@ -94,13 +95,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   clearButton: {
-    marginTop: spacing.lg,
+    marginTop: spacing.sm,
     backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
     borderRadius: radius.full,
-    minHeight: 44,
-    justifyContent: 'center',
+    alignSelf: 'center',
   },
   clearButtonText: {
     fontFamily: fonts.body,
@@ -109,24 +109,48 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   suggestSection: {
+    alignItems: 'center',
+    gap: spacing.sm,
     marginTop: spacing.lg,
     paddingTop: spacing.lg,
     borderTopWidth: 1,
     borderTopColor: `${colors.border}99`,
-    alignItems: 'center',
-    gap: spacing.sm,
     width: '100%',
+  },
+  suggestBody: {
+    flex: 1,
+    gap: 2,
+  },
+  suggestPromptBold: {
+    fontFamily: fonts.heading,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.dark,
+    textAlign: 'center',
   },
   suggestPrompt: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 12,
     color: colors.mutedForeground,
+    lineHeight: 17,
     textAlign: 'center',
   },
-  suggestPromptBold: {
+  suggestButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: 4,
+    marginTop: spacing.xs,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+  },
+  suggestButtonText: {
     fontFamily: fonts.body,
-    fontWeight: '700',
-    color: colors.dark,
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
   suggestLink: {
     fontFamily: fonts.body,

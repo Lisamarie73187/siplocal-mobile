@@ -27,6 +27,7 @@ export function FilterChipGroup<T extends string>({
             key={option.id}
             label={option.label}
             emoji={option.emoji}
+            icon={option.icon}
             active={activeValues.includes(option.id)}
             onPress={() => onToggle(option.id)}
           />

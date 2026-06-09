@@ -1,5 +1,6 @@
-import { Calendar, Clock, Globe, Heart, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
+import { ArrowRight, Calendar, Clock, Globe, Heart, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { LocalLegendBadge } from '@/components/icons/LocalLegendBadge'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext, useState } from 'react'
@@ -17,7 +18,7 @@ import {
   formatEventTimeRange,
   getEventTimelinePlacement,
 } from '@/utils/eventTime'
-import { getEventTypeLabel } from '@/utils/eventType'
+import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/eventType'
 import { formatVenueWebsiteUrl, openVenueDirections } from '@/utils/venueLinks'
 import { getEventTrustMeta } from '@/utils/venueTrust'
 
@@ -81,6 +82,10 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
       bounces={sheetScroll != null}
     >
       <View style={styles.header}>
+        <View style={[styles.typePill, { backgroundColor: EVENT_TYPE_COLORS[event.event_type].bg }]}>
+          {(() => { const Icon = EVENT_TYPE_ICONS[event.event_type]; return <Icon size={12} color={EVENT_TYPE_COLORS[event.event_type].text} strokeWidth={2.5} /> })()}
+          <Text style={[styles.typeText, { color: EVENT_TYPE_COLORS[event.event_type].text }]}>{getEventTypeLabel(event.event_type)}</Text>
+        </View>
         <View style={styles.titleRow}>
           <Text style={styles.title}>{event.title}</Text>
           <View style={styles.headerActions}>
@@ -123,20 +128,27 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
               <Text style={styles.statusText}>{placement.badgeLabel}</Text>
             </View>
           ) : null}
-          {distanceLabel ? <Text style={styles.distance}>{distanceLabel}</Text> : null}
+          {distanceLabel ? (
+            <View style={styles.distanceRow}>
+              <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
+              <Text style={styles.distance}>{distanceLabel}</Text>
+            </View>
+          ) : null}
         </View>
-        {dateLabel ? (
-          <View style={styles.scheduleRow}>
-            <Calendar size={16} color={colors.dark} strokeWidth={2} />
-            <Text style={styles.scheduleText}>{dateLabel}</Text>
+        <View style={styles.scheduleCard}>
+          {dateLabel ? (
+            <>
+              <View style={styles.scheduleCardDateRow}>
+                <Calendar size={16} color={colors.dark} strokeWidth={2} />
+                <Text style={styles.scheduleText}>{dateLabel}</Text>
+              </View>
+              <View style={styles.divider} />
+            </>
+          ) : null}
+          <View style={styles.scheduleCardRow}>
+            <Clock size={16} color={colors.secondary} strokeWidth={2} />
+            <Text style={[styles.scheduleText, styles.scheduleTime]}>{timeLabel}</Text>
           </View>
-        ) : null}
-        <View style={styles.scheduleRow}>
-          <Clock size={16} color={colors.secondary} strokeWidth={2} />
-          <Text style={[styles.scheduleText, styles.scheduleTime]}>{timeLabel}</Text>
-        </View>
-        <View style={styles.typePill}>
-          <Text style={styles.typeText}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
       </View>
 
@@ -184,15 +196,23 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
 
       <VenueTrustFooter meta={trustMeta} />
 
-      <View style={styles.correctionSection}>
-        <Text style={styles.correctionTitle}>Got the inside scoop?</Text>
-        <Text style={styles.correctionHint}>
-          Help the fellow locals keep the good times fresh.
-        </Text>
-        <Pressable onPress={() => setCorrectionOpen(true)} accessibilityRole="button">
-          <Text style={styles.correctionLink}>Fill us in</Text>
-        </Pressable>
-      </View>
+      <Pressable
+        style={styles.correctionSection}
+        onPress={() => setCorrectionOpen(true)}
+        accessibilityRole="button"
+      >
+        <LocalLegendBadge size={64} />
+        <View style={styles.correctionBody}>
+          <Text style={styles.correctionTitle}>Become a Local Legend</Text>
+          <Text style={styles.correctionHint}>
+            Help fellow locals discover the best happy hours and events.
+          </Text>
+          <View style={styles.correctionButton}>
+            <Text style={styles.correctionButtonText}>Share a tip</Text>
+            <ArrowRight size={12} color="#FFFFFF" strokeWidth={2.5} />
+          </View>
+        </View>
+      </Pressable>
 
       <EventInfoCorrection
         visible={correctionOpen}
@@ -269,7 +289,29 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   scheduleBlock: {
+    gap: spacing.xs,
+  },
+  scheduleCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+  },
+  scheduleCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+  },
+  scheduleCardDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
+  divider: {
+    height: 0,
   },
   badges: {
     flexDirection: 'row',
@@ -290,15 +332,15 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
+  distanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   distance: {
     fontFamily: fonts.body,
     fontSize: 12,
     color: colors.mutedForeground,
-  },
-  scheduleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
   },
   scheduleText: {
     fontFamily: fonts.body,
@@ -310,7 +352,10 @@ const styles = StyleSheet.create({
     color: colors.secondary,
   },
   typePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     alignSelf: 'flex-start',
+    gap: 5,
     backgroundColor: `${colors.secondary}20`,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -346,27 +391,47 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   correctionSection: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: `${colors.goldenPeach}1F`,
+    gap: spacing.md,
+    backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
-    borderColor: `${colors.goldenPeach}55`,
+    borderColor: `${colors.primary}25`,
     borderRadius: radius.xl,
-    padding: spacing.xl,
+    padding: spacing.md,
+  },
+  correctionBody: {
+    flex: 1,
+    gap: 2,
   },
   correctionTitle: {
     fontFamily: fonts.heading,
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.dark,
-    textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.mutedForeground,
-    textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 16,
+  },
+  correctionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: spacing.xs,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  correctionButtonText: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
   correctionLink: {
     fontFamily: fonts.body,

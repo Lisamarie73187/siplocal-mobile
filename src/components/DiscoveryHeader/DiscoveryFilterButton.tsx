@@ -12,6 +12,7 @@ export interface DiscoveryFilterButtonProps {
   active?: boolean
   disabled?: boolean
   icon?: LucideIcon
+  customIcon?: ReactNode
   showChevron?: boolean
   tone?: DiscoveryFilterButtonTone
   badge?: ReactNode
@@ -39,6 +40,7 @@ export function DiscoveryFilterButton({
   active = false,
   disabled,
   icon: Icon,
+  customIcon,
   showChevron,
   tone = 'default',
   badge,
@@ -64,7 +66,7 @@ export function DiscoveryFilterButton({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: active, disabled }}
     >
-      {Icon ? <Icon size={16} color={iconColor} strokeWidth={2} /> : null}
+      {customIcon ?? (Icon ? <Icon size={16} color={iconColor} strokeWidth={2} /> : null)}
       <Text
         style={[
           styles.label,

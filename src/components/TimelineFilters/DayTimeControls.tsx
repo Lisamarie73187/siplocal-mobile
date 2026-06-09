@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Calendar, Clock } from 'lucide-react-native'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 
+import { CalendarOutlineIcon } from '@/components/DiscoveryHeader/CalendarOutlineIcon'
+import { ClockOutlineIcon } from '@/components/DiscoveryHeader/ClockOutlineIcon'
 import { DiscoveryFilterButton } from '@/components/DiscoveryHeader/DiscoveryFilterButton'
 import {
   TIME_FILTER_MIN_MINUTES,
@@ -54,6 +55,7 @@ export function DayTimeControls({
 
   const dayLabel = getDayFilterLabel(applied.viewDay)
   const timeLabel = getTimeFilterButtonLabel(applied.timeAtMinutes)
+  const dayActive = applied.viewDay !== 'any'
   const timeActive = applied.timeAtMinutes !== null
 
   const selectViewDay = (viewDay: ViewDayFilter): void => {
@@ -112,7 +114,9 @@ export function DayTimeControls({
     <>
       <DiscoveryFilterButton
         label={dayLabel}
-        icon={Calendar}
+        customIcon={<CalendarOutlineIcon size={16} color={dayActive ? colors.primary : colors.dark} />}
+        tone="soft"
+        active={dayActive}
         showChevron
         onPress={() => {
           setTimePopoverOpen(false)
@@ -123,8 +127,9 @@ export function DayTimeControls({
 
       <DiscoveryFilterButton
         label={timeLabel}
-        icon={Clock}
+        customIcon={<ClockOutlineIcon size={18} color={timeActive ? colors.primary : colors.dark} />}
         tone="soft"
+        showChevron
         active={timeActive}
         onPress={openTimePopover}
         style={styles.timeButton}

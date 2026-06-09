@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import {
   ActivityIndicator,
   Image,
   Pressable,
   StyleSheet,
   Text,
+  View,
   type StyleProp,
   type TextStyle,
+  type ViewStyle,
 } from 'react-native'
 
 import {
@@ -24,12 +26,16 @@ export interface VenueInfoCorrectionProps {
   venueId: string
   triggerLabel?: string
   triggerTextStyle?: StyleProp<TextStyle>
+  triggerStyle?: StyleProp<ViewStyle>
+  triggerContent?: ReactNode
 }
 
 export function VenueInfoCorrection({
   venueId,
   triggerLabel = 'Is this information incorrect?',
   triggerTextStyle,
+  triggerStyle,
+  triggerContent,
 }: VenueInfoCorrectionProps) {
   const { user, loading: authLoading } = useAuth()
   const { photoPayload, previewUri, submitting, submitted, error, pickPhoto, submit } =
@@ -66,8 +72,8 @@ export function VenueInfoCorrection({
 
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button">
-        <Text style={[styles.trigger, triggerTextStyle]}>{triggerLabel}</Text>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={triggerStyle}>
+        {triggerContent ?? <Text style={[styles.trigger, triggerTextStyle]}>{triggerLabel}</Text>}
       </Pressable>
 
       <SheetModal visible={open} onRequestClose={() => setOpen(false)}>

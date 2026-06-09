@@ -20,7 +20,7 @@ export function MapEventPeekCard({ event, distanceLabel, onDetails, onDismiss }:
     <View style={styles.container}>
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {event.title}
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>

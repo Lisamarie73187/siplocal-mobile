@@ -47,7 +47,9 @@ export function VenueTimelineCard({
           </View>
         </View>
         {isOpenNow ? (
-          <NowBadge />
+          <View style={styles.badgeContainer}>
+            <NowBadge />
+          </View>
         ) : showScheduleBadge ? (
           <View
             style={[
@@ -132,7 +134,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   titleBlock: {
-    flex: 1,
+    flexShrink: 1,
+    flexGrow: 1,
     minWidth: 0,
   },
   nameRow: {
@@ -147,8 +150,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.dark,
   },
+  badgeContainer: {
+    // flexShrink: 0,
+    // flexGrow: 0,
+    // alignItems: 'flex-end',
+  },
   badge: {
-    backgroundColor: colors.muted,
+    backgroundColor: `${colors.dustyMauve}25`,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -161,7 +169,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 10,
     fontWeight: '700',
-    color: colors.mutedForeground,
+    color: colors.dustyMauve,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -183,6 +191,7 @@ const styles = StyleSheet.create({
     color: colors.mutedForeground,
   },
   metaItemTime: {
+    fontSize: 16,
     color: colors.secondary,
     fontWeight: '600',
   },
@@ -192,9 +201,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: `${colors.primary}14`,
+    backgroundColor: `${colors.primary}22`,
     borderWidth: 1,
-    borderColor: `${colors.primary}30`,
+    borderColor: `${colors.primary}50`,
     borderRadius: radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -205,4 +214,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.dark,
   },
+
 })

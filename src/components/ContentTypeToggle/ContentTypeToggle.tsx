@@ -1,8 +1,9 @@
-import { Calendar, Martini } from 'lucide-react-native'
+import { Martini } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 import { colors, fonts, radius } from '@/theme/tokens'
+import { GoldenHourCalendarIcon } from './GoldenHourCalendarIcon'
 
 export interface ContentTypeToggleProps {
   value: DiscoveryContentType
@@ -36,10 +37,9 @@ export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
         accessibilityRole="button"
         accessibilityState={{ selected: eventsActive }}
       >
-        <Calendar
-          size={16}
-          color={eventsActive ? colors.dark : colors.mutedForeground}
-          strokeWidth={2}
+        <GoldenHourCalendarIcon
+          size={22}
+          color={eventsActive ? colors.primary : colors.mutedForeground}
         />
         <Text style={[styles.text, eventsActive && styles.textActive]}>Events</Text>
       </Pressable>

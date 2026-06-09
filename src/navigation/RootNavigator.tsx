@@ -6,6 +6,9 @@ import { ActivityIndicator, Text, View } from 'react-native'
 import { useAuth } from '@/hooks/useAuth'
 import { useProfileOnboarding } from '@/hooks/useProfileOnboarding'
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types'
+import { HeartIcon } from '@/components/icons/HeartIcon'
+import { ProfileIcon } from '@/components/icons/ProfileIcon'
+import { SunsetIcon } from '@/components/icons/SunsetIcon'
 import { ExploreScreen } from '@/screens/ExploreScreen'
 import { FavoritesScreen } from '@/screens/FavoritesScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
@@ -17,15 +20,22 @@ const Tab = createBottomTabNavigator<MainTabParamList>()
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
 function TabIcon({ label, focused }: { label: string; focused: boolean }) {
-  const icons: Record<string, string> = {
-    Explore: '🌅',
-    Favorites: '❤️',
-    Profile: '👤',
+  const color = focused ? colors.primary : colors.mutedForeground
+
+  if (label === 'Explore') {
+    return <SunsetIcon size={30} color={color} />
   }
+
+  if (label === 'Favorites') {
+    return <HeartIcon size={22} color={color} />
+  }
+
+  if (label === 'Profile') {
+    return <ProfileIcon size={26} color={color} />
+  }
+
   return (
-    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>
-      {icons[label] ?? '•'}
-    </Text>
+    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>•</Text>
   )
 }
 

@@ -1,5 +1,6 @@
-import { Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
+import { ArrowRight, Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { MapPinGlowIcon } from '@/components/icons/MapPinGlowIcon'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext } from 'react'
@@ -222,16 +223,22 @@ export function VenueDetailContent({
       <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
 
       <View style={styles.correctionSection}>
-        <Text style={styles.correctionTitle}>Help keep the good times accurate</Text>
-        <Text style={styles.correctionHint}>
-          Spot a happy hour that&apos;s changed or missing? You could be the hero this venue
-          needs.
-        </Text>
-        <VenueInfoCorrection
-          venueId={venue.id}
-          triggerLabel="Spill the Tea"
-          triggerTextStyle={styles.correctionTriggerText}
-        />
+        <MapPinGlowIcon size={64} />
+        <View style={styles.correctionBody}>
+          <Text style={styles.correctionTitle}>Help keep the good times accurate</Text>
+          <Text style={styles.correctionHint}>
+            Spot a happy hour that's changed or missing? You could be the hero this venue needs.
+          </Text>
+          <VenueInfoCorrection
+            venueId={venue.id}
+            triggerContent={
+              <View style={styles.correctionButton}>
+                <Text style={styles.correctionButtonText}>Spill the Tea</Text>
+                <ArrowRight size={14} color="#FFFFFF" strokeWidth={2.5} />
+              </View>
+            }
+          />
+        </View>
       </View>
     </Animated.ScrollView>
   )
@@ -367,9 +374,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: `${colors.primary}14`,
+    backgroundColor: `${colors.primary}22`,
     borderWidth: 1,
-    borderColor: `${colors.primary}30`,
+    borderColor: `${colors.primary}50`,
     borderRadius: radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -435,29 +442,46 @@ const styles = StyleSheet.create({
     color: colors.mutedForeground,
   },
   correctionSection: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: `${colors.goldenPeach}1F`,
+    gap: spacing.md,
+    backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
-    borderColor: `${colors.goldenPeach}55`,
+    borderColor: `${colors.primary}25`,
     borderRadius: radius.xl,
-    padding: spacing.xl,
+    padding: spacing.md,
+  },
+  correctionBody: {
+    flex: 1,
+    gap: 2,
   },
   correctionTitle: {
     fontFamily: fonts.heading,
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.dark,
-    textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.mutedForeground,
-    textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 16,
   },
-  correctionTriggerText: {
-    fontSize: 15,
+  correctionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: spacing.xs,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  correctionButtonText: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 })

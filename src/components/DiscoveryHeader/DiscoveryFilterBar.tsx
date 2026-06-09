@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   resultCount: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '500',
     color: colors.mutedForeground,
   },
