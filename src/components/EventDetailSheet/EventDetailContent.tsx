@@ -1,6 +1,5 @@
 import { ArrowRight, Calendar, Clock, Globe, Heart, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
-import { LocalLegendBadge } from '@/components/icons/LocalLegendBadge'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext, useState } from 'react'
@@ -201,11 +200,10 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
         onPress={() => setCorrectionOpen(true)}
         accessibilityRole="button"
       >
-        <LocalLegendBadge size={64} />
         <View style={styles.correctionBody}>
           <Text style={styles.correctionTitle}>Become a Local Legend</Text>
           <Text style={styles.correctionHint}>
-            Help fellow locals discover the best happy hours and events.
+            Help fellow locals discover something new.
           </Text>
           <View style={styles.correctionButton}>
             <Text style={styles.correctionButtonText}>Share a tip</Text>
@@ -391,9 +389,8 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   correctionSection: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
     borderColor: `${colors.primary}25`,
@@ -401,25 +398,27 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   correctionBody: {
-    flex: 1,
-    gap: 2,
+    gap: 4,
+    alignItems: 'center',
   },
   correctionTitle: {
     fontFamily: fonts.heading,
     fontSize: 13,
     fontWeight: '700',
     color: colors.dark,
+    textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
     fontSize: 11,
     color: colors.mutedForeground,
     lineHeight: 16,
+    textAlign: 'center',
   },
   correctionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     gap: 4,
     marginTop: spacing.xs,
     backgroundColor: colors.primary,

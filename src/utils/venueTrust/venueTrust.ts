@@ -14,6 +14,7 @@ export interface VenueTrustMeta {
   freshnessKind: TrustFreshnessKind | null
   confidence: ScrapeConfidence | null
   sourceCount: number
+  communityVerifiedAt: Date | null
 }
 
 function parseTimestamp(value: string | null | undefined): Date | null {
@@ -141,7 +142,10 @@ export function isUnverifiedConfidence(confidence: ScrapeConfidence | null): boo
 
 export function shouldShowVenueTrustFooter(meta: VenueTrustMeta): boolean {
   return (
-    meta.freshnessDate != null || meta.sourceCount > 0 || meta.confidence != null
+    meta.freshnessDate != null ||
+    meta.sourceCount > 0 ||
+    meta.confidence != null ||
+    meta.communityVerifiedAt != null
   )
 }
 
@@ -170,6 +174,7 @@ export function getVenueTrustMeta(
     ...resolveFreshness(venue, relevantSlots),
     confidence: focusMatch ? focusMatch.confidence : rollupConfidence(relevantSlots),
     sourceCount: countSourceUrls(relevantSlots, venue.website_url),
+    communityVerifiedAt: parseTimestamp(venue.community_verified_at),
   }
 }
 
@@ -178,6 +183,7 @@ export interface EventTrustSource {
   source_urls: string[] | null
   last_scraped_at: string | null
   last_verified_at: string | null
+  community_verified_at: string | null
   venue: {
     website_url: string | null
     last_verified_at: string | null
@@ -230,5 +236,6 @@ export function getEventTrustMeta(event: EventTrustSource): VenueTrustMeta {
     ...resolveEventFreshness(event),
     confidence: resolveEventConfidence(event),
     sourceCount: countEventSourceUrls(event.source_urls, event.venue.website_url),
+    communityVerifiedAt: parseTimestamp(event.community_verified_at),
   }
 }

@@ -21,6 +21,7 @@ const EVENT_SELECT = `
   source_urls,
   last_scraped_at,
   last_verified_at,
+  community_verified_at,
   created_at,
   updated_at,
   venues!inner (

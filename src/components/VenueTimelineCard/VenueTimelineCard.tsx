@@ -1,6 +1,7 @@
 import { Clock, MapPin, Navigation } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
+import { CommunityVerifiedBadge } from '@/components/icons/CommunityVerifiedBadge'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
@@ -100,6 +101,13 @@ export function VenueTimelineCard({
               <Text style={styles.chipText}>{chip}</Text>
             </View>
           ))}
+        </View>
+      ) : null}
+
+      {venue.community_verified_at ? (
+        <View style={styles.communityRow}>
+          <CommunityVerifiedBadge size={20} />
+          <Text style={styles.communityText}>Community verified</Text>
         </View>
       ) : null}
     </Pressable>
@@ -214,5 +222,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.dark,
   },
-
+  communityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  communityText: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.primary,
+    letterSpacing: 0.3,
+  },
 })
