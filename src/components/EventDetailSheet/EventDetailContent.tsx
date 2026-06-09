@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontFamily: fonts.heading,
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '700',
     color: colors.dark,
   },
@@ -275,15 +275,15 @@ const styles = StyleSheet.create({
   },
   venueName: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.mutedForeground,
   },
   description: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
-    lineHeight: 20,
+    lineHeight: 22,
     marginTop: spacing.xs,
   },
   scheduleBlock: {
@@ -403,14 +403,14 @@ const styles = StyleSheet.create({
   },
   correctionTitle: {
     fontFamily: fonts.heading,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: colors.dark,
     textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: 12,
     color: colors.mutedForeground,
     lineHeight: 16,
     textAlign: 'center',

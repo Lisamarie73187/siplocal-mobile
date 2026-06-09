@@ -135,7 +135,7 @@ export function EventInfoCorrection({
 const styles = StyleSheet.create({
   venueName: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.mutedForeground,
     marginTop: -spacing.sm,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontFamily: fonts.body,
-    fontSize: 15,
+    fontSize: 17,
     color: colors.dark,
     minHeight: 96,
   },

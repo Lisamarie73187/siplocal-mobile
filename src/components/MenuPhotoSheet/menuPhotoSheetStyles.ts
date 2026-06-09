@@ -21,21 +21,21 @@ export const sheetStyles = StyleSheet.create({
   },
   title: {
     fontFamily: fonts.heading,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: colors.dark,
   },
   hint: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   success: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.dark,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   preview: {
     width: '100%',
@@ -45,7 +45,7 @@ export const sheetStyles = StyleSheet.create({
   },
   error: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.danger,
   },
   primaryButton: {
@@ -58,7 +58,7 @@ export const sheetStyles = StyleSheet.create({
   },
   primaryButtonText: {
     fontFamily: fonts.body,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
     color: '#FFFFFF',
   },
@@ -80,7 +80,7 @@ export const sheetStyles = StyleSheet.create({
   },
   secondaryButtonText: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.dark,
   },
@@ -90,7 +90,7 @@ export const sheetStyles = StyleSheet.create({
   },
   cancelText: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
   },
   buttonDisabled: {

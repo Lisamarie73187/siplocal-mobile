@@ -1,6 +1,5 @@
 import { ArrowRight, Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
-import { MapPinGlowIcon } from '@/components/icons/MapPinGlowIcon'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext } from 'react'
@@ -223,7 +222,6 @@ export function VenueDetailContent({
       <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
 
       <View style={styles.correctionSection}>
-        <MapPinGlowIcon size={64} />
         <View style={styles.correctionBody}>
           <Text style={styles.correctionTitle}>Help keep the good times accurate</Text>
           <Text style={styles.correctionHint}>
@@ -292,19 +290,19 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'baseline',
+    alignItems: 'center',
     gap: spacing.sm,
   },
   name: {
     fontFamily: fonts.heading,
-    fontSize: 20,
+    fontSize: 26,
     fontWeight: '700',
     color: colors.dark,
     flexShrink: 1,
   },
   subtitle: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
     lineHeight: 20,
   },
@@ -348,7 +346,7 @@ const styles = StyleSheet.create({
   infoText: {
     flexShrink: 1,
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
   },
   hhWindow: {
@@ -363,7 +361,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 1,
     color: colors.mutedForeground,
@@ -421,20 +419,20 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.dark,
   },
   scheduleTime: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
   },
   dealSummary: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.mutedForeground,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   muted: {
     fontFamily: fonts.body,
@@ -442,9 +440,8 @@ const styles = StyleSheet.create({
     color: colors.mutedForeground,
   },
   correctionSection: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
     borderColor: `${colors.primary}25`,
@@ -452,25 +449,27 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   correctionBody: {
-    flex: 1,
-    gap: 2,
+    gap: 4,
+    alignItems: 'center',
   },
   correctionTitle: {
     fontFamily: fonts.heading,
     fontSize: 13,
     fontWeight: '700',
     color: colors.dark,
+    textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
     fontSize: 11,
     color: colors.mutedForeground,
     lineHeight: 16,
+    textAlign: 'center',
   },
   correctionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     gap: 4,
     marginTop: spacing.xs,
     backgroundColor: colors.primary,

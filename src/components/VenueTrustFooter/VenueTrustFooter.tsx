@@ -5,7 +5,6 @@ import { VenueInfoCorrection } from '@/components/VenueInfoCorrection/VenueInfoC
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import type { VenueTrustMeta } from '@/utils/venueTrust'
 import {
-  formatSourceCountLabel,
   formatTrustFreshnessLabel,
   getConfidenceBadgeLabel,
   isUnverifiedConfidence,
@@ -32,40 +31,43 @@ export function VenueTrustFooter({
   const showConfidence = meta.confidence != null || unverified
 
   if (meta.communityVerifiedAt) {
+    const freshnessLabel = meta.freshnessDate && meta.freshnessKind
+      ? formatTrustFreshnessLabel(meta.freshnessKind, meta.freshnessDate).replace('Last verified', 'Last confirmed').replace('Last updated', 'Last confirmed')
+      : null
+
     return (
       <View
         style={styles.communityContainer}
-        accessibilityLabel="Community verified event"
+        accessibilityLabel="Community verified"
         accessibilityRole="summary"
       >
-        <View style={styles.communityInfo}>
-          <View style={styles.communityTitleRow}>
-            <CommunityVerifiedBadge size={20} />
-            <Text style={styles.communityTitle}>Community Verified</Text>
+        <View style={styles.communityLeft}>
+          <CommunityVerifiedBadge size={28} />
+          <View style={styles.communityTextBlock}>
+            <Text style={styles.communityTitle}>Verified by Locals</Text>
+            {freshnessLabel ? (
+              <Text style={styles.communityDate}>{freshnessLabel}</Text>
+            ) : null}
           </View>
-          {meta.freshnessDate && meta.freshnessKind ? (
-            <Text style={styles.updated}>
-              {formatTrustFreshnessLabel(meta.freshnessKind, meta.freshnessDate)}
-            </Text>
-          ) : null}
-          {showConfidence ? (
-            <View
+        </View>
+
+        {showConfidence ? (
+          <View
+            style={[
+              styles.communityRight,
+              unverified ? styles.badgeUnverified : styles.badgeVerified,
+            ]}
+          >
+            <Text
               style={[
-                styles.badge,
-                unverified ? styles.badgeUnverified : styles.badgeVerified,
+                styles.confidenceText,
+                unverified ? styles.badgeTextUnverified : styles.badgeTextVerified,
               ]}
             >
-              <Text
-                style={[
-                  styles.badgeText,
-                  unverified ? styles.badgeTextUnverified : styles.badgeTextVerified,
-                ]}
-              >
-                {getConfidenceBadgeLabel(meta.confidence)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+              {getConfidenceBadgeLabel(meta.confidence)}
+            </Text>
+          </View>
+        ) : null}
       </View>
     )
   }
@@ -104,10 +106,6 @@ export function VenueTrustFooter({
           </Text>
         </View>
       ) : null}
-
-      {meta.sourceCount > 0 ? (
-        <Text style={styles.sources}>{formatSourceCountLabel(meta.sourceCount)}</Text>
-      ) : null}
     </View>
   )
 }
@@ -121,25 +119,46 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   communityContainer: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    padding: spacing.md,
-  },
-  communityInfo: {
-    gap: 5,
-  },
-  communityTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: `${colors.primary}60`,
+    borderRadius: radius.xl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    gap: spacing.md,
+  },
+  communityLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  communityTextBlock: {
+    gap: 2,
   },
   communityTitle: {
     fontFamily: fonts.heading,
     fontSize: 13,
     fontWeight: '700',
     color: colors.primary,
+  },
+  communityDate: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+  communityRight: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  confidenceText: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   freshnessBlock: {
     gap: spacing.xs,
@@ -175,10 +194,5 @@ const styles = StyleSheet.create({
   },
   badgeTextUnverified: {
     color: colors.deepPlum,
-  },
-  sources: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    color: colors.mutedForeground,
   },
 })
