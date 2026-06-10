@@ -16,6 +16,9 @@ export function getViewDayButtonLabel(viewDay: ViewDayFilter): string {
   if (viewDay === 'any') {
     return 'Any day'
   }
+  if (viewDay === 'today') {
+    return 'Today'
+  }
   const option = WEEKDAY_PICKER_OPTIONS.find((item) => item.id === viewDay)
   return option?.label ?? getDayName(viewDay)
 }

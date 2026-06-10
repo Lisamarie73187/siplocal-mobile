@@ -1,10 +1,11 @@
+import { Clock, Navigation } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { formatEventTimeRange } from '@/utils/eventTime'
-import { getEventTypeLabel } from '@/utils/eventType'
+import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/eventType'
 
 import { MAP_CAROUSEL_CARD_WIDTH } from './MapVenueCard'
 
@@ -15,10 +16,11 @@ export interface MapEventCardProps {
 }
 
 export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
-  const { event, badgeTone, badgeLabel } = entry
+  const { event, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge = !isOpenNow && badgeLabel
   const timeLabel = formatEventTimeRange(event)
+  const TypeIcon = EVENT_TYPE_ICONS[event.event_type]
 
   return (
     <Pressable
@@ -29,9 +31,10 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
     >
       <View style={styles.topRow}>
         <View style={styles.content}>
-          <Text style={styles.timeText} numberOfLines={1}>
-            🕐 {timeLabel}
-          </Text>
+          <View style={styles.metaItem}>
+            <Clock size={12} color={colors.secondary} strokeWidth={2} />
+            <Text style={[styles.metaText, styles.timeText]} numberOfLines={1}>{timeLabel}</Text>
+          </View>
           <Text style={styles.title} numberOfLines={1}>
             {event.title}
           </Text>
@@ -50,11 +53,13 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
         ) : null}
       </View>
       <View style={styles.footer}>
-        <Text style={styles.address} numberOfLines={1}>
-          📍 {event.venue.address_line1}
-        </Text>
-        <View style={styles.typePill}>
-          <Text style={styles.typeText} numberOfLines={1}>
+        <View style={styles.metaItem}>
+          <Navigation size={12} color={colors.mutedForeground} strokeWidth={2} />
+          <Text style={styles.metaText} numberOfLines={1}>{distanceLabel} away</Text>
+        </View>
+        <View style={[styles.typePill, { backgroundColor: EVENT_TYPE_COLORS[event.event_type].bg }]}>
+          <TypeIcon size={11} color={EVENT_TYPE_COLORS[event.event_type].text} strokeWidth={2.5} />
+          <Text style={[styles.typeText, { color: EVENT_TYPE_COLORS[event.event_type].text }]} numberOfLines={1}>
             {getEventTypeLabel(event.event_type)}
           </Text>
         </View>
@@ -90,24 +95,32 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     minWidth: 0,
+    gap: 2,
   },
-  timeText: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    color: colors.mutedForeground,
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
-  title: {
-    fontFamily: fonts.heading,
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.dark,
-    marginTop: 2,
-  },
-  venueName: {
+  metaText: {
     fontFamily: fonts.body,
     fontSize: 13,
     color: colors.mutedForeground,
-    marginTop: 2,
+    flexShrink: 1,
+  },
+  timeText: {
+    color: colors.secondary,
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: 17,
+    fontWeight: '700',
+    color: colors.dark,
+  },
+  venueName: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.mutedForeground,
   },
   badge: {
     backgroundColor: `${colors.secondary}30`,
@@ -118,7 +131,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     color: colors.dark,
   },
@@ -127,22 +140,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  address: {
-    fontFamily: fonts.body,
-    fontSize: 11,
-    color: colors.mutedForeground,
-    flex: 1,
-  },
   typePill: {
-    backgroundColor: colors.muted,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.full,
   },
   typeText: {
     fontFamily: fonts.body,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
 })

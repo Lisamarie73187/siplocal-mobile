@@ -14,7 +14,7 @@ export function VenuePriceLevel({ level }: VenuePriceLevelProps) {
 const styles = StyleSheet.create({
   level: {
     fontFamily: fonts.body,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.mutedForeground,
   },

@@ -16,16 +16,22 @@ import { useHappyHourTimeline } from '@/hooks/useHappyHourTimeline'
 import { useMap, type MapViewport } from '@/hooks/useMap'
 import { usePeekCard } from '@/hooks/usePeekCard'
 import { useUserLocation } from '@/hooks/useUserLocation'
+import type { MapPinVenue } from '@/components/VenueMap/VenueMap'
 import type { VenueDetail } from '@/types/venue'
 import { colors } from '@/theme/tokens'
+import {
+  eventBadgeToneToPinStatus,
+  MAP_PIN_STATUS_PRIORITY,
+  type MapPinStatus,
+} from '@/utils/happyHour'
 
 type ViewMode = 'timeline' | 'map'
 
 function venuesForMap(
   contentType: 'happy_hours' | 'events',
   venueTimelineVenues: VenueDetail[],
-  eventMapVenues: VenueDetail[],
-): VenueDetail[] {
+  eventMapVenues: MapPinVenue[],
+): MapPinVenue[] {
   return contentType === 'events' ? eventMapVenues : venueTimelineVenues
 }
 
@@ -70,9 +76,37 @@ export function ExploreScreen() {
     [venueTimeline.sections],
   )
 
+  const carouselEventEntries = useMemo(
+    () => eventTimeline.sections.flatMap((section) => section.entries),
+    [eventTimeline.sections],
+  )
+
+  const eventPinStatusByVenueId = useMemo(() => {
+    const statusMap = new Map<string, MapPinStatus>()
+    for (const entry of carouselEventEntries) {
+      const status = eventBadgeToneToPinStatus(entry.badgeTone)
+      const existing = statusMap.get(entry.event.venue.id)
+      if (!existing || MAP_PIN_STATUS_PRIORITY[status] > MAP_PIN_STATUS_PRIORITY[existing]) {
+        statusMap.set(entry.event.venue.id, status)
+      }
+    }
+    return statusMap
+  }, [carouselEventEntries])
+
   const eventMapVenues = useMemo(() => {
-    const ids = new Set(eventTimeline.filteredEvents.map((e) => e.venue.id))
-    return venues.filter((v) => ids.has(v.id))
+    const venuesById = new Map<string, MapPinVenue>()
+    for (const event of eventTimeline.filteredEvents) {
+      if (venuesById.has(event.venue.id)) continue
+      const fullVenue = venues.find((v) => v.id === event.venue.id)
+      venuesById.set(event.venue.id, {
+        id: event.venue.id,
+        lat: event.venue.lat,
+        lng: event.venue.lng,
+        happy_hour_slots: fullVenue?.happy_hour_slots ?? [],
+        city: fullVenue?.city ?? event.city,
+      })
+    }
+    return Array.from(venuesById.values())
   }, [eventTimeline.filteredEvents, venues])
 
   const mapVenues = useMemo(
@@ -177,16 +211,22 @@ export function ExploreScreen() {
           locatingUser={locatingUser}
           userLocationActive={userLocation != null}
           locationError={locationError}
+          resultCount={resultCount}
+          carouselVenueEntries={carouselVenueEntries}
+          carouselEventEntries={carouselEventEntries}
+          isLiveDay={isLiveDay}
+          eventPinStatusByVenueId={eventPinStatusByVenueId}
           onVenueSelect={selection.handleMapPinSelect}
           onFilterDrawerChange={setFilterDrawerOpen}
           onSwitchToList={() => setViewMode('timeline')}
           onUseMyLocation={handleUseMyLocation}
+          onSelectEvent={selection.handleSelectEvent}
+          userLocation={userLocation}
         />
       )}
 
       <ExploreDetailSheets
         selection={selection}
-        map={map}
         contentType={contentType}
         viewDay={discoveryFilters.applied.viewDay}
         isLiveDay={isLiveDay}

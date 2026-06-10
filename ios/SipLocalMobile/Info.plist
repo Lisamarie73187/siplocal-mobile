@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>SipLocal</string>
+	<string>GoldenHour</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -45,11 +45,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>SipLocal uses your location to show distance to nearby happy hours.</string>
+	<string>GoldenHour uses your location to show distance to nearby happy hours.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>SipLocal uses your camera to photograph happy hour menus for review.</string>
+	<string>GoldenHour uses your camera to photograph happy hour menus for review.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>SipLocal uses your photo library to upload happy hour menus for review.</string>
+	<string>GoldenHour uses your photo library to upload happy hour menus for review.</string>
 	<key>MBXAccessToken</key>
 	<string>$(MAPBOX_TOKEN)</string>
 	<key>RCTNewArchEnabled</key>

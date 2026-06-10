@@ -19,6 +19,7 @@ export const colors = {
   mapLaterTonight: '#7C5C87',
   mapQuiet: '#9CA3AF',
   mapSelected: '#A7D8F5',
+  userLocation: '#4285F4',
 } as const
 
 export const fonts = {

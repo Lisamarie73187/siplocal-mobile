@@ -170,11 +170,11 @@ export function getVenueMapPinStatus(
   slots: HappyHourSlot[],
   now: Date,
   timeZone: string,
-  viewDay: 'any' | DayOfWeek = 'any',
+  viewDay: 'any' | 'today' | DayOfWeek = 'today',
 ): MapPinStatus {
   const today = getDayOfWeekInTimezone(now, timeZone)
 
-  if (viewDay !== 'any' && viewDay !== today) {
+  if (viewDay !== 'any' && viewDay !== 'today' && viewDay !== today) {
     return getSlotsForDay(slots, viewDay).length > 0 ? 'other_day' : 'none'
   }
 
@@ -206,6 +206,18 @@ export function getVenueMapPinStatus(
   return 'later_tonight'
 }
 
+export function eventBadgeToneToPinStatus(badgeTone: TimelineBadgeTone): MapPinStatus {
+  switch (badgeTone) {
+    case 'open':
+      return 'happening_now'
+    case 'soon':
+      return 'starting_soon'
+    case 'scheduled':
+    default:
+      return 'later_tonight'
+  }
+}
+
 export function highestMapPinStatus(statuses: MapPinStatus[]): MapPinStatus {
   let best: MapPinStatus = 'none'
   let bestPriority = MAP_PIN_STATUS_PRIORITY.none
@@ -224,7 +236,7 @@ export function highestMapPinStatus(statuses: MapPinStatus[]): MapPinStatus {
 export type TimelineBadgeTone = 'open' | 'soon' | 'scheduled'
 
 export interface VenueTimelinePlacement {
-  sectionId: 'happening_now' | 'starting_soon' | 'later_tonight' | `time_${number}`
+  sectionId: 'happening_now' | 'starting_soon' | 'later_tonight' | 'upcoming' | `time_${number}`
   sectionTitle: string
   sectionSortKey: number
   focusSlot: HappyHourSlot
@@ -235,7 +247,6 @@ export interface VenueTimelinePlacement {
 }
 
 const STARTING_SOON_MINUTES = 60
-const LATER_TONIGHT_START_MINUTES = 20 * 60
 
 export function isStartsInBadgeLabel(label: string): boolean {
   return label.startsWith('Starts') || label === 'Starting now'
@@ -284,16 +295,16 @@ export function getDayName(day: DayOfWeek): string {
   return DAY_NAMES[day] ?? 'Day'
 }
 
-export function isViewingToday(viewDay: 'any' | DayOfWeek, today: DayOfWeek): boolean {
-  return viewDay === 'any' || viewDay === today
+export function isViewingToday(viewDay: 'any' | 'today' | DayOfWeek, today: DayOfWeek): boolean {
+  return viewDay === 'any' || viewDay === 'today' || viewDay === today
 }
 
 export function resolveViewDayForSlots(
-  viewDay: 'any' | DayOfWeek,
+  viewDay: 'any' | 'today' | DayOfWeek,
   now: Date,
   timeZone: string,
 ): DayOfWeek {
-  if (viewDay === 'any') {
+  if (viewDay === 'any' || viewDay === 'today') {
     return getDayOfWeekInTimezone(now, timeZone)
   }
   return viewDay
@@ -320,12 +331,19 @@ export function getDealSummaryForSlot(
 
 export function getVenueTimelinePlacementForViewDay(
   slots: HappyHourSlot[],
-  viewDay: 'any' | DayOfWeek,
+  viewDay: 'any' | 'today' | DayOfWeek,
   now: Date,
   timeZone: string,
 ): VenueTimelinePlacement | null {
-  if (viewDay === 'any') {
-    return getVenueTimelinePlacement(slots, now, timeZone)
+  if (viewDay === 'any' || viewDay === 'today') {
+    const todayPlacement = getVenueTimelinePlacement(slots, now, timeZone)
+    if (todayPlacement) {
+      return todayPlacement
+    }
+    if (viewDay === 'any') {
+      return getNextUpcomingPlacement(slots, now, timeZone)
+    }
+    return null
   }
 
   const daySlots = getSlotsForDay(slots, viewDay).sort(
@@ -417,9 +435,42 @@ export function getVenueTimelinePlacement(
   }
 }
 
+/** Finds a venue's next happy hour on any future day, for the "Any day" view. */
+export function getNextUpcomingPlacement(
+  slots: HappyHourSlot[],
+  now: Date,
+  timeZone: string,
+): VenueTimelinePlacement | null {
+  const today = getDayOfWeekInTimezone(now, timeZone)
+
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const day = ((today + offset) % 7) as DayOfWeek
+    const daySlots = getSlotsForDay(slots, day).sort(
+      (a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time),
+    )
+    if (daySlots.length === 0) {
+      continue
+    }
+
+    const focusSlot = daySlots[0]
+    return {
+      sectionId: 'upcoming',
+      sectionTitle: getDayName(day),
+      sectionSortKey: 3 + offset,
+      focusSlot,
+      badgeTone: 'scheduled',
+      badgeLabel: getDayName(day),
+      hhWindow: formatHappyHourWindow(focusSlot),
+      minutesUntilStart: null,
+    }
+  }
+
+  return null
+}
+
 export function getMatchingSlotForTimeAt(
   slots: HappyHourSlot[],
-  viewDay: 'any' | DayOfWeek,
+  viewDay: 'any' | 'today' | DayOfWeek,
   timeAtMinutes: number,
   now: Date,
   timeZone: string,
@@ -432,7 +483,7 @@ export function getMatchingSlotForTimeAt(
 /** Timeline placement when the user filters by a specific time of day. */
 export function getVenueTimelinePlacementForTimeAt(
   slots: HappyHourSlot[],
-  viewDay: 'any' | DayOfWeek,
+  viewDay: 'any' | 'today' | DayOfWeek,
   timeAtMinutes: number,
   now: Date,
   timeZone: string,

@@ -15,8 +15,9 @@ export interface SubmitCrowdMenuPhotoInput {
 export interface SubmitVenueSuggestionInput {
   citySlug: string
   venueName: string
-  imageBase64: string
-  mediaType: MenuPhotoMediaType
+  userDescription?: string
+  imageBase64?: string
+  mediaType?: MenuPhotoMediaType
   submitterLocation?: SubmitterLocationInput
 }
 

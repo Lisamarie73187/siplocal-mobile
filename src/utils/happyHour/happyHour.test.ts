@@ -146,6 +146,29 @@ describe('happyHour utils', () => {
     expect(highestMapPinStatus(['quiet', 'starting_soon'])).toBe('starting_soon')
   })
 
+  it('falls back to a future day for any-day view when today has no remaining happy hour', () => {
+    const mondayTenPm = new Date('2026-06-01T22:00:00-07:00')
+    const placement = getVenueTimelinePlacementForViewDay(
+      [slot({ day_of_week: 3, start_time: '16:00', end_time: '18:00' })],
+      'any',
+      mondayTenPm,
+      'America/Los_Angeles',
+    )
+    expect(placement?.sectionId).toBe('upcoming')
+    expect(placement?.badgeLabel).toBe('Wednesday')
+  })
+
+  it('returns null for any-day view when the venue has no active happy hour slots', () => {
+    const mondayTenPm = new Date('2026-06-01T22:00:00-07:00')
+    const placement = getVenueTimelinePlacementForViewDay(
+      [slot({ day_of_week: 1, start_time: '16:00', end_time: '18:00', is_active: false })],
+      'any',
+      mondayTenPm,
+      'America/Los_Angeles',
+    )
+    expect(placement).toBeNull()
+  })
+
   it('uses other_day pin status when viewing a different weekday', () => {
     const wednesdayNoon = new Date('2026-06-04T12:00:00-07:00')
     expect(

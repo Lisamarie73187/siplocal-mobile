@@ -1,3 +1,4 @@
+import { Clock, Navigation } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
@@ -17,7 +18,7 @@ export interface MapVenueCardProps {
 }
 
 export function MapVenueCard({ entry, selected, isLiveDay, onSelect }: MapVenueCardProps) {
-  const { venue, hhWindow, badgeTone, badgeLabel } = entry
+  const { venue, hhWindow, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge =
     !isOpenNow && badgeLabel && (!isStartsInBadgeLabel(badgeLabel) || isLiveDay)
@@ -58,13 +59,15 @@ export function MapVenueCard({ entry, selected, isLiveDay, onSelect }: MapVenueC
 
       <View style={styles.metaRow}>
         {hhWindow ? (
-          <Text style={styles.metaItem} numberOfLines={1}>
-            🕐 {hhWindow}
-          </Text>
+          <View style={styles.metaItem}>
+            <Clock size={12} color={colors.secondary} strokeWidth={2} />
+            <Text style={[styles.metaText, styles.timeText]} numberOfLines={1}>{hhWindow}</Text>
+          </View>
         ) : null}
-        <Text style={styles.metaItem} numberOfLines={1}>
-          📍 {venue.address_line1}
-        </Text>
+        <View style={styles.metaItem}>
+          <Navigation size={12} color={colors.mutedForeground} strokeWidth={2} />
+          <Text style={styles.metaText} numberOfLines={1}>{distanceLabel} away</Text>
+        </View>
       </View>
     </Pressable>
   )
@@ -106,13 +109,13 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
     fontFamily: fonts.heading,
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '700',
     color: colors.dark,
   },
   subtitle: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 15,
     color: colors.mutedForeground,
     marginTop: 2,
   },
@@ -128,7 +131,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     color: colors.mutedForeground,
     textTransform: 'uppercase',
@@ -141,8 +144,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  metaText: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.mutedForeground,
+    flexShrink: 1,
+  },
+  timeText: {
+    color: colors.secondary,
+    fontWeight: '600',
   },
 })

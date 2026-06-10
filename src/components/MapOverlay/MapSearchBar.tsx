@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Navigation } from 'lucide-react-native'
 
 import { colors, fonts, radius, spacing } from '@/theme/tokens'

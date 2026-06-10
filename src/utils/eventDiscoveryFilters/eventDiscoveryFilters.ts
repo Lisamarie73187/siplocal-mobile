@@ -87,12 +87,15 @@ export function eventMatchesDiscoveryFilters(
     )
   }
 
+  const viewDay = filters.viewDay
+
   if (search) {
-    return true
+    // For search results, show any day but still exclude past one-time events
+    const placement = getEventTimelinePlacement(event, 'any', now, timeZone)
+    return placement !== null
   }
 
-  const viewDay = filters.viewDay
-  if (viewDay !== 'any' && !isEventOnViewDay(event, viewDay, now, timeZone)) {
+  if (!isEventOnViewDay(event, viewDay, now, timeZone)) {
     return false
   }
 

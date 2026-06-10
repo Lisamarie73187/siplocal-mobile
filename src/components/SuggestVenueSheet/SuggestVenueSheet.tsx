@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput } from 'react-native'
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Camera, MapPin, NotebookPen } from 'lucide-react-native'
 
 import {
   PhotoActionButtons,
@@ -13,6 +14,8 @@ import { useUserLocation } from '@/hooks/useUserLocation'
 import { submitVenueSuggestion } from '@/lib/submissionsApi'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 
+const DESCRIPTION_MAX = 300
+
 export interface SuggestVenueSheetProps {
   citySlug: string
   visible: boolean
@@ -21,12 +24,7 @@ export interface SuggestVenueSheetProps {
 
 export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSheetProps) {
   const { user, loading: authLoading } = useAuth()
-  const {
-    userLocation,
-    loading: locatingUser,
-    error: locationError,
-    requestLocation,
-  } = useUserLocation()
+  const { userLocation, requestLocation } = useUserLocation()
   const {
     photoPayload,
     previewUri,
@@ -39,13 +37,17 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
     reset,
   } = useMenuPhotoSubmission()
   const [venueName, setVenueName] = useState('')
+  const [userDescription, setUserDescription] = useState('')
 
   useEffect(() => {
-    if (!visible) {
+    if (visible) {
+      requestLocation()
+    } else {
       setVenueName('')
+      setUserDescription('')
       reset()
     }
-  }, [visible, reset])
+  }, [visible, reset, requestLocation])
 
   const handleSubmit = (): void => {
     const trimmedName = venueName.trim()
@@ -53,26 +55,33 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
       setError('Enter the venue name.')
       return
     }
+    if (!userDescription.trim() && !photoPayload) {
+      setError('Add a note or photo so we can verify the happy hour.')
+      return
+    }
 
-    void submit((args) =>
-      submitVenueSuggestion({
-        citySlug,
-        venueName: trimmedName,
-        imageBase64: args.imageBase64,
-        mediaType: args.mediaType,
-        submitterLocation: args.submitterLocation,
-      }),
+    void submit(
+      (args) =>
+        submitVenueSuggestion({
+          citySlug,
+          venueName: trimmedName,
+          userDescription: userDescription.trim() || undefined,
+          imageBase64: args.imageBase64,
+          mediaType: args.mediaType,
+          submitterLocation: args.submitterLocation,
+        }),
+      { photoRequired: false },
     )
   }
 
   return (
     <SheetModal visible={visible} onRequestClose={onClose}>
-      <Text style={sheetStyles.title}>Suggest a venue</Text>
+      <Text style={sheetStyles.title}>Found a Hidden Gem?</Text>
 
       {submitted ? (
         <>
           <Text style={sheetStyles.success}>
-            Thanks! Nice find! You&apos;ve helped fellow sippers discover a new happy hour.
+            Thanks! You've helped fellow locals discover their next happy hour.
           </Text>
           <Pressable style={sheetStyles.primaryButton} onPress={onClose}>
             <Text style={sheetStyles.primaryButtonText}>Done</Text>
@@ -85,40 +94,63 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
       ) : (
         <>
           <Text style={sheetStyles.hint}>
-            Found a happy hour hidden gem? Share the venue name and a menu photo, and we&apos;ll
-            review it.
+            Share the venue name, menu photo, or a quick description and we&apos;ll review it.
           </Text>
 
-          <TextInput
-            value={venueName}
-            onChangeText={setVenueName}
-            placeholder="Venue name"
-            placeholderTextColor={colors.mutedForeground}
-            style={styles.input}
-            maxLength={200}
-          />
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <MapPin size={18} color={colors.primary} strokeWidth={2} />
+              <Text style={styles.sectionLabel}>Venue name</Text>
+            </View>
+            <TextInput
+              value={venueName}
+              onChangeText={setVenueName}
+              placeholder="What's the venue?"
+              placeholderTextColor={colors.mutedForeground}
+              style={styles.input}
+              maxLength={200}
+            />
+          </View>
 
-          <PhotoActionButtons hasPhoto={photoPayload != null} onPick={pickPhoto} />
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <NotebookPen size={18} color={colors.primary} strokeWidth={2} />
+              <Text style={styles.sectionLabel}>
+                Notes <Text style={styles.optional}>(optional)</Text>
+              </Text>
+            </View>
+            <View style={styles.descriptionWrapper}>
+              <TextInput
+                value={userDescription}
+                onChangeText={(t) => setUserDescription(t.slice(0, DESCRIPTION_MAX))}
+                placeholder={`Tell us about the happy hour or event.\nDays, times, deals, menu highlights, anything helpful!`}
+                placeholderTextColor={colors.mutedForeground}
+                style={[styles.input, styles.descriptionInput]}
+                multiline
+                maxLength={DESCRIPTION_MAX}
+              />
+              <Text style={styles.charCount}>{userDescription.length}/{DESCRIPTION_MAX}</Text>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Camera size={18} color={colors.primary} strokeWidth={2} />
+              <Text style={styles.sectionLabel}>
+                Add a photo <Text style={styles.optional}>(optional)</Text>
+              </Text>
+            </View>
+            <PhotoActionButtons hasPhoto={photoPayload != null} onPick={pickPhoto} />
+          </View>
 
           {previewUri ? (
             <Image source={{ uri: previewUri }} style={sheetStyles.preview} resizeMode="cover" />
           ) : null}
 
-          <Pressable
-            style={[styles.locationButton, userLocation && styles.locationButtonActive]}
-            onPress={requestLocation}
-            disabled={locatingUser}
-          >
-            <Text style={styles.locationButtonText}>
-              {locatingUser
-                ? 'Locating…'
-                : userLocation
-                  ? 'Location included'
-                  : 'Include my location'}
-            </Text>
-          </Pressable>
+          {userLocation ? (
+            <Text style={styles.locationNote}>📍 Location will be included</Text>
+          ) : null}
 
-          {locationError ? <Text style={sheetStyles.error}>{locationError}</Text> : null}
           {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
 
           <Pressable
@@ -129,7 +161,7 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
             {submitting ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={sheetStyles.primaryButtonText}>Submit for review</Text>
+              <Text style={sheetStyles.primaryButtonText}>Send It</Text>
             )}
           </Pressable>
         </>
@@ -145,6 +177,26 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
 }
 
 const styles = StyleSheet.create({
+  section: {
+    gap: spacing.sm,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  sectionLabel: {
+    fontFamily: fonts.heading,
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.dark,
+  },
+  optional: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '400',
+    color: colors.mutedForeground,
+  },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -155,23 +207,27 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.dark,
     minHeight: 44,
+    backgroundColor: colors.card,
   },
-  locationButton: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+  descriptionWrapper: {
+    position: 'relative',
   },
-  locationButtonActive: {
-    borderColor: `${colors.primary}66`,
-    backgroundColor: `${colors.primary}1A`,
+  descriptionInput: {
+    minHeight: 100,
+    textAlignVertical: 'top',
+    paddingBottom: spacing.xl,
   },
-  locationButtonText: {
+  charCount: {
+    position: 'absolute',
+    bottom: spacing.sm,
+    right: spacing.md,
     fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.dark,
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+  locationNote: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.mutedForeground,
   },
 })

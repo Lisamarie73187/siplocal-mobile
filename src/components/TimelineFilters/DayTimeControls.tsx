@@ -28,6 +28,7 @@ export interface DayTimeControlsProps {
 }
 
 const DAY_OPTIONS: { id: ViewDayFilter; label: string }[] = [
+  { id: 'today', label: 'Today' },
   { id: 'any', label: 'Any day' },
   ...WEEKDAY_PICKER_OPTIONS,
 ]

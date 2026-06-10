@@ -12,7 +12,7 @@ import Config from 'react-native-config'
 
 import type { UseMapResult } from '@/hooks/useMap'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
-import type { VenueDetail } from '@/types/venue'
+import type { HappyHourSlotWithDeals } from '@/types/venue'
 import { colors, pinColors } from '@/theme/tokens'
 import { getVenueMapPinStatus, type MapPinStatus } from '@/utils/happyHour'
 
@@ -24,14 +24,24 @@ const MIN_ZOOM = 9
 const MAX_ZOOM = 18
 const ZOOM_STEP = 1
 
+export interface MapPinVenue {
+  id: string
+  lat: number
+  lng: number
+  happy_hour_slots: HappyHourSlotWithDeals[]
+  city: { timezone: string }
+}
+
 export interface VenueMapProps {
-  venues: VenueDetail[]
+  venues: MapPinVenue[]
   map: UseMapResult
   viewDay: ViewDayFilter
   loading?: boolean
   selectedVenueId: string | null
   onVenueSelect: (venueId: string) => void
   zoomControlsBottom: number
+  eventPinStatusByVenueId?: Map<string, MapPinStatus>
+  userLocation?: { latitude: number; longitude: number } | null
 }
 
 function pinColor(status: MapPinStatus, isSelected: boolean): string {
@@ -105,6 +115,8 @@ export function VenueMap({
   selectedVenueId,
   onVenueSelect,
   zoomControlsBottom,
+  eventPinStatusByVenueId,
+  userLocation,
 }: VenueMapProps) {
   const now = useMemo(() => new Date(), [])
   const cameraRef = useRef<Camera>(null)
@@ -196,12 +208,9 @@ export function VenueMap({
           }}
         />
         {orderedVenues.map((venue) => {
-          const pinStatus = getVenueMapPinStatus(
-            venue.happy_hour_slots,
-            now,
-            venue.city.timezone,
-            viewDay,
-          )
+          const pinStatus =
+            eventPinStatusByVenueId?.get(venue.id) ??
+            getVenueMapPinStatus(venue.happy_hour_slots, now, venue.city.timezone, viewDay)
           const isSelected = selectedVenueId === venue.id
           const color = pinColor(pinStatus, isSelected)
 
@@ -233,6 +242,14 @@ export function VenueMap({
             </PointAnnotation>
           )
         })}
+        {userLocation ? (
+          <MarkerView coordinate={[userLocation.longitude, userLocation.latitude]}>
+            <View pointerEvents="none" style={styles.userLocationWrap}>
+              <View style={styles.userLocationHalo} />
+              <View style={styles.userLocationDot} />
+            </View>
+          </MarkerView>
+        ) : null}
       </MapView>
       <MapZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} bottom={zoomControlsBottom} />
     </View>
@@ -303,5 +320,31 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 5,
     elevation: 6,
+  },
+  userLocationWrap: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  userLocationHalo: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: `${colors.userLocation}33`,
+  },
+  userLocationDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.userLocation,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
+    elevation: 3,
   },
 })

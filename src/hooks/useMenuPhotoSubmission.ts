@@ -9,10 +9,12 @@ import {
 } from '@/utils/submitterLocation/submitterLocation'
 
 export interface MenuPhotoSubmitArgs {
-  imageBase64: string
-  mediaType: MenuPhotoPayload['mediaType']
+  imageBase64: string | undefined
+  mediaType: MenuPhotoPayload['mediaType'] | undefined
   submitterLocation?: SubmitterLocationInput
 }
+
+const MISSING_PHOTO_MESSAGE = 'Add a photo of the happy hour menu or specials board.'
 
 export interface UseMenuPhotoSubmissionResult {
   photoPayload: MenuPhotoPayload | null
@@ -21,12 +23,10 @@ export interface UseMenuPhotoSubmissionResult {
   submitted: boolean
   error: string | null
   pickPhoto: (source: MenuPhotoSource) => void
-  submit: (run: (args: MenuPhotoSubmitArgs) => Promise<unknown>) => Promise<boolean>
+  submit: (run: (args: MenuPhotoSubmitArgs) => Promise<unknown>, options?: { photoRequired?: boolean }) => Promise<boolean>
   setError: (message: string | null) => void
   reset: () => void
 }
-
-const MISSING_PHOTO_MESSAGE = 'Add a photo of the happy hour menu or specials board.'
 
 /**
  * Shared state machine for menu-photo submissions (crowd correction + venue suggestion):
@@ -66,8 +66,11 @@ export function useMenuPhotoSubmission(): UseMenuPhotoSubmissionResult {
   }, [])
 
   const submit = useCallback(
-    async (run: (args: MenuPhotoSubmitArgs) => Promise<unknown>): Promise<boolean> => {
-      if (!photoPayload) {
+    async (
+      run: (args: MenuPhotoSubmitArgs) => Promise<unknown>,
+      options: { photoRequired?: boolean } = { photoRequired: true },
+    ): Promise<boolean> => {
+      if (options.photoRequired !== false && !photoPayload) {
         setError(MISSING_PHOTO_MESSAGE)
         return false
       }
@@ -77,8 +80,8 @@ export function useMenuPhotoSubmission(): UseMenuPhotoSubmissionResult {
 
       try {
         await run({
-          imageBase64: photoPayload.imageBase64,
-          mediaType: photoPayload.mediaType,
+          imageBase64: photoPayload?.imageBase64,
+          mediaType: photoPayload?.mediaType,
           submitterLocation: userLocationToSubmitterInput(userLocation),
         })
         setSubmitted(true)

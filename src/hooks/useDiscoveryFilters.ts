@@ -4,7 +4,7 @@ import type { EventType } from '@/types/event'
 import type { DayOfWeek } from '@/types/venue'
 import type { AmenityFilter, VenueTypeFilter } from '@/utils/venueType'
 
-export type ViewDayFilter = 'any' | DayOfWeek
+export type ViewDayFilter = 'any' | 'today' | DayOfWeek
 export type DealFilter = 'drinks' | 'food'
 export type PriceFilter = '$' | '$$' | '$$$'
 export type DiscoveryContentType = 'happy_hours' | 'events'
@@ -47,7 +47,7 @@ export interface UseDiscoveryFiltersResult {
 export const DEFAULT_FILTERS: DiscoveryFiltersState = {
   contentType: 'happy_hours',
   search: '',
-  viewDay: 'any',
+  viewDay: 'today',
   timeAtMinutes: null,
   deals: [],
   venueTypes: [],
@@ -79,9 +79,8 @@ function countChipFilters(filters: DiscoveryFiltersState): number {
 
 function hasAnyActiveFilters(filters: DiscoveryFiltersState): boolean {
   return (
-    filters.contentType !== 'happy_hours' ||
     filters.search.trim().length > 0 ||
-    filters.viewDay !== 'any' ||
+    (filters.viewDay !== 'any' && filters.viewDay !== 'today') ||
     filters.timeAtMinutes !== null ||
     filters.deals.length > 0 ||
     filters.venueTypes.length > 0 ||
@@ -189,7 +188,7 @@ export function useDiscoveryFilters(): UseDiscoveryFiltersResult {
   }, [])
 
   const clearAllFilters = useCallback((): void => {
-    setApplied(cloneFilters(DEFAULT_FILTERS))
+    setApplied((current) => cloneFilters({ ...DEFAULT_FILTERS, contentType: current.contentType }))
     setIsFiltersExpanded(false)
   }, [])
 

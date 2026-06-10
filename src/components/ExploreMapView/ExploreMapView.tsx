@@ -8,17 +8,17 @@ import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
 import { MapEmptyState } from '@/components/MapOverlay/MapEmptyState'
 import { MapLegend } from '@/components/MapOverlay/MapLegend'
 import { MapVenueCarousel } from '@/components/MapOverlay/MapVenueCarousel'
-import { VenueMap } from '@/components/VenueMap/VenueMap'
+import { VenueMap, type MapPinVenue } from '@/components/VenueMap/VenueMap'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 import type { UseMapResult } from '@/hooks/useMap'
-import type { VenueDetail } from '@/types/venue'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import type { MapPinStatus } from '@/utils/happyHour'
 
 export interface ExploreMapViewProps {
   map: UseMapResult
-  mapVenues: VenueDetail[]
+  mapVenues: MapPinVenue[]
   discoveryFilters: UseDiscoveryFiltersResult
   loading: boolean
   filterDrawerOpen: boolean
@@ -30,6 +30,8 @@ export interface ExploreMapViewProps {
   carouselVenueEntries: TimelineVenueEntry[]
   carouselEventEntries: TimelineEventEntry[]
   isLiveDay: boolean
+  eventPinStatusByVenueId?: Map<string, MapPinStatus>
+  userLocation?: { latitude: number; longitude: number } | null
   onVenueSelect: (venueId: string) => void
   onFilterDrawerChange: (open: boolean) => void
   onSwitchToList: () => void
@@ -51,6 +53,8 @@ export function ExploreMapView({
   carouselVenueEntries,
   carouselEventEntries,
   isLiveDay,
+  eventPinStatusByVenueId,
+  userLocation,
   onVenueSelect,
   onFilterDrawerChange,
   onSwitchToList,
@@ -77,6 +81,8 @@ export function ExploreMapView({
         zoomControlsBottom={
           !map.selectedVenueId ? floatingControlsBottom + carouselHeight + spacing.sm : floatingControlsBottom
         }
+        eventPinStatusByVenueId={eventPinStatusByVenueId}
+        userLocation={userLocation}
       />
 
       {!loading && contentType === 'happy_hours' && mapVenues.length === 0 && (

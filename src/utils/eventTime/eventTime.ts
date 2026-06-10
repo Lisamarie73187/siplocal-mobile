@@ -11,6 +11,7 @@ import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 export type EventTimelineSectionId =
   | 'happening_now'
   | 'starting_soon'
+  | 'later_today'
   | 'upcoming'
   | 'search_results'
 
@@ -145,20 +146,23 @@ export function isEventOnViewDay(
     return false
   }
 
+  const today = getDayOfWeekInTimezone(now, timeZone)
+  const effectiveDay = viewDay === 'today' ? today : viewDay
+
   if (schedule.event_date) {
     if (schedule.event_date < todayIso) {
       return false
     }
-    if (viewDay === 'any') {
+    if (effectiveDay === 'any') {
       return true
     }
-    return scheduleDay === viewDay
+    return scheduleDay === effectiveDay
   }
 
-  if (viewDay === 'any') {
+  if (effectiveDay === 'any') {
     return true
   }
-  return schedule.day_of_week === viewDay
+  return schedule.day_of_week === effectiveDay
 }
 
 export function eventMatchesTimeAt(
@@ -196,13 +200,17 @@ export function getEventTimelinePlacement(
     return null
   }
 
-  const targetDay = viewDay === 'any' ? today : viewDay
+  const targetDay = (viewDay === 'any' || viewDay === 'today') ? today : viewDay
 
   if (schedule.event_date) {
     const isToday = schedule.event_date === todayIso
 
     if (!isToday) {
       if (viewDay !== 'any' && scheduleDay !== targetDay) {
+        return null
+      }
+      // When 'today' is selected, only show today's events (non-today dated events are excluded)
+      if (viewDay === 'today') {
         return null
       }
       return {
@@ -280,11 +288,22 @@ function placementForTodayTimes(
     }
   }
 
+  if (minutesUntilStart > STARTING_SOON_MINUTES) {
+    return {
+      sectionId: 'later_today',
+      sectionTitle: 'Later Today',
+      sectionSortKey: 2,
+      badgeTone: 'scheduled',
+      badgeLabel: formatTime12h(schedule.start_time),
+      timeWindow,
+    }
+  }
+
   return null
 }
 
 export function isViewingTodayForEvents(viewDay: ViewDayFilter, now: Date, timeZone: string): boolean {
-  if (viewDay === 'any') {
+  if (viewDay === 'any' || viewDay === 'today') {
     return true
   }
   return viewDay === getDayOfWeekInTimezone(now, timeZone)

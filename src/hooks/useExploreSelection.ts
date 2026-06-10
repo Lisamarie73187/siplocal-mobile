@@ -20,6 +20,7 @@ export interface UseExploreSelectionResult {
   handleSelectEvent: (eventId: string, venueId: string) => void
   handleMapPinSelect: (venueId: string) => void
   handleCloseDetail: () => void
+  handleDismissPeek: () => void
   setDetailOpen: (open: boolean) => void
 }
 
@@ -133,6 +134,12 @@ export function useExploreSelection({
     setDetailOpen(false)
   }, [])
 
+  const handleDismissPeek = useCallback((): void => {
+    setDetailOpen(false)
+    setSelectedEventId(null)
+    clearSelection()
+  }, [clearSelection])
+
   return {
     selectedEventId,
     selectedEvent,
@@ -144,6 +151,7 @@ export function useExploreSelection({
     handleSelectEvent,
     handleMapPinSelect,
     handleCloseDetail,
+    handleDismissPeek,
     setDetailOpen,
   }
 }

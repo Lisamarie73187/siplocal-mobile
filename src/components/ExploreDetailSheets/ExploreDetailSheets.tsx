@@ -5,14 +5,12 @@ import { VenueDetailContent } from '@/components/VenueDetailSheet/VenueDetailCon
 import { VenueDetailBottomSheet } from '@/components/VenueDetailSheet/VenueDetailBottomSheet'
 import { MapEventPeekCard } from '@/components/MapOverlay/MapEventPeekCard'
 import { MapVenuePeekCard } from '@/components/MapOverlay/MapVenuePeekCard'
-import type { UseMapResult } from '@/hooks/useMap'
 import type { UseExploreSelectionResult } from '@/hooks/useExploreSelection'
 import type { DiscoveryContentType, ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 
 export interface ExploreDetailSheetsProps {
   selection: UseExploreSelectionResult
-  map: UseMapResult
   contentType: DiscoveryContentType
   viewDay: ViewDayFilter
   isLiveDay: boolean
@@ -24,7 +22,6 @@ export interface ExploreDetailSheetsProps {
 
 export function ExploreDetailSheets({
   selection,
-  map,
   contentType,
   viewDay,
   isLiveDay,
@@ -40,6 +37,7 @@ export function ExploreDetailSheets({
     selectedVenueEntry,
     selectedDistanceLabel,
     handleCloseDetail,
+    handleDismissPeek,
     setDetailOpen,
   } = selection
 
@@ -81,7 +79,7 @@ export function ExploreDetailSheets({
             badgeLabel={(selectedVenueEntry as TimelineVenueEntry | null)?.badgeLabel ?? ''}
             isLiveDay={isLiveDay}
             onDetails={() => setDetailOpen(true)}
-            onDismiss={() => map.clearSelection()}
+            onDismiss={handleDismissPeek}
           />
         </View>
       )}
@@ -95,10 +93,7 @@ export function ExploreDetailSheets({
             event={selectedEvent}
             distanceLabel={hasUserLocation ? selectedDistanceLabel : undefined}
             onDetails={() => setDetailOpen(true)}
-            onDismiss={() => {
-              selection.handleCloseDetail()
-              map.clearSelection()
-            }}
+            onDismiss={handleDismissPeek}
           />
         </View>
       )}
@@ -112,6 +107,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    zIndex: 20,
+    zIndex: 30,
   },
 })

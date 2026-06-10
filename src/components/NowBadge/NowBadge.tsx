@@ -5,9 +5,11 @@ import { colors, fonts, radius } from '@/theme/tokens'
 
 export interface NowBadgeProps {
   label?: string
+  size?: 'sm' | 'lg'
 }
 
-export function NowBadge({ label = 'Now' }: NowBadgeProps) {
+export function NowBadge({ label = 'Now', size = 'sm' }: NowBadgeProps) {
+  const isLarge = size === 'lg'
   return (
     <LinearGradient
       colors={[colors.primary, colors.goldenPeach]}
@@ -15,9 +17,9 @@ export function NowBadge({ label = 'Now' }: NowBadgeProps) {
       end={{ x: 1, y: 0 }}
       style={styles.gradient}
     >
-      <View style={styles.inner}>
-        <View style={styles.dot} />
-        <Text style={styles.text}>{label}</Text>
+      <View style={[styles.inner, isLarge && styles.innerLarge]}>
+        <View style={[styles.dot, isLarge && styles.dotLarge]} />
+        <Text style={[styles.text, isLarge && styles.textLarge]}>{label}</Text>
       </View>
     </LinearGradient>
   )
@@ -40,11 +42,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
+  innerLarge: {
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   dot: {
     width: 5,
     height: 5,
     borderRadius: radius.full,
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  },
+  dotLarge: {
+    width: 7,
+    height: 7,
   },
   text: {
     fontFamily: fonts.body,
@@ -52,5 +63,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 0.4,
+  },
+  textLarge: {
+    fontSize: 14,
+    letterSpacing: 0.6,
   },
 })

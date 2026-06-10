@@ -7,6 +7,7 @@ import { getDealChipsForVenuePanel } from '@/utils/dealChips'
 import { venueMatchesDiscoveryFilters } from '@/utils/discoveryFilters'
 import { distanceMiles, formatDistanceMiles } from '@/utils/geo'
 import {
+  formatHappyHourWindow,
   getDayName,
   getDayOfWeekInTimezone,
   getDealSummaryForSlot,
@@ -75,7 +76,7 @@ export function useHappyHourTimeline(
   }, [now, timeZone])
 
   const viewDayLabel = useMemo(() => {
-    if (filters.viewDay === 'any') {
+    if (filters.viewDay === 'any' || filters.viewDay === 'today') {
       return 'Today'
     }
     return getDayName(filters.viewDay)
@@ -117,10 +118,11 @@ export function useHappyHourTimeline(
 
       if (!placement) {
         if (searchQuery) {
+          const firstSlot = venue.happy_hour_slots[0]
           searchOnlyEntries.push({
             venue,
             distanceLabel,
-            hhWindow: '',
+            hhWindow: firstSlot ? formatHappyHourWindow(firstSlot) : '',
             dealSummary:
               venue.happy_hour_slots.length > 0
                 ? getDealSummaryForSlot(venue.happy_hour_slots, venue.happy_hour_slots[0])

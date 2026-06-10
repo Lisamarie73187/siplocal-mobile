@@ -49,8 +49,7 @@ export function VenueInfoCorrection({
   if (submitted) {
     return (
       <Text style={sheetStyles.success} accessibilityRole="text">
-        Nice catch! Consider yourself a certified Happy Hour Fact Checker. We&apos;ll review your
-        update shortly.
+        Nice catch! Not all heroes wear capes. We will review your submission shortly.
       </Text>
     )
   }
@@ -59,8 +58,8 @@ export function VenueInfoCorrection({
     void submit((args) =>
       submitCrowdMenuPhoto({
         venueId,
-        imageBase64: args.imageBase64,
-        mediaType: args.mediaType,
+        imageBase64: args.imageBase64!,
+        mediaType: args.mediaType!,
         submitterLocation: args.submitterLocation,
       }),
     ).then((ok) => {
@@ -77,7 +76,7 @@ export function VenueInfoCorrection({
       </Pressable>
 
       <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
-        <Text style={sheetStyles.title}>Correct happy hour info</Text>
+        <Text style={sheetStyles.title}>Happy Hour Evidence Accepted Here</Text>
 
         {!user ? (
           <SignInPrompt
@@ -87,7 +86,7 @@ export function VenueInfoCorrection({
         ) : (
           <>
             <Text style={sheetStyles.hint}>
-              Happy hour evidence accepted here. Upload a menu photo and we will check it out.
+              Upload a menu photo and we will check it out.
             </Text>
 
             <PhotoActionButtons hasPhoto={photoPayload != null} onPick={pickPhoto} />
@@ -123,7 +122,7 @@ export function VenueInfoCorrection({
 const styles = StyleSheet.create({
   trigger: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: colors.primary,
     textDecorationLine: 'underline',

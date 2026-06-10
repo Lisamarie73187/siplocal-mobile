@@ -20,12 +20,25 @@ describe('recurring event timeline', () => {
     expect(isEventOnViewDay(schedule, 1, thursdayNoon, 'America/Los_Angeles')).toBe(false)
   })
 
-  it('returns null for a later-today event (not starting soon)', () => {
+  it('places a later-today event (not starting soon) in the later_today section', () => {
     const thursdayFourPm = new Date('2026-06-04T16:00:00-07:00')
     const placement = getEventTimelinePlacement(
       schedule,
       'any',
       thursdayFourPm,
+      'America/Los_Angeles',
+    )
+
+    expect(placement?.sectionId).toBe('later_today')
+    expect(placement?.badgeTone).toBe('scheduled')
+  })
+
+  it('returns null for an event that already ended today', () => {
+    const thursdayTenPm = new Date('2026-06-04T22:00:00-07:00')
+    const placement = getEventTimelinePlacement(
+      schedule,
+      'any',
+      thursdayTenPm,
       'America/Los_Angeles',
     )
 

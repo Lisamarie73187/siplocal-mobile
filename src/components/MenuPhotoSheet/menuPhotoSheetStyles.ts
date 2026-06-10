@@ -9,6 +9,13 @@ export const sheetStyles = StyleSheet.create({
     backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   sheet: {
     backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
@@ -17,6 +24,7 @@ export const sheetStyles = StyleSheet.create({
   },
   sheetContent: {
     padding: spacing.xl,
+    paddingBottom: 48,
     gap: spacing.md,
   },
   title: {
@@ -67,13 +75,15 @@ export const sheetStyles = StyleSheet.create({
     gap: spacing.sm,
   },
   secondaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.lg,
     paddingVertical: spacing.md,
-    alignItems: 'center',
     minHeight: 44,
-    justifyContent: 'center',
   },
   photoActionButton: {
     flex: 1,

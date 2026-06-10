@@ -34,12 +34,6 @@ export interface TimelinePanelProps {
   onSuggestVenue?: () => void
 }
 
-function emptyMessage(contentType: DiscoveryContentType): string {
-  if (contentType === 'events') {
-    return 'No events found'
-  }
-  return 'No happy hours found'
-}
 
 export function TimelinePanel({
   contentType,
@@ -100,27 +94,13 @@ export function TimelinePanel({
       {loading ? (
         <TimelineSkeleton />
       ) : isEmpty ? (
-        contentType === 'happy_hours' ? (
-          <TimelineEmptyVenueSuggest
-            citySlug={citySlug}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={clearAllFilters}
-            onSuggestVenuePress={onSuggestVenue}
-          />
-        ) : (
-          <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>{contentType === 'events' ? '🎟️' : '🌅'}</Text>
-            <Text style={styles.emptyTitle}>{emptyMessage(contentType)}</Text>
-            {hasActiveFilters ? (
-              <>
-                <Text style={styles.emptyHint}>Try clearing some filters.</Text>
-                <Pressable style={styles.clearButton} onPress={clearAllFilters}>
-                  <Text style={styles.clearButtonText}>Clear filters</Text>
-                </Pressable>
-              </>
-            ) : null}
-          </View>
-        )
+        <TimelineEmptyVenueSuggest
+          citySlug={citySlug}
+          contentType={contentType}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={clearAllFilters}
+          onSuggestVenuePress={onSuggestVenue}
+        />
       ) : isEventsMode ? (
         <EventTimelineList
           sections={eventSections}

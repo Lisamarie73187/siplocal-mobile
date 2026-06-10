@@ -1,4 +1,4 @@
-import { Clock, MapPin, Navigation } from 'lucide-react-native'
+import { Clock, Navigation } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { CommunityVerifiedBadge } from '@/components/icons/CommunityVerifiedBadge'
@@ -7,7 +7,6 @@ import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 import { colors, fonts, radius, spacing } from '@/theme/tokens'
 import { isStartsInBadgeLabel } from '@/utils/happyHour'
-import { getVenueShortAddress } from '@/utils/venueDisplay'
 
 export interface VenueTimelineCardProps {
   entry: TimelineVenueEntry
@@ -84,14 +83,7 @@ export function VenueTimelineCard({
               {distanceLabel} away
             </Text>
           </View>
-        ) : (
-          <View style={styles.metaItemRow}>
-            <MapPin size={13} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={styles.metaItem} numberOfLines={2}>
-              {getVenueShortAddress(venue.address_line1)}
-            </Text>
-          </View>
-        )}
+        ) : null}
       </View>
 
       {dealChips.length > 0 ? (
@@ -110,6 +102,7 @@ export function VenueTimelineCard({
           <Text style={styles.communityText}>Community verified</Text>
         </View>
       ) : null}
+
     </Pressable>
   )
 }

@@ -122,7 +122,7 @@ export function VenueDetailContent({
         <Text style={styles.subtitle}>{subtitle}</Text>
         <View style={styles.badges}>
           {isOpenNow ? (
-            <NowBadge />
+            <NowBadge size="lg" />
           ) : statusBadgeLabel ? (
             <View style={[styles.statusBadge, showStartsInPill && styles.statusBadgeSoon]}>
               <Text style={[styles.statusText, showStartsInPill && styles.statusTextSoon]}>
@@ -349,7 +349,8 @@ const styles = StyleSheet.create({
   },
   distance: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.mutedForeground,
   },
   info: {
