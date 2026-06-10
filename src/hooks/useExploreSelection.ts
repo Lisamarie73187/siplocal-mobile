@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { UseMapResult } from '@/hooks/useMap'
 import type { EventDetail } from '@/types/event'
 import type { VenueDetail } from '@/types/venue'
-import type { UseEventTimelineResult } from '@/hooks/useEventTimeline'
+import type { TimelineEventEntry, UseEventTimelineResult } from '@/hooks/useEventTimeline'
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 import { distanceMiles, formatDistanceMiles } from '@/utils/geo'
 import type { MapViewport } from '@/hooks/useMap'
@@ -14,6 +14,7 @@ export interface UseExploreSelectionResult {
   selectedEvent: EventDetail | null
   selectedVenue: VenueDetail | null
   selectedVenueEntry: TimelineVenueEntry | null
+  selectedEventEntry: TimelineEventEntry | null
   selectedDistanceLabel: string | undefined
   detailOpen: boolean
   handleSelectVenue: (venueId: string) => void
@@ -31,6 +32,7 @@ interface UseExploreSelectionOptions {
   contentType: DiscoveryContentType
   filteredEvents: UseEventTimelineResult['filteredEvents']
   carouselVenueEntries: TimelineVenueEntry[]
+  carouselEventEntries: TimelineEventEntry[]
   distanceOrigin: MapViewport
 }
 
@@ -41,6 +43,7 @@ export function useExploreSelection({
   contentType,
   filteredEvents,
   carouselVenueEntries,
+  carouselEventEntries,
   distanceOrigin,
 }: UseExploreSelectionOptions): UseExploreSelectionResult {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
@@ -68,6 +71,11 @@ export function useExploreSelection({
     if (!map.selectedVenueId) return null
     return carouselVenueEntries.find((e) => e.venue.id === map.selectedVenueId) ?? null
   }, [carouselVenueEntries, map.selectedVenueId])
+
+  const selectedEventEntry = useMemo(() => {
+    if (!selectedEventId) return null
+    return carouselEventEntries.find((e) => e.event.id === selectedEventId) ?? null
+  }, [carouselEventEntries, selectedEventId])
 
   const selectedDistanceLabel = useMemo(() => {
     const target =
@@ -145,6 +153,7 @@ export function useExploreSelection({
     selectedEvent,
     selectedVenue,
     selectedVenueEntry,
+    selectedEventEntry,
     selectedDistanceLabel,
     detailOpen,
     handleSelectVenue,

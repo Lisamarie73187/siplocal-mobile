@@ -29,6 +29,7 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
   const hiddenOffset = useSharedValue(0)
   const scrollY = useSharedValue(0)
   const dragStartY = useSharedValue(0)
+  const gestureStartScrollY = useSharedValue(0)
   const nativeScrollGesture = Gesture.Native()
 
   const openSheet = (height: number): void => {
@@ -60,8 +61,8 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
 
   const finishDrag = (translationY: number, velocityY: number): void => {
     'worklet'
-    const closeDistance = hiddenOffset.value * 0.22
-    const shouldClose = translationY > closeDistance || velocityY > 700
+    const closeDistance = hiddenOffset.value * 0.4
+    const shouldClose = translationY > closeDistance || velocityY > 1200
     if (shouldClose) {
       runOnJS(dismiss)()
       return
@@ -69,13 +70,14 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
     translateY.value = withTiming(0, { duration: 200 })
   }
 
-  const createPanGesture = (requireScrollTop: boolean): ReturnType<typeof Gesture.Pan> =>
-    Gesture.Pan()
+  const createPanGesture = (requireScrollTop: boolean): ReturnType<typeof Gesture.Pan> => {
+    const gesture = Gesture.Pan()
       .onBegin(() => {
         dragStartY.value = translateY.value
+        gestureStartScrollY.value = scrollY.value
       })
       .onUpdate((event) => {
-        if (requireScrollTop && scrollY.value > 0 && event.translationY > 0) {
+        if (requireScrollTop && (gestureStartScrollY.value > 0 || scrollY.value > 0) && event.translationY > 0) {
           return
         }
         if (event.translationY <= 0) {
@@ -84,8 +86,19 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
         translateY.value = Math.min(hiddenOffset.value, dragStartY.value + event.translationY)
       })
       .onEnd((event) => {
+        if (requireScrollTop && gestureStartScrollY.value > 0) {
+          translateY.value = withTiming(0, { duration: 200 })
+          return
+        }
         finishDrag(event.translationY, event.velocityY)
       })
+
+    if (requireScrollTop) {
+      gesture.activeOffsetY(10).failOffsetY(-10)
+    }
+
+    return gesture
+  }
 
   const handlePanGesture = createPanGesture(false)
   const sheetPanGesture = createPanGesture(true).simultaneousWithExternalGesture(

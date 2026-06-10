@@ -1,5 +1,5 @@
 import { Calendar, Clock, MapPin } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
@@ -11,10 +11,11 @@ import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/
 export interface EventTimelineCardProps {
   entry: TimelineEventEntry
   selected?: boolean
+  style?: StyleProp<ViewStyle>
   onSelect: () => void
 }
 
-export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCardProps) {
+export function EventTimelineCard({ entry, selected, style, onSelect }: EventTimelineCardProps) {
   const { colors } = useTheme()
   const { event, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
@@ -29,6 +30,7 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
         styles.card,
         { backgroundColor: colors.card, borderColor: `${colors.secondary}55` },
         selected && { borderColor: colors.secondary, borderWidth: 2 },
+        style,
       ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}

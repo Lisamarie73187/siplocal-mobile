@@ -1,5 +1,6 @@
 import type { DayOfWeek } from '@/types/venue'
 import {
+  formatStartsInLabel,
   formatTime12h,
   getDayName,
   getDayOfWeekInTimezone,
@@ -283,7 +284,7 @@ function placementForTodayTimes(
       sectionTitle: 'Starting soon',
       sectionSortKey: 1,
       badgeTone: 'soon',
-      badgeLabel: `Starts in ${minutesUntilStart} min`,
+      badgeLabel: formatStartsInLabel(minutesUntilStart),
       timeWindow,
     }
   }

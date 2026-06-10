@@ -1,31 +1,26 @@
-import { ArrowRight, Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
-import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { Clock, Globe, MapPin, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
+import { Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext } from 'react'
 
 import { FavoriteButton } from '@/components/FavoriteButton/FavoriteButton'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
-import { VenueInfoCorrection } from '@/components/VenueInfoCorrection/VenueInfoCorrection'
 import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
-import { VenueTrustFooter } from '@/components/VenueTrustFooter/VenueTrustFooter'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { VenueDetail } from '@/types/venue'
 import { useTheme } from '@/hooks/useTheme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 import { getDealChipsForVenuePanel } from '@/utils/dealChips'
-import { formatHappyHourWindow, resolveViewDayForSlots } from '@/utils/happyHour'
-import { groupHappyHourSlotsForDisplay } from '@/utils/happyHourSchedule'
+import { resolveViewDayForSlots } from '@/utils/happyHour'
 import { getVenueDisplaySubtitle, getVenueShortAddress } from '@/utils/venueDisplay'
 import { getVenueOverlayStatusForVenue } from '@/utils/venueOverlayStatus'
 import { formatVenueWebsiteUrl, openVenueDirections } from '@/utils/venueLinks'
 import { getVenueTrustMeta } from '@/utils/venueTrust'
-import { formatVenueHours, getVenueHoursForDay } from '@/utils/venueHours/venueHours'
+import { getVenueHoursForDay } from '@/utils/venueHours/venueHours'
 
-import { DealDisclaimer } from '@/components/DealDisclaimer/DealDisclaimer'
-
-import { HappyHourMenuSection } from './HappyHourMenuSection'
 import { VenueDetailSheetScrollContext } from './VenueDetailSheetScrollContext'
+import { VenueDetailSections } from './VenueDetailSections'
 
 export interface VenueDetailContentProps {
   venue: VenueDetail
@@ -59,7 +54,6 @@ export function VenueDetailContent({
   const isOpenNow = pinStatus === 'happening_now'
   const showStartsInPill = isLiveDay && pinStatus === 'starting_soon'
   const trustMeta = getVenueTrustMeta(venue, placement?.focusSlot)
-  const scheduleGroups = groupHappyHourSlotsForDisplay(venue.happy_hour_slots)
   const resolvedDay = resolveViewDayForSlots(viewDay, now, timeZone)
   const todayHours = getVenueHoursForDay(venue.hours_of_operation, resolvedDay)
   const websiteUrl = venue.website_url?.trim() ? formatVenueWebsiteUrl(venue.website_url) : null
@@ -101,6 +95,15 @@ export function VenueDetailContent({
       scrollEventThrottle={16}
       bounces={sheetScroll != null}
     >
+      {venue.image_url ? (
+        <Image
+          source={{ uri: venue.image_url }}
+          style={[styles.heroImage, { backgroundColor: colors.muted }]}
+          resizeMode="cover"
+          accessibilityLabel={`${venue.name} photo`}
+        />
+      ) : null}
+
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <View style={styles.titleBlock}>
@@ -204,79 +207,13 @@ export function VenueDetailContent({
         ) : null}
       </View>
 
-      {dealChips.length > 0 ? (
-        <View style={[styles.specials, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>DEALS</Text>
-          <View style={styles.chipRow}>
-            {dealChips.map((chip) => (
-              <View
-                key={chip}
-                style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
-              >
-                <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      <View style={[styles.schedule, { borderTopColor: colors.border }]}>
-        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>HAPPY HOUR SCHEDULE</Text>
-        {scheduleGroups.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.mutedForeground }]}>No happy hour times listed yet.</Text>
-        ) : (
-          scheduleGroups.map((group) => (
-            <View key={group.key} style={styles.scheduleItem}>
-              <Text style={[styles.dayLabel, { color: colors.dark }]}>{group.dayLabel}</Text>
-              <Text style={[styles.scheduleTime, { color: colors.mutedForeground }]}>
-                {formatHappyHourWindow({
-                  start_time: group.start_time,
-                  end_time: group.end_time,
-                })}
-              </Text>
-              {group.deal_summary?.trim() ? (
-                <Text style={[styles.dealSummary, { color: colors.mutedForeground }]}>{group.deal_summary.trim()}</Text>
-              ) : null}
-            </View>
-          ))
-        )}
-      </View>
-
-      <HappyHourMenuSection venueId={venue.id} />
-
-      {todayHours ? (
-        <View style={[styles.hoursSection, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>HOURS TODAY</Text>
-          <Text style={[styles.hoursText, { color: colors.dark }]}>{formatVenueHours(todayHours.open, todayHours.close)}</Text>
-        </View>
-      ) : null}
-
-      <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
-
-      <View
-        style={[
-          styles.correctionSection,
-          { backgroundColor: `${colors.primary}0F`, borderColor: `${colors.primary}25` },
-        ]}
-      >
-        <View style={styles.correctionBody}>
-          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Help keep the good times accurate</Text>
-          <Text style={[styles.correctionHint, { color: colors.mutedForeground }]}>
-            Spot a happy hour that's changed or missing? You could be the hero this venue needs.
-          </Text>
-          <VenueInfoCorrection
-            venueId={venue.id}
-            triggerContent={
-              <View style={[styles.correctionButton, { backgroundColor: colors.primary }]}>
-                <Text style={styles.correctionButtonText}>Spill the Tea</Text>
-                <ArrowRight size={14} color="#FFFFFF" strokeWidth={2.5} />
-              </View>
-            }
-          />
-        </View>
-      </View>
-
-      <DealDisclaimer />
+      <VenueDetailSections
+        venueId={venue.id}
+        dealChips={dealChips}
+        happyHourSlots={venue.happy_hour_slots}
+        todayHours={todayHours}
+        trustMeta={trustMeta}
+      />
     </Animated.ScrollView>
   )
 
@@ -299,6 +236,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
+  },
+  heroImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: radius.xl,
   },
   header: {
     gap: spacing.sm,
@@ -379,33 +321,6 @@ const styles = StyleSheet.create({
   hhWindow: {
     fontWeight: '600',
   },
-  specials: {
-    gap: spacing.sm,
-    borderTopWidth: 1,
-    paddingTop: spacing.lg,
-  },
-  sectionLabel: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  chip: {
-    borderWidth: 1,
-    borderRadius: radius.full,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  chipText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
-  },
   actionRow: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -426,80 +341,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-  },
-  schedule: {
-    borderTopWidth: 1,
-    paddingTop: spacing.lg,
-    gap: spacing.md,
-  },
-  scheduleItem: {
-    gap: 4,
-  },
-  dayLabel: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  scheduleTime: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-  },
-  dealSummary: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  muted: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-  },
-  hoursSection: {
-    borderTopWidth: 1,
-    paddingTop: spacing.lg,
-    gap: spacing.sm,
-  },
-  hoursText: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  correctionSection: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: radius.xl,
-    padding: spacing.md,
-  },
-  correctionBody: {
-    gap: 4,
-    alignItems: 'center',
-  },
-  correctionTitle: {
-    fontFamily: fonts.heading,
-    fontSize: 15,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  correctionHint: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    lineHeight: 16,
-    textAlign: 'center',
-  },
-  correctionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
-    gap: 4,
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-  },
-  correctionButtonText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#FFFFFF',
   },
 })

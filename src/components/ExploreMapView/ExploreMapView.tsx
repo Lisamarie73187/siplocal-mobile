@@ -7,7 +7,7 @@ import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
 import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
 import { MapEmptyState } from '@/components/MapOverlay/MapEmptyState'
 import { MapLegend } from '@/components/MapOverlay/MapLegend'
-import { MapVenueCarousel } from '@/components/MapOverlay/MapVenueCarousel'
+import { MapResultsPanel } from '@/components/MapOverlay/MapResultsPanel'
 import { VenueMap, type MapPinVenue } from '@/components/VenueMap/VenueMap'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
@@ -30,6 +30,8 @@ export interface ExploreMapViewProps {
   resultCount: number
   carouselVenueEntries: TimelineVenueEntry[]
   carouselEventEntries: TimelineEventEntry[]
+  selectedVenueEntry: TimelineVenueEntry | null
+  selectedEventEntry: TimelineEventEntry | null
   isLiveDay: boolean
   eventPinStatusByVenueId?: Map<string, MapPinStatus>
   userLocation?: { latitude: number; longitude: number } | null
@@ -38,6 +40,7 @@ export interface ExploreMapViewProps {
   onSwitchToList: () => void
   onUseMyLocation: () => void
   onSelectEvent: (eventId: string, venueId: string) => void
+  onDismissSelection: () => void
 }
 
 export function ExploreMapView({
@@ -53,6 +56,8 @@ export function ExploreMapView({
   resultCount,
   carouselVenueEntries,
   carouselEventEntries,
+  selectedVenueEntry,
+  selectedEventEntry,
   isLiveDay,
   eventPinStatusByVenueId,
   userLocation,
@@ -61,10 +66,12 @@ export function ExploreMapView({
   onSwitchToList,
   onUseMyLocation,
   onSelectEvent,
+  onDismissSelection,
 }: ExploreMapViewProps) {
   const { colors } = useTheme()
-  const { contentType } = discoveryFilters.applied
+  const { contentType, search } = discoveryFilters.applied
   const [carouselHeight, setCarouselHeight] = useState(0)
+  const isSearching = search.trim().length > 0
 
   const searchPlaceholder =
     contentType === 'events'
@@ -131,21 +138,24 @@ export function ExploreMapView({
             <MapLegend vertical />
           </View>
 
-          {!map.selectedVenueId ? (
-            <View style={styles.carouselOverlay} pointerEvents="box-none">
-              <MapVenueCarousel
-                contentType={contentType}
-                venueEntries={carouselVenueEntries}
-                eventEntries={carouselEventEntries}
-                selectedVenueId={map.selectedVenueId}
-                isLiveDay={isLiveDay}
-                onSelectVenue={onVenueSelect}
-                onSelectEvent={onSelectEvent}
-                onViewAll={onSwitchToList}
-                onHeightChange={setCarouselHeight}
-              />
-            </View>
-          ) : null}
+          <View style={styles.carouselOverlay} pointerEvents="box-none">
+            <MapResultsPanel
+              contentType={contentType}
+              venueEntries={carouselVenueEntries}
+              eventEntries={carouselEventEntries}
+              selectedVenueId={map.selectedVenueId}
+              selectedEntry={selectedVenueEntry}
+              selectedEventEntry={selectedEventEntry}
+              viewDay={discoveryFilters.applied.viewDay}
+              isLiveDay={isLiveDay}
+              hasUserLocation={userLocation != null}
+              expanded={isSearching}
+              onSelectVenue={onVenueSelect}
+              onSelectEvent={onSelectEvent}
+              onHeightChange={setCarouselHeight}
+              onDismissSelection={onDismissSelection}
+            />
+          </View>
         </>
       )}
 

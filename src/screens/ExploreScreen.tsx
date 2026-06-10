@@ -14,11 +14,11 @@ import { useExploreData } from '@/hooks/useExploreData'
 import { useExploreSelection } from '@/hooks/useExploreSelection'
 import { useHappyHourTimeline } from '@/hooks/useHappyHourTimeline'
 import { useMap, type MapViewport } from '@/hooks/useMap'
-import { usePeekCard } from '@/hooks/usePeekCard'
 import { useTheme } from '@/hooks/useTheme'
 import { useUserLocation } from '@/hooks/useUserLocation'
 import type { MapPinVenue } from '@/components/VenueMap/VenueMap'
 import type { VenueDetail } from '@/types/venue'
+import { spacing } from '@/theme/tokens'
 import {
   eventBadgeToneToPinStatus,
   MAP_PIN_STATUS_PRIORITY,
@@ -122,6 +122,7 @@ export function ExploreScreen() {
     contentType,
     filteredEvents: eventTimeline.filteredEvents,
     carouselVenueEntries,
+    carouselEventEntries,
     distanceOrigin,
   })
 
@@ -134,14 +135,6 @@ export function ExploreScreen() {
   const [viewMode, setViewMode] = useState<ViewMode>('timeline')
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false)
   const [suggestVenueOpen, setSuggestVenueOpen] = useState(false)
-
-  const { setPeekCardHeight, floatingControlsBottom } = usePeekCard({
-    detailOpen: selection.detailOpen,
-    filterDrawerOpen,
-    contentType,
-    selectedVenueId: map.selectedVenueId,
-    selectedEventId: selection.selectedEventId,
-  })
 
   const handleUseMyLocation = useCallback((): void => {
     clearLocationError()
@@ -208,13 +201,15 @@ export function ExploreScreen() {
           discoveryFilters={discoveryFilters}
           loading={loading}
           filterDrawerOpen={filterDrawerOpen}
-          floatingControlsBottom={floatingControlsBottom}
+          floatingControlsBottom={spacing.md}
           locatingUser={locatingUser}
           userLocationActive={userLocation != null}
           locationError={locationError}
           resultCount={resultCount}
           carouselVenueEntries={carouselVenueEntries}
           carouselEventEntries={carouselEventEntries}
+          selectedVenueEntry={selection.selectedVenueEntry}
+          selectedEventEntry={selection.selectedEventEntry}
           isLiveDay={isLiveDay}
           eventPinStatusByVenueId={eventPinStatusByVenueId}
           onVenueSelect={selection.handleMapPinSelect}
@@ -222,6 +217,7 @@ export function ExploreScreen() {
           onSwitchToList={() => setViewMode('timeline')}
           onUseMyLocation={handleUseMyLocation}
           onSelectEvent={selection.handleSelectEvent}
+          onDismissSelection={selection.handleDismissPeek}
           userLocation={userLocation}
         />
       )}
@@ -230,11 +226,7 @@ export function ExploreScreen() {
         selection={selection}
         contentType={contentType}
         viewDay={discoveryFilters.applied.viewDay}
-        isLiveDay={isLiveDay}
         viewMode={viewMode}
-        filterDrawerOpen={filterDrawerOpen}
-        hasUserLocation={userLocation != null}
-        onPeekCardLayout={setPeekCardHeight}
       />
 
       <SuggestVenueSheet

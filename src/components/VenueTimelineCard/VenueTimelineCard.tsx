@@ -1,5 +1,5 @@
 import { Clock, Navigation } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
 import { CommunityVerifiedBadge } from '@/components/icons/CommunityVerifiedBadge'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
@@ -14,6 +14,8 @@ export interface VenueTimelineCardProps {
   selected?: boolean
   isLiveDay: boolean
   hasUserLocation: boolean
+  showDealChips?: boolean
+  style?: StyleProp<ViewStyle>
   onSelect: () => void
 }
 
@@ -22,6 +24,8 @@ export function VenueTimelineCard({
   selected,
   isLiveDay,
   hasUserLocation,
+  showDealChips = true,
+  style,
   onSelect,
 }: VenueTimelineCardProps) {
   const { colors } = useTheme()
@@ -46,79 +50,92 @@ export function VenueTimelineCard({
           elevation: 3,
         },
         emphasis && !selected && { borderColor: `${colors.primary}66` },
+        style,
       ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
     >
-      <View style={styles.topRow}>
-        <View style={styles.titleBlock}>
-          <View style={styles.nameRow}>
-            <Text style={[styles.name, { color: colors.dark }]}>{venue.name}</Text>
-            <VenuePriceLevel level={venue.price_level} />
-          </View>
-        </View>
-        {isOpenNow ? (
-          <View style={styles.badgeContainer}>
-            <NowBadge />
-          </View>
-        ) : showScheduleBadge ? (
-          <View
-            style={[
-              styles.badge,
-              { backgroundColor: colors.muted },
-              isLiveDay && badgeTone === 'soon' && { backgroundColor: `${colors.goldenPeach}28` },
-            ]}
-          >
-            <Text
-              style={[
-                styles.badgeText,
-                { color: colors.mutedForeground },
-                isLiveDay && badgeTone === 'soon' && { color: colors.deepPlum },
-              ]}
-            >
-              {badgeLabel}
-            </Text>
-          </View>
+      <View style={styles.contentRow}>
+        {venue.image_url ? (
+          <Image
+            source={{ uri: venue.image_url }}
+            style={[styles.thumbnail, { backgroundColor: colors.muted }]}
+            resizeMode="cover"
+            accessibilityLabel={`${venue.name} photo`}
+          />
         ) : null}
-      </View>
 
-      <View style={styles.metaRow}>
-        {hhWindow ? (
-          <View style={styles.metaItemRow}>
-            <Clock size={13} color={colors.secondary} strokeWidth={2} />
-            <Text style={[styles.metaItem, styles.metaItemTime, { color: colors.secondary }]}>{hhWindow}</Text>
-          </View>
-        ) : null}
-        {hasUserLocation ? (
-          <View style={styles.metaItemRow}>
-            <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={[styles.metaItem, { color: colors.mutedForeground }]} numberOfLines={1}>
-              {distanceLabel} away
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      {dealChips.length > 0 ? (
-        <View style={styles.chipRow}>
-          {dealChips.map((chip) => (
-            <View
-              key={chip}
-              style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
-            >
-              <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
+        <View style={styles.body}>
+          <View style={styles.topRow}>
+            <View style={styles.titleBlock}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: colors.dark }]}>{venue.name}</Text>
+                <VenuePriceLevel level={venue.price_level} />
+              </View>
             </View>
-          ))}
-        </View>
-      ) : null}
+            {isOpenNow ? (
+              <View style={styles.badgeContainer}>
+                <NowBadge />
+              </View>
+            ) : showScheduleBadge ? (
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: colors.muted },
+                  isLiveDay && badgeTone === 'soon' && { backgroundColor: `${colors.goldenPeach}28` },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.badgeText,
+                    { color: colors.mutedForeground },
+                    isLiveDay && badgeTone === 'soon' && { color: colors.deepPlum },
+                  ]}
+                >
+                  {badgeLabel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
 
-      {venue.community_verified_at ? (
-        <View style={styles.communityRow}>
-          <CommunityVerifiedBadge size={20} />
-          <Text style={[styles.communityText, { color: colors.primary }]}>Community verified</Text>
-        </View>
-      ) : null}
+          <View style={styles.metaRow}>
+            {hhWindow ? (
+              <View style={styles.metaItemRow}>
+                <Clock size={13} color={colors.secondary} strokeWidth={2} />
+                <Text style={[styles.metaItem, styles.metaItemTime, { color: colors.secondary }]}>{hhWindow}</Text>
+              </View>
+            ) : null}
+            {hasUserLocation ? (
+              <View style={styles.metaItemRow}>
+                <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
+                <Text style={[styles.metaItem, { color: colors.mutedForeground }]} numberOfLines={1}>
+                  {distanceLabel} away
+                </Text>
+              </View>
+            ) : null}
+          </View>
 
+          {showDealChips && dealChips.length > 0 ? (
+            <View style={styles.chipRow}>
+              {dealChips.map((chip) => (
+                <View
+                  key={chip}
+                  style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
+                >
+                  <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {venue.community_verified_at ? (
+            <View style={styles.communityRow}>
+              <CommunityVerifiedBadge size={20} />
+              <Text style={[styles.communityText, { color: colors.primary }]}>Community verified</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
     </Pressable>
   )
 }
@@ -129,6 +146,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.xl,
     padding: spacing.lg,
+  },
+  contentRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  thumbnail: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.lg,
+  },
+  body: {
+    flex: 1,
+    minWidth: 0,
     gap: spacing.md,
   },
   topRow: {
