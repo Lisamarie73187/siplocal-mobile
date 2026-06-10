@@ -12,8 +12,8 @@ import Config from 'react-native-config'
 
 import type { UseMapResult } from '@/hooks/useMap'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
+import { useTheme } from '@/hooks/useTheme'
 import type { HappyHourSlotWithDeals } from '@/types/venue'
-import { colors, pinColors } from '@/theme/tokens'
 import { getVenueMapPinStatus, type MapPinStatus } from '@/utils/happyHour'
 
 import { MapZoomControls } from './MapZoomControls'
@@ -44,7 +44,7 @@ export interface VenueMapProps {
   userLocation?: { latitude: number; longitude: number } | null
 }
 
-function pinColor(status: MapPinStatus, isSelected: boolean): string {
+function pinColor(pinColors: Record<string, string>, status: MapPinStatus, isSelected: boolean): string {
   if (isSelected) {
     return pinColors.selected
   }
@@ -59,9 +59,11 @@ interface MapVenuePinProps {
   color: string
   isSelected: boolean
   isHappeningNow: boolean
+  haloColor: string
+  haloBackground: string
 }
 
-function MapVenuePin({ color, isSelected, isHappeningNow }: MapVenuePinProps) {
+function MapVenuePin({ color, isSelected, isHappeningNow, haloColor, haloBackground }: MapVenuePinProps) {
   const pulseScale = useSharedValue(1)
   const pulseOpacity = useSharedValue(0.7)
 
@@ -101,8 +103,8 @@ function MapVenuePin({ color, isSelected, isHappeningNow }: MapVenuePinProps) {
 
   return (
     <View pointerEvents="none" style={styles.pinSelectedWrap}>
-      <View style={styles.pinHalo} />
-      <View style={[styles.pin, styles.pinSelected, { backgroundColor: color }]} />
+      <View style={[styles.pinHalo, { borderColor: haloColor, backgroundColor: haloBackground }]} />
+      <View style={[styles.pin, styles.pinSelected, { backgroundColor: color, shadowColor: haloColor }]} />
     </View>
   )
 }
@@ -118,6 +120,7 @@ export function VenueMap({
   eventPinStatusByVenueId,
   userLocation,
 }: VenueMapProps) {
+  const { colors, pinColors, resolvedMode } = useTheme()
   const now = useMemo(() => new Date(), [])
   const cameraRef = useRef<Camera>(null)
   const { viewport, flyToSeq, setViewport } = map
@@ -168,7 +171,7 @@ export function VenueMap({
 
   if (loading) {
     return (
-      <View style={styles.loading}>
+      <View style={[styles.loading, { backgroundColor: colors.muted }]}>
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
     )
@@ -178,7 +181,7 @@ export function VenueMap({
     <View style={styles.container}>
       <MapView
         style={styles.map}
-        styleURL={Mapbox.StyleURL.Street}
+        styleURL={resolvedMode === 'dark' ? Mapbox.StyleURL.Dark : Mapbox.StyleURL.Street}
         zoomEnabled
         scrollEnabled
         pitchEnabled={false}
@@ -212,7 +215,7 @@ export function VenueMap({
             eventPinStatusByVenueId?.get(venue.id) ??
             getVenueMapPinStatus(venue.happy_hour_slots, now, venue.city.timezone, viewDay)
           const isSelected = selectedVenueId === venue.id
-          const color = pinColor(pinStatus, isSelected)
+          const color = pinColor(pinColors, pinStatus, isSelected)
 
           const isHappeningNow = pinStatus === 'happening_now'
 
@@ -224,7 +227,13 @@ export function VenueMap({
                 isSelected={isSelected}
               >
                 <Pressable onPress={() => onVenueSelect(venue.id)} accessibilityRole="button">
-                  <MapVenuePin color={color} isSelected={isSelected} isHappeningNow />
+                  <MapVenuePin
+                    color={color}
+                    isSelected={isSelected}
+                    isHappeningNow
+                    haloColor={colors.dark}
+                    haloBackground={`${colors.mapSelected}55`}
+                  />
                 </Pressable>
               </MarkerView>
             )
@@ -238,15 +247,21 @@ export function VenueMap({
               selected={isSelected}
               onSelected={() => onVenueSelect(venue.id)}
             >
-              <MapVenuePin color={color} isSelected={isSelected} isHappeningNow={false} />
+              <MapVenuePin
+                color={color}
+                isSelected={isSelected}
+                isHappeningNow={false}
+                haloColor={colors.dark}
+                haloBackground={`${colors.mapSelected}55`}
+              />
             </PointAnnotation>
           )
         })}
         {userLocation ? (
           <MarkerView coordinate={[userLocation.longitude, userLocation.latitude]}>
             <View pointerEvents="none" style={styles.userLocationWrap}>
-              <View style={styles.userLocationHalo} />
-              <View style={styles.userLocationDot} />
+              <View style={[styles.userLocationHalo, { backgroundColor: `${colors.userLocation}33` }]} />
+              <View style={[styles.userLocationDot, { backgroundColor: colors.userLocation }]} />
             </View>
           </MarkerView>
         ) : null}
@@ -267,7 +282,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.muted,
   },
   pinWrap: {
     width: 28,
@@ -306,8 +320,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 3,
-    borderColor: colors.dark,
-    backgroundColor: `${colors.mapSelected}55`,
   },
   pinSelected: {
     width: 34,
@@ -315,7 +327,6 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     borderWidth: 4,
     borderColor: '#FFFFFF',
-    shadowColor: colors.dark,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.35,
     shadowRadius: 5,
@@ -332,13 +343,11 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: `${colors.userLocation}33`,
   },
   userLocationDot: {
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: colors.userLocation,
     borderWidth: 2,
     borderColor: '#FFFFFF',
     shadowColor: '#000',

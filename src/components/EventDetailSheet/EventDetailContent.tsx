@@ -12,7 +12,8 @@ import { VenueDetailSheetScrollContext } from '@/components/VenueDetailSheet/Ven
 import { useFavorites } from '@/hooks/useFavorites'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { EventDetail } from '@/types/event'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import {
   formatEventDateLabel,
   formatEventTimeRange,
@@ -29,6 +30,7 @@ export interface EventDetailContentProps {
 }
 
 export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetailContentProps) {
+  const { colors } = useTheme()
   const timeZone = event.city.timezone
   const now = new Date()
   const placement = getEventTimelinePlacement(event, viewDay, now, timeZone)
@@ -87,11 +89,11 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
           <Text style={[styles.typeText, { color: EVENT_TYPE_COLORS[event.event_type].text }]}>{getEventTypeLabel(event.event_type)}</Text>
         </View>
         <View style={styles.titleRow}>
-          <Text style={styles.title}>{event.title}</Text>
+          <Text style={[styles.title, { color: colors.dark }]}>{event.title}</Text>
           <View style={styles.headerActions}>
             <Pressable
               onPress={() => void toggleFavorite(event.venue.id)}
-              style={styles.iconButton}
+              style={[styles.iconButton, { backgroundColor: colors.muted }]}
               accessibilityRole="button"
               accessibilityLabel={favorited ? 'Remove from favorites' : 'Add to favorites'}
               accessibilityState={{ selected: favorited }}
@@ -105,7 +107,7 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
             </Pressable>
             <Pressable
               onPress={handleShare}
-              style={styles.iconButton}
+              style={[styles.iconButton, { backgroundColor: colors.muted }]}
               accessibilityRole="button"
               accessibilityLabel={`Share ${event.title}`}
             >
@@ -113,9 +115,9 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
             </Pressable>
           </View>
         </View>
-        <Text style={styles.venueName}>{event.venue.name}</Text>
+        <Text style={[styles.venueName, { color: colors.mutedForeground }]}>{event.venue.name}</Text>
         {event.description?.trim() ? (
-          <Text style={styles.description}>{event.description.trim()}</Text>
+          <Text style={[styles.description, { color: colors.mutedForeground }]}>{event.description.trim()}</Text>
         ) : null}
       </View>
 
@@ -124,56 +126,56 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
           {isOpenNow ? (
             <NowBadge label={placement?.badgeLabel} />
           ) : showStatusPill ? (
-            <View style={styles.statusBadge}>
-              <Text style={styles.statusText}>{placement.badgeLabel}</Text>
+            <View style={[styles.statusBadge, { backgroundColor: colors.muted }]}>
+              <Text style={[styles.statusText, { color: colors.mutedForeground }]}>{placement.badgeLabel}</Text>
             </View>
           ) : null}
           {distanceLabel ? (
             <View style={styles.distanceRow}>
               <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
-              <Text style={styles.distance}>{distanceLabel}</Text>
+              <Text style={[styles.distance, { color: colors.mutedForeground }]}>{distanceLabel}</Text>
             </View>
           ) : null}
         </View>
-        <View style={styles.scheduleCard}>
+        <View style={[styles.scheduleCard, { backgroundColor: colors.card }]}>
           {dateLabel ? (
             <>
               <View style={styles.scheduleCardDateRow}>
                 <Calendar size={16} color={colors.dark} strokeWidth={2} />
-                <Text style={styles.scheduleText}>{dateLabel}</Text>
+                <Text style={[styles.scheduleText, { color: colors.dark }]}>{dateLabel}</Text>
               </View>
               <View style={styles.divider} />
             </>
           ) : null}
           <View style={styles.scheduleCardRow}>
             <Clock size={16} color={colors.secondary} strokeWidth={2} />
-            <Text style={[styles.scheduleText, styles.scheduleTime]}>{timeLabel}</Text>
+            <Text style={[styles.scheduleText, { color: colors.secondary }]}>{timeLabel}</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.actionRow}>
         <Pressable
-          style={styles.actionChip}
+          style={[styles.actionChip, { backgroundColor: colors.muted }]}
           onPress={() => void openVenueDirections(event.venue)}
           accessibilityRole="button"
           accessibilityLabel="Get directions"
         >
           <Navigation size={16} color={colors.primary} strokeWidth={2} />
-          <Text style={styles.actionChipText} numberOfLines={1}>
+          <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
             Directions
           </Text>
         </Pressable>
 
         {phoneNumber ? (
           <Pressable
-            style={styles.actionChip}
+            style={[styles.actionChip, { backgroundColor: colors.muted }]}
             onPress={handleCall}
             accessibilityRole="button"
             accessibilityLabel={`Call ${event.venue.name}`}
           >
             <Phone size={16} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.actionChipText} numberOfLines={1}>
+            <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
               Call
             </Text>
           </Pressable>
@@ -181,13 +183,13 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
 
         {websiteUrl ? (
           <Pressable
-            style={styles.actionChip}
+            style={[styles.actionChip, { backgroundColor: colors.muted }]}
             onPress={() => void Linking.openURL(websiteUrl)}
             accessibilityRole="button"
             accessibilityLabel={`Open website for ${event.venue.name}`}
           >
             <Globe size={16} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.actionChipText} numberOfLines={1}>
+            <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
               Website
             </Text>
           </Pressable>
@@ -197,16 +199,19 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
       <VenueTrustFooter meta={trustMeta} />
 
       <Pressable
-        style={styles.correctionSection}
+        style={[
+          styles.correctionSection,
+          { backgroundColor: `${colors.primary}0F`, borderColor: `${colors.primary}25` },
+        ]}
         onPress={() => setCorrectionOpen(true)}
         accessibilityRole="button"
       >
         <View style={styles.correctionBody}>
-          <Text style={styles.correctionTitle}>Become a Local Legend</Text>
-          <Text style={styles.correctionHint}>
+          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Become a Local Legend</Text>
+          <Text style={[styles.correctionHint, { color: colors.mutedForeground }]}>
             Help fellow locals discover something new.
           </Text>
-          <View style={styles.correctionButton}>
+          <View style={[styles.correctionButton, { backgroundColor: colors.primary }]}>
             <Text style={styles.correctionButtonText}>Share a tip</Text>
             <ArrowRight size={12} color="#FFFFFF" strokeWidth={2.5} />
           </View>
@@ -260,7 +265,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 26,
     fontWeight: '700',
-    color: colors.dark,
   },
   headerActions: {
     flexDirection: 'row',
@@ -272,7 +276,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radius.full,
-    backgroundColor: colors.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -280,12 +283,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.mutedForeground,
   },
   description: {
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.mutedForeground,
     lineHeight: 22,
     marginTop: spacing.xs,
   },
@@ -293,7 +294,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   scheduleCard: {
-    backgroundColor: colors.card,
     borderRadius: radius.xl,
     overflow: 'hidden',
   },
@@ -321,7 +321,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   statusBadge: {
-    backgroundColor: colors.muted,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -329,7 +328,6 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.mutedForeground,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -341,23 +339,17 @@ const styles = StyleSheet.create({
   distance: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
   },
   scheduleText: {
     fontFamily: fonts.body,
     fontSize: 15,
     fontWeight: '600',
-    color: colors.dark,
-  },
-  scheduleTime: {
-    color: colors.secondary,
   },
   typePill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    backgroundColor: `${colors.secondary}20`,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radius.full,
@@ -366,7 +358,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.dark,
   },
   actionRow: {
     flexDirection: 'row',
@@ -375,7 +366,6 @@ const styles = StyleSheet.create({
   actionChip: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: colors.muted,
     borderRadius: radius.lg,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
@@ -389,14 +379,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.dark,
   },
   correctionSection: {
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
-    borderColor: `${colors.primary}25`,
     borderRadius: radius.xl,
     padding: spacing.md,
   },
@@ -408,13 +395,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.dark,
     textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
     lineHeight: 16,
     textAlign: 'center',
   },
@@ -424,7 +409,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 4,
     marginTop: spacing.xs,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -434,12 +418,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#FFFFFF',
-  },
-  correctionLink: {
-    fontFamily: fonts.body,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.primary,
-    textDecorationLine: 'underline',
   },
 })

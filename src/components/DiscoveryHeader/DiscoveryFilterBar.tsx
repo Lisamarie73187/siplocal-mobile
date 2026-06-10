@@ -12,7 +12,8 @@ import {
 } from '@/components/FilterChip/filterConfig'
 import { DayTimeControls } from '@/components/TimelineFilters/DayTimeControls'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { DiscoveryFilterButton } from './DiscoveryFilterButton'
 
@@ -27,6 +28,7 @@ export function DiscoveryFilterBar({
   resultCount,
   onSuggestVenue,
 }: DiscoveryFilterBarProps) {
+  const { colors } = useTheme()
   const {
     applied,
     isFiltersExpanded,
@@ -76,7 +78,9 @@ export function DiscoveryFilterBar({
           onPress={toggleFiltersExpanded}
           badge={
             chipFilterCount > 0 && !isFiltersExpanded ? (
-              <Text style={styles.filterCountBadge}>{chipFilterCount}</Text>
+              <Text style={[styles.filterCountBadge, { color: '#FFFFFF', backgroundColor: colors.primary }]}>
+                {chipFilterCount}
+              </Text>
             ) : undefined
           }
           style={styles.filtersButton}
@@ -84,25 +88,25 @@ export function DiscoveryFilterBar({
       </View>
 
       <View style={styles.metaRow}>
-        <Text style={styles.resultCount}>
+        <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>
           {resultCount} {resultLabel}
         </Text>
         <View style={styles.metaActions}>
           {hasActiveFilters ? (
             <Pressable onPress={clearAllFilters} style={styles.clearButton}>
-              <Text style={styles.clearText}>Clear all</Text>
+              <Text style={[styles.clearText, { color: colors.primary }]}>Clear all</Text>
             </Pressable>
           ) : null}
           {applied.contentType === 'happy_hours' && resultCount > 0 && onSuggestVenue ? (
             <Pressable onPress={onSuggestVenue} style={styles.suggestButton} accessibilityRole="button">
-              <Text style={styles.suggestText}>Know a Spot? Let us know.</Text>
+              <Text style={[styles.suggestText, { color: colors.primary }]}>Know a Spot? Let us know.</Text>
             </Pressable>
           ) : null}
         </View>
       </View>
 
       {isFiltersExpanded ? (
-        <View style={styles.expandedPanel}>
+        <View style={[styles.expandedPanel, { backgroundColor: colors.backgroundLighter, borderColor: colors.border }]}>
           <ScrollView
             style={styles.expandedPanelScroll}
             contentContainerStyle={styles.expandedPanelContent}
@@ -173,8 +177,6 @@ const styles = StyleSheet.create({
   filterCountBadge: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#FFFFFF',
-    backgroundColor: colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: radius.full,
@@ -201,26 +203,21 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
     textDecorationLine: 'underline',
   },
   clearText: {
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
   },
   resultCount: {
     fontFamily: fonts.body,
     fontSize: 14,
     fontWeight: '500',
-    color: colors.mutedForeground,
   },
   expandedPanel: {
-    backgroundColor: colors.card,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     maxHeight: 470,
   },
   expandedPanelScroll: {

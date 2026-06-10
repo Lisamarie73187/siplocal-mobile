@@ -9,7 +9,8 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 
-import { colors, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { radius, spacing } from '@/theme/tokens'
 
 import { VenueDetailSheetScrollContext } from './VenueDetailSheetScrollContext'
 
@@ -22,6 +23,7 @@ export interface VenueDetailBottomSheetProps {
 }
 
 export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomSheetProps) {
+  const { colors } = useTheme()
   const [sheetHeight, setSheetHeight] = useState<number | null>(null)
   const translateY = useSharedValue(0)
   const hiddenOffset = useSharedValue(0)
@@ -105,10 +107,12 @@ export function VenueDetailBottomSheet({ onClose, children }: VenueDetailBottomS
 
         {sheetHeight ? (
           <GestureDetector gesture={sheetPanGesture}>
-            <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetStyle]}>
+            <Animated.View
+              style={[styles.sheet, { height: sheetHeight, backgroundColor: colors.card }, sheetStyle]}
+            >
               <GestureDetector gesture={handlePanGesture}>
                 <View style={styles.handleRow}>
-                  <View style={styles.handle} />
+                  <View style={[styles.handle, { backgroundColor: colors.border }]} />
                 </View>
               </GestureDetector>
               <View style={styles.content}>{children}</View>
@@ -131,7 +135,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     zIndex: 40,
@@ -152,7 +155,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: radius.full,
-    backgroundColor: colors.border,
   },
   content: {
     flex: 1,

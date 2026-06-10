@@ -2,7 +2,8 @@ import { SlidersHorizontal } from 'lucide-react-native'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { DiscoveryFilterButton } from '@/components/DiscoveryHeader/DiscoveryFilterButton'
-import { colors, radius } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { radius } from '@/theme/tokens'
 
 export interface MapFiltersPillProps {
   active: boolean
@@ -11,6 +12,7 @@ export interface MapFiltersPillProps {
 }
 
 export function MapFiltersPill({ active, badgeCount = 0, onPress }: MapFiltersPillProps) {
+  const { colors } = useTheme()
   return (
     <View style={styles.container}>
       <DiscoveryFilterButton
@@ -19,7 +21,9 @@ export function MapFiltersPill({ active, badgeCount = 0, onPress }: MapFiltersPi
         active={active}
         onPress={onPress}
         badge={
-          badgeCount > 0 && !active ? <Text style={styles.badgeText}>{badgeCount}</Text> : undefined
+          badgeCount > 0 && !active ? (
+            <Text style={[styles.badgeText, { backgroundColor: colors.primary }]}>{badgeCount}</Text>
+          ) : undefined
         }
         style={styles.button}
       />
@@ -42,7 +46,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: '#FFFFFF',
-    backgroundColor: colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: radius.full,

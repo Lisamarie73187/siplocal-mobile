@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { VenueTimelineCard } from '@/components/VenueTimelineCard/VenueTimelineCard'
 import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
-import { colors, fonts, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, spacing } from '@/theme/tokens'
 
 export type TimelineSectionDotTone = 'now' | 'soon' | 'later' | 'time'
 
@@ -49,6 +50,7 @@ export function TimelineSectionBlock({
   hasUserLocation,
   onSelectVenue,
 }: TimelineSectionBlockProps) {
+  const { colors } = useTheme()
   const dotTone = getTimelineSectionDotTone(section.id)
   const heading = formatSectionHeading(section, nowLabel)
 

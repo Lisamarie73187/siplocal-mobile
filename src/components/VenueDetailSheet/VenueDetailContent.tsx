@@ -11,7 +11,8 @@ import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import { VenueTrustFooter } from '@/components/VenueTrustFooter/VenueTrustFooter'
 import type { ViewDayFilter } from '@/hooks/useDiscoveryFilters'
 import type { VenueDetail } from '@/types/venue'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { getDealChipsForVenuePanel } from '@/utils/dealChips'
 import { formatHappyHourWindow, resolveViewDayForSlots } from '@/utils/happyHour'
 import { groupHappyHourSlotsForDisplay } from '@/utils/happyHourSchedule'
@@ -37,6 +38,7 @@ export function VenueDetailContent({
   viewDay,
   distanceLabel,
 }: VenueDetailContentProps) {
+  const { colors } = useTheme()
   const timeZone = venue.city.timezone
   const now = new Date()
   const { placement, pinStatus, isLiveDay, statusBadgeLabel } = getVenueOverlayStatusForVenue(
@@ -103,7 +105,7 @@ export function VenueDetailContent({
         <View style={styles.titleRow}>
           <View style={styles.titleBlock}>
             <View style={styles.nameRow}>
-              <Text style={styles.name}>{venue.name}</Text>
+              <Text style={[styles.name, { color: colors.dark }]}>{venue.name}</Text>
               <VenuePriceLevel level={venue.price_level} />
             </View>
           </View>
@@ -111,7 +113,7 @@ export function VenueDetailContent({
             <FavoriteButton venueId={venue.id} />
             <Pressable
               onPress={handleShare}
-              style={styles.iconButton}
+              style={[styles.iconButton, { backgroundColor: colors.muted }]}
               accessibilityRole="button"
               accessibilityLabel={`Share ${venue.name}`}
             >
@@ -119,57 +121,69 @@ export function VenueDetailContent({
             </Pressable>
           </View>
         </View>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{subtitle}</Text>
         <View style={styles.badges}>
           {isOpenNow ? (
             <NowBadge size="lg" />
           ) : statusBadgeLabel ? (
-            <View style={[styles.statusBadge, showStartsInPill && styles.statusBadgeSoon]}>
-              <Text style={[styles.statusText, showStartsInPill && styles.statusTextSoon]}>
+            <View
+              style={[
+                styles.statusBadge,
+                { backgroundColor: colors.muted },
+                showStartsInPill && { backgroundColor: `${colors.goldenPeach}28` },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusText,
+                  { color: colors.mutedForeground },
+                  showStartsInPill && { color: colors.deepPlum },
+                ]}
+              >
                 {statusBadgeLabel}
               </Text>
             </View>
           ) : null}
           {distanceLabel ? (
-            <Text style={styles.distance}>{distanceLabel}</Text>
+            <Text style={[styles.distance, { color: colors.mutedForeground }]}>{distanceLabel}</Text>
           ) : null}
         </View>
         <View style={styles.info}>
           {hhWindow ? (
             <View style={styles.infoRow}>
               <Clock size={13} color={colors.secondary} strokeWidth={2} />
-              <Text style={[styles.infoText, styles.hhWindow]}>{hhWindow}</Text>
+              <Text style={[styles.infoText, styles.hhWindow, { color: colors.secondary }]}>{hhWindow}</Text>
             </View>
           ) : null}
           <View style={styles.infoRow}>
             <MapPin size={13} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={styles.infoText}>{shortAddress}</Text>
+            <Text style={[styles.infoText, { color: colors.mutedForeground }]}>{shortAddress}</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.actionRow}>
         <Pressable
-          style={styles.actionChip}
+          style={[styles.actionChip, { backgroundColor: colors.muted }]}
           onPress={() => void openVenueDirections(venue)}
           accessibilityRole="button"
           accessibilityLabel="Get directions"
         >
           <Navigation size={16} color={colors.primary} strokeWidth={2} />
-          <Text style={styles.actionChipText} numberOfLines={1}>
+          <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
             Directions
           </Text>
         </Pressable>
 
         {phoneNumber ? (
           <Pressable
-            style={styles.actionChip}
+            style={[styles.actionChip, { backgroundColor: colors.muted }]}
             onPress={handleCall}
             accessibilityRole="button"
             accessibilityLabel={`Call ${venue.name}`}
           >
             <Phone size={16} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.actionChipText} numberOfLines={1}>
+            <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
               Call
             </Text>
           </Pressable>
@@ -177,13 +191,13 @@ export function VenueDetailContent({
 
         {websiteUrl ? (
           <Pressable
-            style={styles.actionChip}
+            style={[styles.actionChip, { backgroundColor: colors.muted }]}
             onPress={() => void Linking.openURL(websiteUrl)}
             accessibilityRole="button"
             accessibilityLabel={`Open website for ${venue.name}`}
           >
             <Globe size={16} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.actionChipText} numberOfLines={1}>
+            <Text style={[styles.actionChipText, { color: colors.dark }]} numberOfLines={1}>
               Website
             </Text>
           </Pressable>
@@ -191,34 +205,37 @@ export function VenueDetailContent({
       </View>
 
       {dealChips.length > 0 ? (
-        <View style={styles.specials}>
-          <Text style={styles.sectionLabel}>DEALS</Text>
+        <View style={[styles.specials, { borderTopColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>DEALS</Text>
           <View style={styles.chipRow}>
             {dealChips.map((chip) => (
-              <View key={chip} style={styles.chip}>
-                <Text style={styles.chipText}>{chip}</Text>
+              <View
+                key={chip}
+                style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
+              >
+                <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
               </View>
             ))}
           </View>
         </View>
       ) : null}
 
-      <View style={styles.schedule}>
-        <Text style={styles.sectionLabel}>HAPPY HOUR SCHEDULE</Text>
+      <View style={[styles.schedule, { borderTopColor: colors.border }]}>
+        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>HAPPY HOUR SCHEDULE</Text>
         {scheduleGroups.length === 0 ? (
-          <Text style={styles.muted}>No happy hour times listed yet.</Text>
+          <Text style={[styles.muted, { color: colors.mutedForeground }]}>No happy hour times listed yet.</Text>
         ) : (
           scheduleGroups.map((group) => (
             <View key={group.key} style={styles.scheduleItem}>
-              <Text style={styles.dayLabel}>{group.dayLabel}</Text>
-              <Text style={styles.scheduleTime}>
+              <Text style={[styles.dayLabel, { color: colors.dark }]}>{group.dayLabel}</Text>
+              <Text style={[styles.scheduleTime, { color: colors.mutedForeground }]}>
                 {formatHappyHourWindow({
                   start_time: group.start_time,
                   end_time: group.end_time,
                 })}
               </Text>
               {group.deal_summary?.trim() ? (
-                <Text style={styles.dealSummary}>{group.deal_summary.trim()}</Text>
+                <Text style={[styles.dealSummary, { color: colors.mutedForeground }]}>{group.deal_summary.trim()}</Text>
               ) : null}
             </View>
           ))
@@ -228,24 +245,29 @@ export function VenueDetailContent({
       <HappyHourMenuSection venueId={venue.id} />
 
       {todayHours ? (
-        <View style={styles.hoursSection}>
-          <Text style={styles.sectionLabel}>HOURS TODAY</Text>
-          <Text style={styles.hoursText}>{formatVenueHours(todayHours.open, todayHours.close)}</Text>
+        <View style={[styles.hoursSection, { borderTopColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>HOURS TODAY</Text>
+          <Text style={[styles.hoursText, { color: colors.dark }]}>{formatVenueHours(todayHours.open, todayHours.close)}</Text>
         </View>
       ) : null}
 
       <VenueTrustFooter meta={trustMeta} venueId={venue.id} showInfoCorrection={false} />
 
-      <View style={styles.correctionSection}>
+      <View
+        style={[
+          styles.correctionSection,
+          { backgroundColor: `${colors.primary}0F`, borderColor: `${colors.primary}25` },
+        ]}
+      >
         <View style={styles.correctionBody}>
-          <Text style={styles.correctionTitle}>Help keep the good times accurate</Text>
-          <Text style={styles.correctionHint}>
+          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Help keep the good times accurate</Text>
+          <Text style={[styles.correctionHint, { color: colors.mutedForeground }]}>
             Spot a happy hour that's changed or missing? You could be the hero this venue needs.
           </Text>
           <VenueInfoCorrection
             venueId={venue.id}
             triggerContent={
-              <View style={styles.correctionButton}>
+              <View style={[styles.correctionButton, { backgroundColor: colors.primary }]}>
                 <Text style={styles.correctionButtonText}>Spill the Tea</Text>
                 <ArrowRight size={14} color="#FFFFFF" strokeWidth={2.5} />
               </View>
@@ -296,7 +318,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radius.full,
-    backgroundColor: colors.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -314,13 +335,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 26,
     fontWeight: '700',
-    color: colors.dark,
     flexShrink: 1,
   },
   subtitle: {
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.mutedForeground,
     lineHeight: 20,
   },
   badges: {
@@ -330,28 +349,19 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   statusBadge: {
-    backgroundColor: colors.muted,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
   },
-  statusBadgeSoon: {
-    backgroundColor: `${colors.goldenPeach}28`,
-  },
   statusText: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.mutedForeground,
     textTransform: 'uppercase',
-  },
-  statusTextSoon: {
-    color: colors.deepPlum,
   },
   distance: {
     fontFamily: fonts.body,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.mutedForeground,
   },
   info: {
     gap: 6,
@@ -365,16 +375,13 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.mutedForeground,
   },
   hhWindow: {
     fontWeight: '600',
-    color: colors.secondary,
   },
   specials: {
     gap: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     paddingTop: spacing.lg,
   },
   sectionLabel: {
@@ -382,7 +389,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 1,
-    color: colors.mutedForeground,
   },
   chipRow: {
     flexDirection: 'row',
@@ -390,9 +396,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: `${colors.primary}22`,
     borderWidth: 1,
-    borderColor: `${colors.primary}50`,
     borderRadius: radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -401,7 +405,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   actionRow: {
     flexDirection: 'row',
@@ -410,7 +413,6 @@ const styles = StyleSheet.create({
   actionChip: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: colors.muted,
     borderRadius: radius.lg,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
@@ -424,11 +426,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.dark,
   },
   schedule: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     paddingTop: spacing.lg,
     gap: spacing.md,
   },
@@ -439,42 +439,34 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.dark,
   },
   scheduleTime: {
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.mutedForeground,
   },
   dealSummary: {
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.mutedForeground,
     lineHeight: 22,
   },
   muted: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
   },
   hoursSection: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     paddingTop: spacing.lg,
     gap: spacing.sm,
   },
   hoursText: {
     fontFamily: fonts.body,
     fontSize: 16,
-    color: colors.dark,
     fontWeight: '500',
   },
   correctionSection: {
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: `${colors.primary}0F`,
     borderWidth: 1,
-    borderColor: `${colors.primary}25`,
     borderRadius: radius.xl,
     padding: spacing.md,
   },
@@ -486,13 +478,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.dark,
     textAlign: 'center',
   },
   correctionHint: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
     lineHeight: 16,
     textAlign: 'center',
   },
@@ -502,7 +492,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 4,
     marginTop: spacing.xs,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radius.full,

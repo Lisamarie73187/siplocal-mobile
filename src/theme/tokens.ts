@@ -5,6 +5,7 @@ export const colors = {
   dustyMauve: '#7C5C87',
   softSkyBlue: '#A7D8F5',
   background: '#FFF8F3',
+  backgroundLighter: '#fff6f1',
   dark: '#2E2A35',
   openGreen: '#22C55E',
   deepPlum: '#4B3B59',
@@ -53,3 +54,48 @@ export const pinColors: Record<string, string> = {
   selected: colors.mapSelected,
   none: colors.mapQuiet,
 }
+
+export const darkColors = {
+  primary: '#fe8994',
+  secondary: '#e79bb2',
+  goldenPeach: '#e8a87c',
+  dustyMauve: '#725a7a',
+  softSkyBlue: '#5b7a99',
+  background: '#121823',
+  backgroundLighter: '#18202f',
+  dark: '#f5f0f3',
+  openGreen: '#4ade80',
+  deepPlum: '#7a9ebe',
+  mutedForeground: '#a9aebd',
+  border: '#3a4357',
+  card: '#1f283b',
+  muted: '#323d57',
+  danger: '#f87171',
+  overlay: 'rgba(0,0,0,0.6)',
+  mapHappeningNow: '#ff7582',
+  mapStartingSoon: '#e8a87c',
+  mapLaterTonight: '#4e3f76',
+  mapQuiet: '#6b7280',
+  mapSelected: '#5b7a99',
+  userLocation: '#4285F4',
+} as const
+
+export const darkPinColors: Record<string, string> = {
+  happening_now: darkColors.mapHappeningNow,
+  starting_soon: darkColors.mapStartingSoon,
+  later_tonight: darkColors.mapLaterTonight,
+  quiet: darkColors.mapQuiet,
+  other_day: darkColors.dustyMauve,
+  selected: darkColors.mapSelected,
+  none: darkColors.mapQuiet,
+}
+
+export type ColorPalette = { [K in keyof typeof colors]: string }
+
+export interface Theme {
+  colors: ColorPalette
+  pinColors: Record<string, string>
+}
+
+export const lightTheme: Theme = { colors, pinColors }
+export const darkTheme: Theme = { colors: darkColors, pinColors: darkPinColors }

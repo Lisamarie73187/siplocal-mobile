@@ -3,8 +3,9 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import type { EventTimelineSection } from '@/hooks/useEventTimeline'
 import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
 import type { DiscoveryContentType, UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
+import { useTheme } from '@/hooks/useTheme'
 import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { TimelineEmptyVenueSuggest } from '@/components/TimelineEmptyVenueSuggest/TimelineEmptyVenueSuggest'
 
@@ -56,6 +57,7 @@ export function TimelinePanel({
   citySlug = DEFAULT_CITY_SLUG,
   onSuggestVenue,
 }: TimelinePanelProps) {
+  const { colors } = useTheme()
   const isDrawer = variant === 'drawer'
   const { hasActiveFilters, clearAllFilters } = filters
   const isEventsMode = contentType === 'events'
@@ -65,11 +67,11 @@ export function TimelinePanel({
 
   if (error) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorTitle}>Couldn't load places</Text>
-        <Text style={styles.errorMessage}>{error.message}</Text>
+      <View style={[styles.errorContainer, { backgroundColor: colors.background }]}>
+        <Text style={[styles.errorTitle, { color: colors.dark }]}>Couldn't load places</Text>
+        <Text style={[styles.errorMessage, { color: colors.mutedForeground }]}>{error.message}</Text>
         {onRetry ? (
-          <Pressable style={styles.retryButton} onPress={onRetry}>
+          <Pressable style={[styles.retryButton, { backgroundColor: colors.primary }]} onPress={onRetry}>
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         ) : null}
@@ -79,7 +81,7 @@ export function TimelinePanel({
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.content, isDrawer && styles.contentDrawer]}
       refreshControl={
         onRefresh ? (
@@ -129,7 +131,6 @@ export function TimelinePanel({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
     paddingHorizontal: spacing.lg,
@@ -143,9 +144,7 @@ const styles = StyleSheet.create({
   empty: {
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.border,
     borderRadius: radius.xl,
-    backgroundColor: colors.card,
     padding: spacing.xxl,
     alignItems: 'center',
   },
@@ -156,19 +155,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.dark,
     marginTop: spacing.sm,
   },
   emptyHint: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
     marginTop: spacing.sm,
     textAlign: 'center',
   },
   clearButton: {
     marginTop: spacing.lg,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
@@ -186,24 +182,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xxl,
-    backgroundColor: colors.background,
   },
   errorTitle: {
     fontFamily: fonts.heading,
     fontSize: 18,
     fontWeight: '600',
-    color: colors.dark,
   },
   errorMessage: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
     marginTop: spacing.sm,
     textAlign: 'center',
   },
   retryButton: {
     marginTop: spacing.lg,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.md,

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
+import { useTheme } from '@/hooks/useTheme'
 import type { ProfileVisitorType } from '@/lib/profileApi'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface VisitorTypePickerProps {
   value: ProfileVisitorType | null
@@ -14,6 +15,8 @@ const OPTIONS: Array<{ value: ProfileVisitorType; label: string; description: st
 ]
 
 export function VisitorTypePicker({ value, onChange }: VisitorTypePickerProps) {
+  const { colors } = useTheme()
+
   return (
     <View style={styles.row}>
       {OPTIONS.map((option) => {
@@ -21,11 +24,25 @@ export function VisitorTypePicker({ value, onChange }: VisitorTypePickerProps) {
         return (
           <Pressable
             key={option.value}
-            style={[styles.option, selected && styles.optionSelected]}
+            style={[
+              styles.option,
+              { borderColor: colors.border, backgroundColor: colors.card },
+              selected && { borderColor: colors.primary, backgroundColor: `${colors.primary}1A` },
+            ]}
             onPress={() => onChange(option.value)}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>{option.label}</Text>
-            <Text style={[styles.description, selected && styles.descriptionSelected]}>
+            <Text
+              style={[styles.label, { color: colors.dark }, selected && { color: colors.primary }]}
+            >
+              {option.label}
+            </Text>
+            <Text
+              style={[
+                styles.description,
+                { color: colors.mutedForeground },
+                selected && { color: colors.deepPlum },
+              ]}
+            >
               {option.description}
             </Text>
           </Pressable>
@@ -43,33 +60,19 @@ const styles = StyleSheet.create({
   option: {
     flex: 1,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
-    backgroundColor: colors.card,
     padding: spacing.md,
     minHeight: 72,
     justifyContent: 'center',
-  },
-  optionSelected: {
-    borderColor: colors.primary,
-    backgroundColor: '#FFF1EE',
   },
   label: {
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.dark,
-  },
-  labelSelected: {
-    color: colors.primary,
   },
   description: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
     marginTop: spacing.xs,
-  },
-  descriptionSelected: {
-    color: colors.deepPlum,
   },
 })

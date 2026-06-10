@@ -4,13 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AuthSection } from '@/components/AuthSection'
 import { ProfileForm } from '@/components/ProfileForm'
 import { ProfileScreenHeader } from '@/components/ProfileScreenHeader'
+import { ThemeModeToggle } from '@/components/ThemeModeToggle/ThemeModeToggle'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthForm } from '@/hooks/useAuthForm'
-import { colors, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export function ProfileScreen() {
   const insets = useSafeAreaInsets()
   const { user, loading, signOut } = useAuth()
+  const theme = useTheme()
+  const { colors, mode, setMode } = theme
   const {
     authMode,
     email,
@@ -29,7 +33,7 @@ export function ProfileScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.centered, { paddingTop: insets.top }]}>
+      <View style={[styles.centered, { paddingTop: insets.top, backgroundColor: colors.background }]}>
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
     )
@@ -37,11 +41,11 @@ export function ProfileScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.flex}
+      style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: insets.top }]}
+        contentContainerStyle={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}
         keyboardShouldPersistTaps="handled"
       >
         <ProfileScreenHeader />
@@ -64,13 +68,30 @@ export function ProfileScreen() {
           />
         )}
 
-        {statusMessage ? (
-          <View style={[styles.statusCard, statusTone === 'info' && styles.statusCardInfo]}>
-            <Text style={[styles.statusText, statusTone === 'info' && styles.statusTextInfo]}>
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.dark }]}>Display</Text>
+          <ThemeModeToggle value={mode} onChange={setMode} theme={theme} />
+        </View>
+
+        {statusMessage && (
+          <View
+            style={[
+              styles.statusCard,
+              statusTone === 'info' && styles.statusCardInfo,
+              statusTone !== 'info' && styles.statusCardError,
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusText,
+                statusTone === 'info' && styles.statusTextInfo,
+                statusTone !== 'info' && { color: colors.danger },
+              ]}
+            >
               {statusMessage}
             </Text>
           </View>
-        ) : null}
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   )
@@ -79,27 +100,35 @@ export function ProfileScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   container: {
     flexGrow: 1,
-    backgroundColor: colors.background,
     padding: spacing.xl,
     paddingBottom: spacing.xxl,
   },
   centered: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  section: {
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 14,
+    fontWeight: '600',
   },
   statusCard: {
     marginTop: spacing.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
+    padding: spacing.md,
+  },
+  statusCardError: {
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
-    padding: spacing.md,
   },
   statusCardInfo: {
     borderColor: '#BFDBFE',
@@ -108,7 +137,6 @@ const styles = StyleSheet.create({
   statusText: {
     fontFamily: 'System',
     fontSize: 14,
-    color: colors.danger,
     lineHeight: 20,
   },
   statusTextInfo: {

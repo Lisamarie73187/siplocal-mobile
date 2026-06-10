@@ -5,7 +5,8 @@ import { CommunityVerifiedBadge } from '@/components/icons/CommunityVerifiedBadg
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { isStartsInBadgeLabel } from '@/utils/happyHour'
 
 export interface VenueTimelineCardProps {
@@ -23,6 +24,7 @@ export function VenueTimelineCard({
   hasUserLocation,
   onSelect,
 }: VenueTimelineCardProps) {
+  const { colors } = useTheme()
   const { venue, hhWindow, dealChips, badgeTone, badgeLabel, emphasis, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge =
@@ -33,8 +35,17 @@ export function VenueTimelineCard({
       onPress={onSelect}
       style={[
         styles.card,
-        selected && styles.cardSelected,
-        emphasis && !selected && styles.cardEmphasis,
+        { backgroundColor: colors.card, borderColor: `${colors.primary}55` },
+        selected && {
+          borderColor: colors.primary,
+          borderWidth: 2,
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.15,
+          shadowRadius: 6,
+          elevation: 3,
+        },
+        emphasis && !selected && { borderColor: `${colors.primary}66` },
       ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
@@ -42,7 +53,7 @@ export function VenueTimelineCard({
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
           <View style={styles.nameRow}>
-            <Text style={styles.name}>{venue.name}</Text>
+            <Text style={[styles.name, { color: colors.dark }]}>{venue.name}</Text>
             <VenuePriceLevel level={venue.price_level} />
           </View>
         </View>
@@ -54,13 +65,15 @@ export function VenueTimelineCard({
           <View
             style={[
               styles.badge,
-              isLiveDay && badgeTone === 'soon' && styles.badgeSoon,
+              { backgroundColor: colors.muted },
+              isLiveDay && badgeTone === 'soon' && { backgroundColor: `${colors.goldenPeach}28` },
             ]}
           >
             <Text
               style={[
                 styles.badgeText,
-                isLiveDay && badgeTone === 'soon' && styles.badgeTextSoon,
+                { color: colors.mutedForeground },
+                isLiveDay && badgeTone === 'soon' && { color: colors.deepPlum },
               ]}
             >
               {badgeLabel}
@@ -73,13 +86,13 @@ export function VenueTimelineCard({
         {hhWindow ? (
           <View style={styles.metaItemRow}>
             <Clock size={13} color={colors.secondary} strokeWidth={2} />
-            <Text style={[styles.metaItem, styles.metaItemTime]}>{hhWindow}</Text>
+            <Text style={[styles.metaItem, styles.metaItemTime, { color: colors.secondary }]}>{hhWindow}</Text>
           </View>
         ) : null}
         {hasUserLocation ? (
           <View style={styles.metaItemRow}>
             <Navigation size={13} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={styles.metaItem} numberOfLines={1}>
+            <Text style={[styles.metaItem, { color: colors.mutedForeground }]} numberOfLines={1}>
               {distanceLabel} away
             </Text>
           </View>
@@ -89,8 +102,11 @@ export function VenueTimelineCard({
       {dealChips.length > 0 ? (
         <View style={styles.chipRow}>
           {dealChips.map((chip) => (
-            <View key={chip} style={styles.chip}>
-              <Text style={styles.chipText}>{chip}</Text>
+            <View
+              key={chip}
+              style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
+            >
+              <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
             </View>
           ))}
         </View>
@@ -99,7 +115,7 @@ export function VenueTimelineCard({
       {venue.community_verified_at ? (
         <View style={styles.communityRow}>
           <CommunityVerifiedBadge size={20} />
-          <Text style={styles.communityText}>Community verified</Text>
+          <Text style={[styles.communityText, { color: colors.primary }]}>Community verified</Text>
         </View>
       ) : null}
 
@@ -110,24 +126,10 @@ export function VenueTimelineCard({
 const styles = StyleSheet.create({
   card: {
     width: '100%',
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: `${colors.primary}55`,
     borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.md,
-  },
-  cardSelected: {
-    borderColor: colors.primary,
-    borderWidth: 2,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  cardEmphasis: {
-    borderColor: `${colors.primary}66`,
   },
   topRow: {
     flexDirection: 'row',
@@ -149,7 +151,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '700',
-    color: colors.dark,
   },
   badgeContainer: {
     // flexShrink: 0,
@@ -157,25 +158,17 @@ const styles = StyleSheet.create({
     // alignItems: 'flex-end',
   },
   badge: {
-    backgroundColor: `${colors.dustyMauve}25`,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
     alignSelf: 'flex-start',
   },
-  badgeSoon: {
-    backgroundColor: `${colors.goldenPeach}28`,
-  },
   badgeText: {
     fontFamily: fonts.body,
     fontSize: 10,
     fontWeight: '700',
-    color: colors.dustyMauve,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-  },
-  badgeTextSoon: {
-    color: colors.deepPlum,
   },
   metaRow: {
     gap: 6,
@@ -189,11 +182,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
   },
   metaItemTime: {
     fontSize: 16,
-    color: colors.secondary,
     fontWeight: '600',
   },
   chipRow: {
@@ -202,9 +193,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: `${colors.primary}22`,
     borderWidth: 1,
-    borderColor: `${colors.primary}50`,
     borderRadius: radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -213,7 +202,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   communityRow: {
     flexDirection: 'row',
@@ -224,7 +212,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
     letterSpacing: 0.3,
   },
 })

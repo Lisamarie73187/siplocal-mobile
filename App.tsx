@@ -9,6 +9,7 @@ import { SplashGate } from '@/components/SplashOverlay'
 import { AppReadyProvider, useAppReady } from '@/hooks/useAppReady'
 import { AuthProvider, useAuth } from '@/hooks/useAuth'
 import { ProfileOnboardingProvider } from '@/hooks/useProfileOnboarding'
+import { ThemeProvider, useTheme } from '@/hooks/useTheme'
 import { UserLocationProvider } from '@/hooks/useUserLocation'
 import { FavoritesProvider } from '@/hooks/useFavorites'
 import { subscribeToAuthLinks } from '@/lib/linking'
@@ -29,13 +30,17 @@ function ReadyNotifier({ onReady }: { onReady: () => void }) {
 
 function AppContent({ onReady }: { onReady: () => void }) {
   const { markNavigationReady } = useAppReady()
+  const { resolvedMode, colors: themeColors } = useTheme()
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: themeColors.background }]}>
       <ReadyNotifier onReady={onReady} />
       <FavoritesProvider>
         <BottomSheetModalProvider>
-          <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+          <StatusBar
+            barStyle={resolvedMode === 'dark' ? 'light-content' : 'dark-content'}
+            backgroundColor={themeColors.background}
+          />
           <RootNavigator onNavigationReady={markNavigationReady} />
         </BottomSheetModalProvider>
       </FavoritesProvider>
@@ -48,7 +53,9 @@ function AppShell({ onReady }: { onReady: () => void }) {
 
   return (
     <AppReadyProvider authLoading={authLoading}>
-      <AppContent onReady={onReady} />
+      <ThemeProvider>
+        <AppContent onReady={onReady} />
+      </ThemeProvider>
     </AppReadyProvider>
   )
 }

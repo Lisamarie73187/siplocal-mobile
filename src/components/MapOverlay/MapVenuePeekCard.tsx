@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import { VenuePriceLevel } from '@/components/VenuePriceLevel/VenuePriceLevel'
 import type { VenueDetail } from '@/types/venue'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { isStartsInBadgeLabel } from '@/utils/happyHour'
 import { getVenueDisplaySubtitle } from '@/utils/venueDisplay'
 
@@ -31,23 +32,25 @@ export function MapVenuePeekCard({
   onDetails,
   onDismiss,
 }: MapVenuePeekCardProps) {
+  const { colors } = useTheme()
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge =
     !isOpenNow && badgeLabel && (!isStartsInBadgeLabel(badgeLabel) || isLiveDay)
   const visibleDealChips = dealChips.slice(0, 4)
   const subtitle = getVenueDisplaySubtitle(venue)
+  const isSoonBadge = isLiveDay && badgeTone === 'soon'
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={[styles.name, { color: colors.dark }]} numberOfLines={1}>
               {venue.name}
             </Text>
             <VenuePriceLevel level={venue.price_level} />
           </View>
-          <Text style={styles.subtitle} numberOfLines={2}>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]} numberOfLines={2}>
             {subtitle}
           </Text>
         </View>
@@ -55,11 +58,18 @@ export function MapVenuePeekCard({
           {isOpenNow ? (
             <NowBadge />
           ) : showScheduleBadge ? (
-            <View style={[styles.badge, isLiveDay && badgeTone === 'soon' && styles.badgeSoon]}>
+            <View
+              style={[
+                styles.badge,
+                { backgroundColor: colors.muted },
+                isSoonBadge && { backgroundColor: `${colors.goldenPeach}28` },
+              ]}
+            >
               <Text
                 style={[
                   styles.badgeText,
-                  isLiveDay && badgeTone === 'soon' && styles.badgeTextSoon,
+                  { color: colors.mutedForeground },
+                  isSoonBadge && { color: colors.deepPlum },
                 ]}
                 numberOfLines={1}
               >
@@ -69,7 +79,7 @@ export function MapVenuePeekCard({
           ) : null}
           <Pressable
             onPress={onDismiss}
-            style={styles.dismissButton}
+            style={[styles.dismissButton, { backgroundColor: colors.muted }]}
             accessibilityRole="button"
             accessibilityLabel="Dismiss"
             hitSlop={8}
@@ -83,12 +93,12 @@ export function MapVenuePeekCard({
         <View style={styles.metaRow}>
           <View style={styles.metaItemRow}>
             <Clock size={15} color={colors.secondary} strokeWidth={2} />
-            <Text style={[styles.metaItem, styles.metaItemTime]} numberOfLines={1}>
+            <Text style={[styles.metaItem, styles.metaItemTime, { color: colors.secondary }]} numberOfLines={1}>
               {hhWindow}
             </Text>
           </View>
           {distanceLabel ? (
-            <Text style={styles.distanceLabel} numberOfLines={1}>
+            <Text style={[styles.distanceLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
               Nearby · {distanceLabel}
             </Text>
           ) : null}
@@ -98,8 +108,14 @@ export function MapVenuePeekCard({
       {visibleDealChips.length > 0 ? (
         <View style={styles.chipRow}>
           {visibleDealChips.map((chip) => (
-            <View key={chip} style={styles.chip}>
-              <Text style={styles.chipText} numberOfLines={1}>
+            <View
+              key={chip}
+              style={[
+                styles.chip,
+                { backgroundColor: `${colors.primary}14`, borderColor: `${colors.primary}30` },
+              ]}
+            >
+              <Text style={[styles.chipText, { color: colors.dark }]} numberOfLines={1}>
                 {chip}
               </Text>
             </View>
@@ -114,7 +130,7 @@ export function MapVenuePeekCard({
         accessibilityLabel={`View details for ${venue.name}`}
         hitSlop={8}
       >
-        <Text style={styles.detailsLinkText}>View more</Text>
+        <Text style={[styles.detailsLinkText, { color: colors.primary }]}>View more</Text>
       </Pressable>
     </View>
   )
@@ -122,11 +138,9 @@ export function MapVenuePeekCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
@@ -143,7 +157,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.muted,
   },
   topRow: {
     flexDirection: 'row',
@@ -173,33 +186,23 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 24,
     fontWeight: '700',
-    color: colors.dark,
   },
   subtitle: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
     lineHeight: 18,
   },
   badge: {
-    backgroundColor: colors.muted,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
-  },
-  badgeSoon: {
-    backgroundColor: `${colors.goldenPeach}28`,
   },
   badgeText: {
     fontFamily: fonts.body,
     fontSize: 10,
     fontWeight: '700',
-    color: colors.mutedForeground,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-  },
-  badgeTextSoon: {
-    color: colors.deepPlum,
   },
   metaRow: {
     gap: 6,
@@ -213,17 +216,14 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
   },
   metaItemTime: {
     fontSize: 15,
-    color: colors.secondary,
     fontWeight: '600',
   },
   distanceLabel: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
   },
   chipRow: {
     flexDirection: 'row',
@@ -231,9 +231,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: `${colors.primary}14`,
     borderWidth: 1,
-    borderColor: `${colors.primary}30`,
     borderRadius: radius.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -242,7 +240,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   detailsLink: {
     alignSelf: 'center',
@@ -258,6 +255,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
   },
 })

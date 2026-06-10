@@ -13,7 +13,8 @@ import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 import type { UseMapResult } from '@/hooks/useMap'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import type { MapPinStatus } from '@/utils/happyHour'
 
 export interface ExploreMapViewProps {
@@ -61,6 +62,7 @@ export function ExploreMapView({
   onUseMyLocation,
   onSelectEvent,
 }: ExploreMapViewProps) {
+  const { colors } = useTheme()
   const { contentType } = discoveryFilters.applied
   const [carouselHeight, setCarouselHeight] = useState(0)
 
@@ -106,14 +108,14 @@ export function ExploreMapView({
             <View style={styles.filtersRow}>
               <Pressable
                 onPress={onSwitchToList}
-                style={styles.listViewButton}
+                style={[styles.listViewButton, { backgroundColor: colors.card, borderColor: colors.border }]}
                 accessibilityRole="button"
                 accessibilityLabel="Show list"
               >
                 <List size={18} color={colors.dark} strokeWidth={2} />
               </Pressable>
-              <View style={styles.countPill}>
-                <Text style={styles.countText}>
+              <View style={[styles.countPill, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.countText, { color: colors.dark }]}>
                   {resultCount} {contentType === 'events' ? 'events' : 'spots'}
                 </Text>
               </View>
@@ -177,9 +179,7 @@ const styles = StyleSheet.create({
   },
   countPill: {
     flex: 1,
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.full,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
@@ -194,15 +194,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   listViewButton: {
     width: 40,
     height: 40,
     borderRadius: radius.lg,
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',

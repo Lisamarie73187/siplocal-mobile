@@ -5,12 +5,13 @@ import {
   PhotoActionButtons,
   SheetModal,
   SignInPrompt,
-  sheetStyles,
+  useSheetStyles,
 } from '@/components/MenuPhotoSheet'
 import { useAuth } from '@/hooks/useAuth'
 import { useEventCorrectionSubmission } from '@/hooks/useEventCorrectionSubmission'
+import { useTheme } from '@/hooks/useTheme'
 import { submitEventCorrection } from '@/lib/submissionsApi'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface EventInfoCorrectionProps {
   visible: boolean
@@ -29,6 +30,8 @@ export function EventInfoCorrection({
   venueName,
   eventTitle,
 }: EventInfoCorrectionProps) {
+  const { colors } = useTheme()
+  const sheetStyles = useSheetStyles()
   const { user, loading: authLoading } = useAuth()
   const {
     description,
@@ -67,7 +70,7 @@ export function EventInfoCorrection({
   return (
     <SheetModal visible={visible} onRequestClose={onClose}>
       <Text style={sheetStyles.title}>Fill us in</Text>
-      <Text style={styles.venueName}>{venueName}</Text>
+      <Text style={[styles.venueName, { color: colors.mutedForeground }]}>{venueName}</Text>
 
       {submitted ? (
         <>
@@ -100,7 +103,7 @@ export function EventInfoCorrection({
             onChangeText={setDescription}
             placeholder="What's the scoop?"
             placeholderTextColor={colors.mutedForeground}
-            style={styles.input}
+            style={[styles.input, { borderColor: colors.border, color: colors.dark }]}
             multiline
             numberOfLines={4}
             maxLength={200}
@@ -137,18 +140,15 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.mutedForeground,
     marginTop: -spacing.sm,
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontFamily: fonts.body,
     fontSize: 17,
-    color: colors.dark,
     minHeight: 96,
   },
 })

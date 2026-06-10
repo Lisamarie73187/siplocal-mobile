@@ -5,7 +5,8 @@ import {
   TIME_FILTER_MAX_MINUTES,
   TIME_FILTER_MIN_MINUTES,
 } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts } from '@/theme/tokens'
 import { formatTime12h } from '@/utils/happyHour'
 
 function minutesToTimeString(minutes: number): string {
@@ -20,11 +21,12 @@ export interface TimePointSliderProps {
 }
 
 export function TimePointSlider({ value, onChange }: TimePointSliderProps) {
+  const { colors } = useTheme()
   const label = formatTime12h(minutesToTimeString(value))
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: colors.dark }]}>{label}</Text>
       <Slider
         style={styles.slider}
         minimumValue={TIME_FILTER_MIN_MINUTES}
@@ -37,8 +39,12 @@ export function TimePointSlider({ value, onChange }: TimePointSliderProps) {
         thumbTintColor={colors.primary}
       />
       <View style={styles.range}>
-        <Text style={styles.rangeText}>{formatTime12h(minutesToTimeString(TIME_FILTER_MIN_MINUTES))}</Text>
-        <Text style={styles.rangeText}>{formatTime12h(minutesToTimeString(TIME_FILTER_MAX_MINUTES))}</Text>
+        <Text style={[styles.rangeText, { color: colors.mutedForeground }]}>
+          {formatTime12h(minutesToTimeString(TIME_FILTER_MIN_MINUTES))}
+        </Text>
+        <Text style={[styles.rangeText, { color: colors.mutedForeground }]}>
+          {formatTime12h(minutesToTimeString(TIME_FILTER_MAX_MINUTES))}
+        </Text>
       </View>
     </View>
   )
@@ -52,7 +58,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '700',
-    color: colors.dark,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -68,6 +73,5 @@ const styles = StyleSheet.create({
   rangeText: {
     fontFamily: fonts.body,
     fontSize: 11,
-    color: colors.mutedForeground,
   },
 })

@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import type { ReactNode } from 'react'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
 
 const SCREEN_WIDTH = Dimensions.get('window').width
 const DRAWER_WIDTH = SCREEN_WIDTH * 0.88
@@ -26,6 +26,7 @@ export function LeftSlideDrawer({
   children,
   enabled = true,
 }: LeftSlideDrawerProps) {
+  const { colors } = useTheme()
   const translateX = useSharedValue(open ? 0 : -DRAWER_WIDTH)
 
   const setOpen = (next: boolean): void => {
@@ -100,7 +101,9 @@ export function LeftSlideDrawer({
       </Animated.View>
 
       <GestureDetector gesture={panGesture}>
-        <Animated.View style={[styles.drawer, { width: DRAWER_WIDTH }, drawerStyle]}>
+        <Animated.View
+          style={[styles.drawer, { width: DRAWER_WIDTH, backgroundColor: colors.background }, drawerStyle]}
+        >
           <View style={styles.drawerContent}>{children}</View>
         </Animated.View>
       </GestureDetector>
@@ -127,7 +130,6 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: colors.background,
     zIndex: 20,
     shadowColor: '#000',
     shadowOffset: { width: 4, height: 0 },

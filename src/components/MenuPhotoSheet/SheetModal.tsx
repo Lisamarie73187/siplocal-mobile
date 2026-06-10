@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 
-import { sheetStyles } from './menuPhotoSheetStyles'
+import { useSheetStyles } from './menuPhotoSheetStyles'
 
 export interface SheetModalProps {
   visible: boolean
@@ -11,6 +11,7 @@ export interface SheetModalProps {
 
 /** Fade-in bottom sheet shell shared by menu-photo submission modals. */
 export function SheetModal({ visible, onRequestClose, children }: SheetModalProps) {
+  const sheetStyles = useSheetStyles()
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onRequestClose}>
       <KeyboardAvoidingView

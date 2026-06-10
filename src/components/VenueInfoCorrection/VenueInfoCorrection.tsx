@@ -15,12 +15,13 @@ import {
   PhotoActionButtons,
   SheetModal,
   SignInPrompt,
-  sheetStyles,
+  useSheetStyles,
 } from '@/components/MenuPhotoSheet'
 import { useAuth } from '@/hooks/useAuth'
 import { useMenuPhotoSubmission } from '@/hooks/useMenuPhotoSubmission'
+import { useTheme } from '@/hooks/useTheme'
 import { submitCrowdMenuPhoto } from '@/lib/submissionsApi'
-import { colors, fonts } from '@/theme/tokens'
+import { fonts } from '@/theme/tokens'
 
 export interface VenueInfoCorrectionProps {
   venueId: string
@@ -37,6 +38,8 @@ export function VenueInfoCorrection({
   triggerStyle,
   triggerContent,
 }: VenueInfoCorrectionProps) {
+  const { colors } = useTheme()
+  const sheetStyles = useSheetStyles()
   const { user, loading: authLoading } = useAuth()
   const { photoPayload, previewUri, submitting, submitted, error, pickPhoto, submit } =
     useMenuPhotoSubmission()
@@ -72,7 +75,9 @@ export function VenueInfoCorrection({
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={triggerStyle}>
-        {triggerContent ?? <Text style={[styles.trigger, triggerTextStyle]}>{triggerLabel}</Text>}
+        {triggerContent ?? (
+          <Text style={[styles.trigger, { color: colors.primary }, triggerTextStyle]}>{triggerLabel}</Text>
+        )}
       </Pressable>
 
       <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
@@ -124,7 +129,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.primary,
     textDecorationLine: 'underline',
   },
 })

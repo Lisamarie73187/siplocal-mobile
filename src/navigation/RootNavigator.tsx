@@ -1,10 +1,12 @@
+import { useCallback } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native'
+import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavigationTheme } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 
 import { useAuth } from '@/hooks/useAuth'
 import { useProfileOnboarding } from '@/hooks/useProfileOnboarding'
+import { useTheme } from '@/hooks/useTheme'
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types'
 import { HeartIcon } from '@/components/icons/HeartIcon'
 import { ProfileIcon } from '@/components/icons/ProfileIcon'
@@ -14,12 +16,20 @@ import { FavoritesScreen } from '@/screens/FavoritesScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { VenueDetailScreen } from '@/screens/VenueDetailScreen'
 import { WelcomeScreen } from '@/screens/WelcomeScreen'
-import { colors, fonts } from '@/theme/tokens'
+import { fonts, type ColorPalette } from '@/theme/tokens'
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
-function TabIcon({ label, focused }: { label: string; focused: boolean }) {
+function TabIcon({
+  label,
+  focused,
+  colors,
+}: {
+  label: string
+  focused: boolean
+  colors: ColorPalette
+}) {
   const color = focused ? colors.primary : colors.mutedForeground
 
   if (label === 'Explore') {
@@ -40,6 +50,13 @@ function TabIcon({ label, focused }: { label: string; focused: boolean }) {
 }
 
 function MainTabs() {
+  const { colors } = useTheme()
+
+  const renderTabIcon = useCallback(
+    (label: string, focused: boolean) => <TabIcon label={label} focused={focused} colors={colors} />,
+    [colors],
+  )
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -55,7 +72,7 @@ function MainTabs() {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
         },
-        tabBarIcon: ({ focused }) => <TabIcon label={route.name} focused={focused} />,
+        tabBarIcon: ({ focused }) => renderTabIcon(route.name, focused),
       })}
     >
       <Tab.Screen name="Explore" component={ExploreScreen} />
@@ -68,10 +85,11 @@ function MainTabs() {
 function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth()
   const { needsOnboarding, loading: onboardingLoading } = useProfileOnboarding()
+  const { colors } = useTheme()
 
   if (authLoading || (user && onboardingLoading)) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+      <View style={[styles.onboardingGate, { backgroundColor: colors.background }]}>
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
     )
@@ -84,20 +102,27 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-const navigationTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.primary,
-    background: colors.background,
-    card: colors.card,
-    text: colors.dark,
-    border: colors.border,
-    notification: colors.primary,
-  },
+function useNavigationTheme(): NavigationTheme {
+  const { colors, resolvedMode } = useTheme()
+  const base = resolvedMode === 'dark' ? DarkTheme : DefaultTheme
+
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.card,
+      text: colors.dark,
+      border: colors.border,
+      notification: colors.primary,
+    },
+  }
 }
 
 export function RootNavigator({ onNavigationReady }: { onNavigationReady?: () => void }) {
+  const navigationTheme = useNavigationTheme()
+
   return (
     <NavigationContainer theme={navigationTheme} onReady={onNavigationReady}>
       <OnboardingGate>
@@ -113,3 +138,11 @@ export function RootNavigator({ onNavigationReady }: { onNavigationReady?: () =>
     </NavigationContainer>
   )
 }
+
+const styles = StyleSheet.create({
+  onboardingGate: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+})

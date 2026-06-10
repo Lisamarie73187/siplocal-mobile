@@ -9,7 +9,8 @@ import {
   type DiscoveryFiltersState,
   type ViewDayFilter,
 } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { getTimeFilterButtonLabel } from '@/utils/discoveryFilters'
 import {
   getViewDayButtonLabel,
@@ -44,6 +45,7 @@ export function DayTimeControls({
   clearAppliedTime,
   layout = 'popover',
 }: DayTimeControlsProps) {
+  const { colors } = useTheme()
   const [dayPopoverOpen, setDayPopoverOpen] = useState(false)
   const [timePopoverOpen, setTimePopoverOpen] = useState(false)
   const [draftTimeAtMinutes, setDraftTimeAtMinutes] = useState(TIME_FILTER_MIN_MINUTES)
@@ -74,19 +76,29 @@ export function DayTimeControls({
     return (
       <View style={styles.inlineContainer}>
         <View style={styles.inlineGroup}>
-          <Text style={styles.inlineLabel}>DAY</Text>
+          <Text style={[styles.inlineLabel, { color: colors.mutedForeground }]}>DAY</Text>
           <View style={styles.dayChipRow}>
             {DAY_OPTIONS.map((option) => {
               const active = isViewDayOptionActive(applied.viewDay, option.id)
               return (
                 <Pressable
                   key={String(option.id)}
-                  style={[styles.dayChip, active && styles.dayChipActive]}
+                  style={[
+                    styles.dayChip,
+                    { borderColor: colors.border, backgroundColor: colors.card },
+                    active && { backgroundColor: colors.primary, borderColor: colors.primary },
+                  ]}
                   onPress={() => setAppliedViewDay(option.id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
-                  <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>
+                  <Text
+                    style={[
+                      styles.dayChipText,
+                      { color: colors.dark },
+                      active && styles.dayChipTextActive,
+                    ]}
+                  >
                     {option.label}
                   </Text>
                 </Pressable>
@@ -96,14 +108,14 @@ export function DayTimeControls({
         </View>
 
         <View style={styles.inlineGroup}>
-          <Text style={styles.inlineLabel}>TIME</Text>
+          <Text style={[styles.inlineLabel, { color: colors.mutedForeground }]}>TIME</Text>
           <TimePointSlider
             value={applied.timeAtMinutes ?? TIME_FILTER_MIN_MINUTES}
             onChange={(minutes) => setAppliedTimeAt(minutes)}
           />
           {timeActive ? (
-            <Pressable style={styles.clearTimeButton} onPress={clearAppliedTime}>
-              <Text style={styles.clearTimeText}>Any time</Text>
+            <Pressable style={[styles.clearTimeButton, { borderColor: colors.border }]} onPress={clearAppliedTime}>
+              <Text style={[styles.clearTimeText, { color: colors.primary }]}>Any time</Text>
             </Pressable>
           ) : null}
         </View>
@@ -138,17 +150,19 @@ export function DayTimeControls({
 
       <Modal visible={dayPopoverOpen} transparent animationType="fade">
         <Pressable style={styles.modalBackdrop} onPress={() => setDayPopoverOpen(false)}>
-          <View style={styles.popover}>
+          <View style={[styles.popover, { backgroundColor: colors.card }]}>
             {DAY_OPTIONS.map((option) => (
               <Pressable
                 key={String(option.id)}
                 style={[
                   styles.popoverItem,
-                  isViewDayOptionActive(applied.viewDay, option.id) && styles.popoverItemActive,
+                  isViewDayOptionActive(applied.viewDay, option.id) && {
+                    backgroundColor: `${colors.primary}18`,
+                  },
                 ]}
                 onPress={() => selectViewDay(option.id)}
               >
-                <Text style={styles.popoverText}>{option.label}</Text>
+                <Text style={[styles.popoverText, { color: colors.dark }]}>{option.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -157,7 +171,7 @@ export function DayTimeControls({
 
       <Modal visible={timePopoverOpen} transparent animationType="fade">
         <Pressable style={styles.modalBackdrop} onPress={() => setTimePopoverOpen(false)}>
-          <View style={styles.timePopover}>
+          <View style={[styles.timePopover, { backgroundColor: colors.card }]}>
             <TimePointSlider
               value={draftTimeAtMinutes}
               onChange={(minutes) => {
@@ -167,13 +181,13 @@ export function DayTimeControls({
             />
             {timeActive ? (
               <Pressable
-                style={styles.clearTimeButton}
+                style={[styles.clearTimeButton, { borderColor: colors.border }]}
                 onPress={() => {
                   clearAppliedTime()
                   setTimePopoverOpen(false)
                 }}
               >
-                <Text style={styles.clearTimeText}>Any time</Text>
+                <Text style={[styles.clearTimeText, { color: colors.primary }]}>Any time</Text>
               </Pressable>
             ) : null}
           </View>
@@ -197,7 +211,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   popover: {
-    backgroundColor: colors.card,
     borderRadius: radius.lg,
     padding: spacing.sm,
     gap: 4,
@@ -209,24 +222,18 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  popoverItemActive: {
-    backgroundColor: `${colors.primary}18`,
-  },
   popoverText: {
     fontFamily: fonts.body,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.dark,
   },
   timePopover: {
-    backgroundColor: colors.card,
     borderRadius: radius.lg,
     padding: spacing.lg,
   },
   clearTimeButton: {
     marginTop: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     alignItems: 'center',
@@ -237,7 +244,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.primary,
   },
   inlineContainer: {
     gap: spacing.lg,
@@ -250,7 +256,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.2,
-    color: colors.mutedForeground,
   },
   dayChipRow: {
     flexDirection: 'row',
@@ -262,20 +267,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
     minHeight: 40,
     justifyContent: 'center',
-  },
-  dayChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
   },
   dayChipText: {
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   dayChipTextActive: {
     color: '#FFFFFF',

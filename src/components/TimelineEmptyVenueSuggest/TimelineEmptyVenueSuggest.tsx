@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { CommunitySuggestIcon } from '@/components/icons/CommunitySuggestIcon'
 import { SuggestVenueSheet } from '@/components/SuggestVenueSheet/SuggestVenueSheet'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 
 export interface TimelineEmptyVenueSuggestProps {
@@ -22,6 +23,7 @@ export function TimelineEmptyVenueSuggest({
   onClearFilters,
   onSuggestVenuePress,
 }: TimelineEmptyVenueSuggestProps) {
+  const { colors } = useTheme()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const handleSuggestPress = (): void => {
@@ -35,34 +37,38 @@ export function TimelineEmptyVenueSuggest({
   return (
     <>
       {hasActiveFilters ? (
-        <View style={styles.filterHintCard}>
-          <Text style={styles.filterHintText}>
+        <View style={[styles.filterHintCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.filterHintText, { color: colors.mutedForeground }]}>
             Looks like your filters are doing their job a little too well.
           </Text>
           {onClearFilters ? (
-            <Pressable style={styles.clearButton} onPress={onClearFilters} accessibilityRole="button">
+            <Pressable
+              style={[styles.clearButton, { backgroundColor: colors.primary }]}
+              onPress={onClearFilters}
+              accessibilityRole="button"
+            >
               <Text style={styles.clearButtonText}>Clear filters</Text>
             </Pressable>
           ) : null}
         </View>
       ) : contentType === 'events' ? (
-        <View style={styles.filterHintCard}>
-          <Text style={styles.filterHintText}>
+        <View style={[styles.filterHintCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.filterHintText, { color: colors.mutedForeground }]}>
             Looks like the neighborhood is quiet right now. Try changing the day to see what else is happening.
           </Text>
         </View>
       ) : null}
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: `${colors.primary}12`, borderColor: `${colors.primary}50` }]}>
         <View style={styles.cardRow}>
           <CommunitySuggestIcon size={90} />
           <View style={styles.body}>
-            <Text style={styles.title}>Did we miss something?</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, { color: colors.dark }]}>Did we miss something?</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
               Let us know and earn unofficial local hero status.
             </Text>
             <Pressable
-              style={styles.cta}
+              style={[styles.cta, { backgroundColor: colors.primary }]}
               onPress={handleSuggestPress}
               accessibilityRole="button"
               accessibilityLabel="Tell us about a happy hour or event"
@@ -87,9 +93,7 @@ export function TimelineEmptyVenueSuggest({
 
 const styles = StyleSheet.create({
   filterHintCard: {
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
@@ -100,12 +104,10 @@ const styles = StyleSheet.create({
   filterHintText: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
     textAlign: 'center',
     width: '70%',
   },
   clearButton: {
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
@@ -119,10 +121,8 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   card: {
-    backgroundColor: `${colors.primary}12`,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: `${colors.primary}50`,
     borderRadius: radius.xl,
     padding: spacing.lg,
   },
@@ -139,12 +139,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.dark,
   },
   subtitle: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
     lineHeight: 17,
   },
   cta: {
@@ -152,7 +150,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 3,
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm,
     paddingVertical: 5,
     borderRadius: radius.full,

@@ -2,7 +2,8 @@ import { Clock, X } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { EventDetail } from '@/types/event'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { formatEventDateLabel, formatEventTimeRange } from '@/utils/eventTime'
 
 export interface MapEventPeekCardProps {
@@ -13,31 +14,32 @@ export interface MapEventPeekCardProps {
 }
 
 export function MapEventPeekCard({ event, distanceLabel, onDetails, onDismiss }: MapEventPeekCardProps) {
+  const { colors } = useTheme()
   const dateLabel = formatEventDateLabel(event)
   const timeLabel = formatEventTimeRange(event)
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
-          <Text style={styles.name} numberOfLines={2}>
+          <Text style={[styles.name, { color: colors.dark }]} numberOfLines={2}>
             {event.title}
           </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]} numberOfLines={1}>
             {event.venue.name}
           </Text>
         </View>
         <View style={styles.topRowEnd}>
           {dateLabel ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText} numberOfLines={1}>
+            <View style={[styles.badge, { backgroundColor: colors.muted }]}>
+              <Text style={[styles.badgeText, { color: colors.mutedForeground }]} numberOfLines={1}>
                 {dateLabel}
               </Text>
             </View>
           ) : null}
           <Pressable
             onPress={onDismiss}
-            style={styles.dismissButton}
+            style={[styles.dismissButton, { backgroundColor: colors.muted }]}
             accessibilityRole="button"
             accessibilityLabel="Dismiss"
             hitSlop={8}
@@ -50,12 +52,12 @@ export function MapEventPeekCard({ event, distanceLabel, onDetails, onDismiss }:
       <View style={styles.metaRow}>
         <View style={styles.metaItemRow}>
           <Clock size={15} color={colors.secondary} strokeWidth={2} />
-          <Text style={[styles.metaItem, styles.metaItemTime]} numberOfLines={1}>
+          <Text style={[styles.metaItem, styles.metaItemTime, { color: colors.secondary }]} numberOfLines={1}>
             {timeLabel}
           </Text>
         </View>
         {distanceLabel ? (
-          <Text style={styles.distanceLabel} numberOfLines={1}>
+          <Text style={[styles.distanceLabel, { color: colors.mutedForeground }]} numberOfLines={1}>
             Nearby · {distanceLabel}
           </Text>
         ) : null}
@@ -68,7 +70,7 @@ export function MapEventPeekCard({ event, distanceLabel, onDetails, onDismiss }:
         accessibilityLabel={`View details for ${event.title}`}
         hitSlop={8}
       >
-        <Text style={styles.detailsLinkText}>View more</Text>
+        <Text style={[styles.detailsLinkText, { color: colors.primary }]}>View more</Text>
       </Pressable>
     </View>
   )
@@ -76,11 +78,9 @@ export function MapEventPeekCard({ event, distanceLabel, onDetails, onDismiss }:
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
@@ -97,7 +97,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.muted,
   },
   topRow: {
     flexDirection: 'row',
@@ -121,16 +120,13 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 24,
     fontWeight: '700',
-    color: colors.dark,
   },
   subtitle: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
     lineHeight: 18,
   },
   badge: {
-    backgroundColor: colors.muted,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -139,7 +135,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 10,
     fontWeight: '700',
-    color: colors.mutedForeground,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -155,17 +150,14 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
   },
   metaItemTime: {
     fontSize: 15,
-    color: colors.secondary,
     fontWeight: '600',
   },
   distanceLabel: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
   },
   detailsLink: {
     alignSelf: 'center',
@@ -181,6 +173,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
   },
 })

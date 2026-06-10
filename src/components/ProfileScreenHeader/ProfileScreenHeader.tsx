@@ -5,7 +5,7 @@ import { colors, fonts, spacing } from '@/theme/tokens'
 export function ProfileScreenHeader() {
   return (
     <>
-      <Text style={styles.logo}>SipLocal</Text>
+      <Text style={styles.logo}>Golden Hour</Text>
       <Text style={styles.tagline}>Find your happy hour in Bend, OR</Text>
     </>
   )

@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { CommunityVerifiedBadge } from '@/components/icons/CommunityVerifiedBadge'
 import { VenueInfoCorrection } from '@/components/VenueInfoCorrection/VenueInfoCorrection'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import type { VenueTrustMeta } from '@/utils/venueTrust'
 import {
   formatTrustFreshnessLabel,
@@ -22,6 +23,8 @@ export function VenueTrustFooter({
   venueId,
   showInfoCorrection = true,
 }: VenueTrustFooterProps) {
+  const { colors } = useTheme()
+
   if (!shouldShowVenueTrustFooter(meta)) {
     return null
   }
@@ -37,16 +40,19 @@ export function VenueTrustFooter({
 
     return (
       <View
-        style={styles.communityContainer}
+        style={[
+          styles.communityContainer,
+          { backgroundColor: colors.card, borderColor: `${colors.primary}60` },
+        ]}
         accessibilityLabel="Community verified"
         accessibilityRole="summary"
       >
         <View style={styles.communityLeft}>
           <CommunityVerifiedBadge size={28} />
           <View style={styles.communityTextBlock}>
-            <Text style={styles.communityTitle}>Verified by Locals</Text>
+            <Text style={[styles.communityTitle, { color: colors.primary }]}>Verified by Locals</Text>
             {freshnessLabel ? (
-              <Text style={styles.communityDate}>{freshnessLabel}</Text>
+              <Text style={[styles.communityDate, { color: colors.mutedForeground }]}>{freshnessLabel}</Text>
             ) : null}
           </View>
         </View>
@@ -55,13 +61,15 @@ export function VenueTrustFooter({
           <View
             style={[
               styles.communityRight,
-              unverified ? styles.badgeUnverified : styles.badgeVerified,
+              unverified
+                ? { backgroundColor: `${colors.primary}24` }
+                : { backgroundColor: `${colors.openGreen}24` },
             ]}
           >
             <Text
               style={[
                 styles.confidenceText,
-                unverified ? styles.badgeTextUnverified : styles.badgeTextVerified,
+                unverified ? { color: colors.deepPlum } : { color: colors.openGreen },
               ]}
             >
               {getConfidenceBadgeLabel(meta.confidence)}
@@ -74,13 +82,13 @@ export function VenueTrustFooter({
 
   return (
     <View
-      style={styles.container}
+      style={[styles.container, { borderTopColor: colors.border }]}
       accessibilityLabel="Happy hour data sources"
       accessibilityRole="summary"
     >
       {meta.freshnessDate && meta.freshnessKind ? (
         <View style={styles.freshnessBlock}>
-          <Text style={styles.updated}>
+          <Text style={[styles.updated, { color: colors.mutedForeground }]}>
             {formatTrustFreshnessLabel(meta.freshnessKind, meta.freshnessDate)}
           </Text>
           {canShowCorrection ? <VenueInfoCorrection venueId={venueId} /> : null}
@@ -93,13 +101,15 @@ export function VenueTrustFooter({
         <View
           style={[
             styles.badge,
-            unverified ? styles.badgeUnverified : styles.badgeVerified,
+            unverified
+              ? { backgroundColor: `${colors.primary}24` }
+              : { backgroundColor: `${colors.openGreen}24` },
           ]}
         >
           <Text
             style={[
               styles.badgeText,
-              unverified ? styles.badgeTextUnverified : styles.badgeTextVerified,
+              unverified ? { color: colors.deepPlum } : { color: colors.openGreen },
             ]}
           >
             {getConfidenceBadgeLabel(meta.confidence)}
@@ -116,14 +126,11 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   communityContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: `${colors.primary}60`,
     borderRadius: radius.xl,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
@@ -142,12 +149,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
   },
   communityDate: {
     fontFamily: fonts.body,
     fontSize: 11,
-    color: colors.mutedForeground,
   },
   communityRight: {
     paddingHorizontal: 10,
@@ -166,7 +171,6 @@ const styles = StyleSheet.create({
   updated: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
   },
   badge: {
     flexDirection: 'row',
@@ -177,22 +181,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  badgeVerified: {
-    backgroundColor: `${colors.dustyMauve}1F`,
-  },
-  badgeUnverified: {
-    backgroundColor: `${colors.primary}24`,
-  },
   badgeText: {
     fontFamily: fonts.body,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.3,
-  },
-  badgeTextVerified: {
-    color: colors.dustyMauve,
-  },
-  badgeTextUnverified: {
-    color: colors.deepPlum,
   },
 })

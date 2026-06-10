@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { formatEventDateLabel, formatEventTimeRange } from '@/utils/eventTime'
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/eventType'
 
@@ -14,6 +15,7 @@ export interface EventTimelineCardProps {
 }
 
 export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCardProps) {
+  const { colors } = useTheme()
   const { event, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge = !isOpenNow && badgeLabel
@@ -23,30 +25,34 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
   return (
     <Pressable
       onPress={onSelect}
-      style={[styles.card, selected && styles.cardSelected]}
+      style={[
+        styles.card,
+        { backgroundColor: colors.card, borderColor: `${colors.secondary}55` },
+        selected && { borderColor: colors.secondary, borderWidth: 2 },
+      ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
     >
       <View style={styles.topRow}>
         <View style={styles.content}>
-          <Text style={styles.title}>{event.title}</Text>
-          <Text style={styles.venueName}>{event.venue.name}</Text>
+          <Text style={[styles.title, { color: colors.dark }]}>{event.title}</Text>
+          <Text style={[styles.venueName, { color: colors.mutedForeground }]}>{event.venue.name}</Text>
           {dateLabel ? (
             <View style={[styles.metaItemRow, styles.dateRow]}>
               <Calendar size={14} color={colors.mutedForeground} strokeWidth={2} />
-              <Text style={styles.dateText}>{dateLabel}</Text>
+              <Text style={[styles.dateText, { color: colors.dark }]}>{dateLabel}</Text>
             </View>
           ) : null}
           <View style={styles.metaItemRow}>
             <Clock size={14} color={colors.secondary} strokeWidth={2.25} />
-            <Text style={styles.timeText}>{timeLabel}</Text>
+            <Text style={[styles.timeText, { color: colors.secondary }]}>{timeLabel}</Text>
           </View>
         </View>
         {isOpenNow ? (
           <NowBadge label={badgeLabel} />
         ) : showScheduleBadge ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{badgeLabel}</Text>
+          <View style={[styles.badge, { backgroundColor: `${colors.secondary}30` }]}>
+            <Text style={[styles.badgeText, { color: colors.deepPlum }]}>{badgeLabel}</Text>
           </View>
         ) : null}
       </View>
@@ -55,7 +61,7 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
           {distanceLabel ? (
             <View style={styles.distanceRow}>
               <MapPin size={14} color={colors.mutedForeground} strokeWidth={2} />
-              <Text style={styles.address} numberOfLines={1}>
+              <Text style={[styles.address, { color: colors.mutedForeground }]} numberOfLines={1}>
                 {distanceLabel}
               </Text>
             </View>
@@ -74,16 +80,10 @@ export function EventTimelineCard({ entry, selected, onSelect }: EventTimelineCa
 const styles = StyleSheet.create({
   card: {
     width: '100%',
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: `${colors.secondary}55`,
     borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.sm,
-  },
-  cardSelected: {
-    borderColor: colors.secondary,
-    borderWidth: 2,
   },
   topRow: {
     flexDirection: 'row',
@@ -98,12 +98,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '700',
-    color: colors.dark,
   },
   venueName: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
     marginTop: 4,
   },
   metaItemRow: {
@@ -120,16 +118,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   timeText: {
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.secondary,
   },
   badge: {
-    backgroundColor: `${colors.secondary}30`,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -139,7 +134,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.dark,
   },
   footer: {
     flexDirection: 'row',
@@ -159,13 +153,11 @@ const styles = StyleSheet.create({
   address: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
   },
   typePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.muted,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -174,6 +166,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.dark,
   },
 })

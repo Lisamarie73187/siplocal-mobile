@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 import { formatEventTimeRange } from '@/utils/eventTime'
 import { EVENT_TYPE_COLORS, EVENT_TYPE_ICONS, getEventTypeLabel } from '@/utils/eventType'
 
@@ -16,6 +17,7 @@ export interface MapEventCardProps {
 }
 
 export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
+  const { colors } = useTheme()
   const { event, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge = !isOpenNow && badgeLabel
@@ -25,7 +27,11 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
   return (
     <Pressable
       onPress={onSelect}
-      style={[styles.card, selected && styles.cardSelected]}
+      style={[
+        styles.card,
+        { backgroundColor: colors.card, borderColor: `${colors.secondary}55` },
+        selected && { borderColor: colors.secondary, borderWidth: 2 },
+      ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
     >
@@ -33,20 +39,20 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
         <View style={styles.content}>
           <View style={styles.metaItem}>
             <Clock size={12} color={colors.secondary} strokeWidth={2} />
-            <Text style={[styles.metaText, styles.timeText]} numberOfLines={1}>{timeLabel}</Text>
+            <Text style={[styles.metaText, { color: colors.secondary }]} numberOfLines={1}>{timeLabel}</Text>
           </View>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, { color: colors.dark }]} numberOfLines={1}>
             {event.title}
           </Text>
-          <Text style={styles.venueName} numberOfLines={1}>
+          <Text style={[styles.venueName, { color: colors.mutedForeground }]} numberOfLines={1}>
             {event.venue.name}
           </Text>
         </View>
         {isOpenNow ? (
           <NowBadge label={badgeLabel} />
         ) : showScheduleBadge ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText} numberOfLines={1}>
+          <View style={[styles.badge, { backgroundColor: `${colors.secondary}30` }]}>
+            <Text style={[styles.badgeText, { color: colors.dark }]} numberOfLines={1}>
               {badgeLabel}
             </Text>
           </View>
@@ -55,7 +61,7 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
       <View style={styles.footer}>
         <View style={styles.metaItem}>
           <Navigation size={12} color={colors.mutedForeground} strokeWidth={2} />
-          <Text style={styles.metaText} numberOfLines={1}>{distanceLabel} away</Text>
+          <Text style={[styles.metaText, { color: colors.mutedForeground }]} numberOfLines={1}>{distanceLabel} away</Text>
         </View>
         <View style={[styles.typePill, { backgroundColor: EVENT_TYPE_COLORS[event.event_type].bg }]}>
           <TypeIcon size={11} color={EVENT_TYPE_COLORS[event.event_type].text} strokeWidth={2.5} />
@@ -71,9 +77,7 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
 const styles = StyleSheet.create({
   card: {
     width: MAP_CAROUSEL_CARD_WIDTH,
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: `${colors.secondary}55`,
     borderRadius: radius.xl,
     padding: spacing.md,
     gap: spacing.sm,
@@ -82,10 +86,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 3,
-  },
-  cardSelected: {
-    borderColor: colors.secondary,
-    borderWidth: 2,
   },
   topRow: {
     flexDirection: 'row',
@@ -105,25 +105,18 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
     flexShrink: 1,
-  },
-  timeText: {
-    color: colors.secondary,
   },
   title: {
     fontFamily: fonts.heading,
     fontSize: 17,
     fontWeight: '700',
-    color: colors.dark,
   },
   venueName: {
     fontFamily: fonts.body,
     fontSize: 14,
-    color: colors.mutedForeground,
   },
   badge: {
-    backgroundColor: `${colors.secondary}30`,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.full,
@@ -133,7 +126,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   footer: {
     flexDirection: 'row',

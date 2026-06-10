@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { fonts, colors, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, spacing } from '@/theme/tokens'
 
 import { FilterChip } from './FilterChip'
 import type { FilterOption } from './filterConfig'
@@ -18,9 +19,10 @@ export function FilterChipGroup<T extends string>({
   activeValues,
   onToggle,
 }: FilterChipGroupProps<T>) {
+  const { colors } = useTheme()
   return (
     <View style={styles.group}>
-      <Text style={styles.groupLabel}>{label}</Text>
+      <Text style={[styles.groupLabel, { color: colors.mutedForeground }]}>{label}</Text>
       <View style={styles.chipRow}>
         {options.map((option) => (
           <FilterChip
@@ -46,7 +48,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.2,
-    color: colors.mutedForeground,
   },
   chipRow: {
     flexDirection: 'row',

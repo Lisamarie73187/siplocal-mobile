@@ -2,7 +2,8 @@ import { Martini } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts, radius } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius } from '@/theme/tokens'
 import { GoldenHourCalendarIcon } from './GoldenHourCalendarIcon'
 
 export interface ContentTypeToggleProps {
@@ -11,13 +12,17 @@ export interface ContentTypeToggleProps {
 }
 
 export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
+  const { colors } = useTheme()
   const happyHoursActive = value === 'happy_hours'
   const eventsActive = value === 'events'
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.muted }]}>
       <Pressable
-        style={[styles.option, happyHoursActive && styles.optionActive]}
+        style={[
+          styles.option,
+          happyHoursActive && [styles.optionActive, { backgroundColor: colors.card }],
+        ]}
         onPress={() => onChange('happy_hours')}
         accessibilityRole="button"
         accessibilityState={{ selected: happyHoursActive }}
@@ -27,12 +32,15 @@ export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
           color={happyHoursActive ? colors.primary : colors.mutedForeground}
           strokeWidth={2}
         />
-        <Text style={[styles.text, happyHoursActive && styles.textActive]}>
+        <Text style={[styles.text, { color: happyHoursActive ? colors.dark : colors.mutedForeground }]}>
           Happy Hours
         </Text>
       </Pressable>
       <Pressable
-        style={[styles.option, eventsActive && styles.optionActive]}
+        style={[
+          styles.option,
+          eventsActive && [styles.optionActive, { backgroundColor: colors.card }],
+        ]}
         onPress={() => onChange('events')}
         accessibilityRole="button"
         accessibilityState={{ selected: eventsActive }}
@@ -41,7 +49,7 @@ export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
           size={22}
           color={eventsActive ? colors.primary : colors.mutedForeground}
         />
-        <Text style={[styles.text, eventsActive && styles.textActive]}>Events</Text>
+        <Text style={[styles.text, { color: eventsActive ? colors.dark : colors.mutedForeground }]}>Events</Text>
       </Pressable>
     </View>
   )
@@ -50,7 +58,6 @@ export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: colors.muted,
     borderRadius: radius.xl,
     padding: 3,
     gap: 3,
@@ -67,7 +74,6 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   optionActive: {
-    backgroundColor: colors.card,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -78,9 +84,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.mutedForeground,
-  },
-  textActive: {
-    color: colors.dark,
   },
 })

@@ -2,9 +2,9 @@ import { Pressable, Text, View } from 'react-native'
 import { Camera, Image } from 'lucide-react-native'
 
 import type { MenuPhotoSource } from '@/utils/menuPhotoFile/pickMenuPhoto'
-import { colors } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
 
-import { sheetStyles } from './menuPhotoSheetStyles'
+import { useSheetStyles } from './menuPhotoSheetStyles'
 
 export interface PhotoActionButtonsProps {
   hasPhoto: boolean
@@ -13,6 +13,9 @@ export interface PhotoActionButtonsProps {
 
 /** "Take photo" / "Choose photo" pair, relabeled once a photo is selected. */
 export function PhotoActionButtons({ hasPhoto, onPick }: PhotoActionButtonsProps) {
+  const { colors } = useTheme()
+  const sheetStyles = useSheetStyles()
+
   return (
     <View style={sheetStyles.photoActions}>
       <Pressable

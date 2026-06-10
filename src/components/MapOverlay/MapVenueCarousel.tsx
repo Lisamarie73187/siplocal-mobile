@@ -3,7 +3,8 @@ import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View }
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
 import type { TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { MapEventCard } from './MapEventCard'
 import { MapVenueCard, MAP_CAROUSEL_CARD_WIDTH } from './MapVenueCard'
@@ -31,6 +32,7 @@ export function MapVenueCarousel({
   onViewAll,
   onHeightChange,
 }: MapVenueCarouselProps) {
+  const { colors } = useTheme()
   const isEvents = contentType === 'events'
   const count = isEvents ? eventEntries.length : venueEntries.length
   const countLabel = isEvents
@@ -48,13 +50,16 @@ export function MapVenueCarousel({
   }
 
   return (
-    <View style={styles.container} onLayout={handleLayout}>
+    <View
+      style={[styles.container, { backgroundColor: colors.background, borderColor: colors.border }]}
+      onLayout={handleLayout}
+    >
       <View style={styles.header}>
-        <Text style={styles.countText}>
+        <Text style={[styles.countText, { color: colors.mutedForeground }]}>
           {count} {countLabel}
         </Text>
         <Pressable onPress={onViewAll} accessibilityRole="button">
-          <Text style={styles.viewAllText}>View all</Text>
+          <Text style={[styles.viewAllText, { color: colors.primary }]}>View all</Text>
         </Pressable>
       </View>
       <ScrollView
@@ -89,11 +94,9 @@ export function MapVenueCarousel({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
     gap: spacing.md,
@@ -113,13 +116,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.mutedForeground,
   },
   viewAllText: {
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.primary,
     textDecorationLine: 'underline',
   },
   row: {

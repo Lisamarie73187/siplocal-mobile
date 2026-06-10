@@ -1,19 +1,24 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface MapEmptyStateProps {
   hasActiveFilters: boolean
 }
 
 export function MapEmptyState({ hasActiveFilters }: MapEmptyStateProps) {
+  const { colors } = useTheme()
   return (
-    <View style={styles.container} accessibilityRole="text">
+    <View
+      style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}
+      accessibilityRole="text"
+    >
       <Text style={styles.emoji} accessibilityElementsHidden>
         🦗
       </Text>
-      <Text style={styles.title}>It&apos;s quiet around here right now</Text>
-      <Text style={styles.hint}>
+      <Text style={[styles.title, { color: colors.dark }]}>It&apos;s quiet around here right now</Text>
+      <Text style={[styles.hint, { color: colors.mutedForeground }]}>
         No happy hours happening or coming up soon in this area. Try a different day and time
         {hasActiveFilters ? ', or loosen up your filters' : ''}.
       </Text>
@@ -27,9 +32,7 @@ const styles = StyleSheet.create({
     maxWidth: 280,
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.xl,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
@@ -46,13 +49,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.dark,
     textAlign: 'center',
   },
   hint: {
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.mutedForeground,
     textAlign: 'center',
     lineHeight: 18,
   },

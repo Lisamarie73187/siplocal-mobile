@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Navigation } from 'lucide-react-native'
 
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface MapSearchBarProps {
   search: string
@@ -22,8 +23,9 @@ export function MapSearchBar({
   useMyLocationActive = false,
   locationError = null,
 }: MapSearchBarProps) {
+  const { colors } = useTheme()
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={styles.searchRow}>
         <View style={styles.searchInputWrap}>
           <TextInput
@@ -31,7 +33,10 @@ export function MapSearchBar({
             onChangeText={onChangeSearch}
             placeholder={placeholder}
             placeholderTextColor={colors.mutedForeground}
-            style={styles.searchInput}
+            style={[
+              styles.searchInput,
+              { backgroundColor: colors.background, borderColor: colors.border, color: colors.dark },
+            ]}
             returnKeyType="search"
             clearButtonMode="while-editing"
           />
@@ -42,7 +47,11 @@ export function MapSearchBar({
             disabled={useMyLocationLoading}
             style={[
               styles.locationIconButton,
-              useMyLocationActive && styles.locationIconButtonActive,
+              { borderColor: colors.border, backgroundColor: colors.background },
+              useMyLocationActive && {
+                borderColor: `${colors.primary}66`,
+                backgroundColor: `${colors.primary}1A`,
+              },
               useMyLocationLoading && styles.locationIconButtonDisabled,
             ]}
             accessibilityRole="button"
@@ -62,17 +71,17 @@ export function MapSearchBar({
           </Pressable>
         ) : null}
       </View>
-      {locationError ? <Text style={styles.locationError}>{locationError}</Text> : null}
+      {locationError ? (
+        <Text style={[styles.locationError, { color: colors.danger }]}>{locationError}</Text>
+      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.card,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.sm,
     gap: spacing.xs,
     shadowColor: '#000',
@@ -91,15 +100,12 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   searchInput: {
-    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.dark,
     minHeight: 36,
   },
   locationIconButton: {
@@ -107,14 +113,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  locationIconButtonActive: {
-    borderColor: `${colors.primary}66`,
-    backgroundColor: `${colors.primary}1A`,
   },
   locationIconButtonDisabled: {
     opacity: 0.7,
@@ -122,7 +122,6 @@ const styles = StyleSheet.create({
   locationError: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.danger,
     marginTop: -2,
     paddingHorizontal: spacing.xs,
   },

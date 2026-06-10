@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native'
 import LinearGradient from 'react-native-linear-gradient'
 
-import { colors, fonts, radius } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius } from '@/theme/tokens'
 
 export interface NowBadgeProps {
   label?: string
@@ -9,13 +10,14 @@ export interface NowBadgeProps {
 }
 
 export function NowBadge({ label = 'Now', size = 'sm' }: NowBadgeProps) {
+  const { colors } = useTheme()
   const isLarge = size === 'lg'
   return (
     <LinearGradient
       colors={[colors.primary, colors.goldenPeach]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
-      style={styles.gradient}
+      style={[styles.gradient, { shadowColor: colors.primary }]}
     >
       <View style={[styles.inner, isLarge && styles.innerLarge]}>
         <View style={[styles.dot, isLarge && styles.dotLarge]} />
@@ -29,7 +31,6 @@ const styles = StyleSheet.create({
   gradient: {
     alignSelf: 'flex-start',
     borderRadius: radius.full,
-    shadowColor: colors.primary,
     shadowOffset: { width: 1, height: 1 },
     shadowOpacity: 0.5,
     shadowRadius: 3,

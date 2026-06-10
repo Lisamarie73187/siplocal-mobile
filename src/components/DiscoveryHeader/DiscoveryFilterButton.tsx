@@ -3,7 +3,8 @@ import { ChevronDown } from 'lucide-react-native'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
-import { colors, fonts, radius } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, type ColorPalette } from '@/theme/tokens'
 
 export type DiscoveryFilterButtonTone = 'default' | 'soft'
 
@@ -25,6 +26,7 @@ function resolveIconColor(
   active: boolean,
   tone: DiscoveryFilterButtonTone,
   useSoftActive: boolean,
+  colors: ColorPalette,
 ): string {
   if (useSoftActive) {
     return colors.primary
@@ -48,8 +50,9 @@ export function DiscoveryFilterButton({
   accessibilityLabel,
   onPress,
 }: DiscoveryFilterButtonProps) {
+  const { colors } = useTheme()
   const useSoftActive = active && tone === 'soft'
-  const iconColor = resolveIconColor(active, tone, useSoftActive)
+  const iconColor = resolveIconColor(active, tone, useSoftActive, colors)
 
   return (
     <Pressable
@@ -57,8 +60,9 @@ export function DiscoveryFilterButton({
       disabled={disabled}
       style={[
         styles.button,
-        useSoftActive && styles.buttonActiveSoft,
-        active && tone === 'default' && styles.buttonActive,
+        { borderColor: colors.border, backgroundColor: colors.card },
+        useSoftActive && { backgroundColor: `${colors.primary}16`, borderColor: `${colors.primary}35` },
+        active && tone === 'default' && { backgroundColor: colors.primary, borderColor: colors.primary },
         disabled && styles.disabled,
         style,
       ]}
@@ -70,7 +74,8 @@ export function DiscoveryFilterButton({
       <Text
         style={[
           styles.label,
-          useSoftActive && styles.labelActiveSoft,
+          { color: colors.dark },
+          useSoftActive && { color: colors.primary },
           active && tone === 'default' && styles.labelActive,
         ]}
         numberOfLines={1}
@@ -96,8 +101,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
     minHeight: 38,
     gap: 4,
     shadowColor: '#000',
@@ -106,14 +109,6 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 1,
   },
-  buttonActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  buttonActiveSoft: {
-    backgroundColor: `${colors.primary}16`,
-    borderColor: `${colors.primary}35`,
-  },
   disabled: {
     opacity: 0.45,
   },
@@ -121,13 +116,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.dark,
   },
   labelActive: {
     color: '#FFFFFF',
-  },
-  labelActiveSoft: {
-    color: colors.primary,
   },
   badge: {
     marginLeft: 2,

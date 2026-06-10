@@ -1,14 +1,16 @@
 import { StyleSheet, Text } from 'react-native'
 
+import { useTheme } from '@/hooks/useTheme'
 import type { VenuePriceLevel as VenuePriceLevelType } from '@/types/venue'
-import { colors, fonts } from '@/theme/tokens'
+import { fonts } from '@/theme/tokens'
 
 export interface VenuePriceLevelProps {
   level: VenuePriceLevelType
 }
 
 export function VenuePriceLevel({ level }: VenuePriceLevelProps) {
-  return <Text style={styles.level}>{level}</Text>
+  const { colors } = useTheme()
+  return <Text style={[styles.level, { color: colors.mutedForeground }]}>{level}</Text>
 }
 
 const styles = StyleSheet.create({
@@ -16,6 +18,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.mutedForeground,
   },
 })

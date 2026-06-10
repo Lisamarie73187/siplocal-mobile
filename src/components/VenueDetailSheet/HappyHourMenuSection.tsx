@@ -9,7 +9,8 @@ import Animated, {
 } from 'react-native-reanimated'
 
 import { useMenuPhotoUrl } from '@/hooks/useMenuPhotoUrl'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface HappyHourMenuSectionProps {
   venueId: string
@@ -19,6 +20,7 @@ const MIN_SCALE = 1
 const MAX_SCALE = 4
 
 export function HappyHourMenuSection({ venueId }: HappyHourMenuSectionProps) {
+  const { colors } = useTheme()
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const url = useMenuPhotoUrl(venueId)
 
@@ -98,14 +100,14 @@ export function HappyHourMenuSection({ venueId }: HappyHourMenuSectionProps) {
   if (!url) return null
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionLabel}>HAPPY HOUR MENU</Text>
+    <View style={[styles.section, { borderTopColor: colors.border }]}>
+      <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>HAPPY HOUR MENU</Text>
       <Pressable
         onPress={() => setLightboxOpen(true)}
         accessibilityRole="button"
         accessibilityLabel="View happy hour menu image"
       >
-        <Image source={{ uri: url }} style={styles.thumbnail} resizeMode="cover" />
+        <Image source={{ uri: url }} style={[styles.thumbnail, { backgroundColor: colors.muted }]} resizeMode="cover" />
       </Pressable>
 
       <Modal visible={lightboxOpen} transparent animationType="fade" onRequestClose={handleClose}>
@@ -137,7 +139,6 @@ export function HappyHourMenuSection({ venueId }: HappyHourMenuSectionProps) {
 const styles = StyleSheet.create({
   section: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     paddingTop: spacing.lg,
     gap: spacing.sm,
   },
@@ -146,13 +147,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 1,
-    color: colors.mutedForeground,
   },
   thumbnail: {
     width: '100%',
     height: 200,
     borderRadius: radius.lg,
-    backgroundColor: colors.muted,
   },
   lightboxBackdrop: {
     flex: 1,

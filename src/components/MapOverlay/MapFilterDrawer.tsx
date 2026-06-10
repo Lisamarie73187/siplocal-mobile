@@ -12,7 +12,8 @@ import {
 import { LeftSlideDrawer } from '@/components/LeftSlideDrawer/LeftSlideDrawer'
 import { DayTimeControls } from '@/components/TimelineFilters/DayTimeControls'
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, spacing } from '@/theme/tokens'
 
 export interface MapFilterDrawerProps {
   open: boolean
@@ -21,6 +22,7 @@ export interface MapFilterDrawerProps {
 }
 
 export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawerProps) {
+  const { colors } = useTheme()
   const {
     applied,
     setContentType,
@@ -46,10 +48,10 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
         contentContainerStyle={[styles.content, styles.contentTopSpacing]}
       >
         <View style={styles.headerRow}>
-          <Text style={styles.heading}>Filters</Text>
+          <Text style={[styles.heading, { color: colors.dark }]}>Filters</Text>
           {hasActiveFilters ? (
             <Text
-              style={styles.clearText}
+              style={[styles.clearText, { color: colors.primary }]}
               onPress={clearAllFilters}
               accessibilityRole="button"
               accessibilityLabel="Clear all filters"
@@ -132,12 +134,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 20,
     fontWeight: '700',
-    color: colors.dark,
   },
   clearText: {
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.primary,
   },
 })

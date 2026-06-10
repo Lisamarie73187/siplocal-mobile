@@ -6,13 +6,14 @@ import {
   PhotoActionButtons,
   SheetModal,
   SignInPrompt,
-  sheetStyles,
+  useSheetStyles,
 } from '@/components/MenuPhotoSheet'
 import { useAuth } from '@/hooks/useAuth'
 import { useMenuPhotoSubmission } from '@/hooks/useMenuPhotoSubmission'
+import { useTheme } from '@/hooks/useTheme'
 import { useUserLocation } from '@/hooks/useUserLocation'
 import { submitVenueSuggestion } from '@/lib/submissionsApi'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 const DESCRIPTION_MAX = 300
 
@@ -23,6 +24,8 @@ export interface SuggestVenueSheetProps {
 }
 
 export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSheetProps) {
+  const { colors } = useTheme()
+  const sheetStyles = useSheetStyles()
   const { user, loading: authLoading } = useAuth()
   const { userLocation, requestLocation } = useUserLocation()
   const {
@@ -100,14 +103,14 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <MapPin size={18} color={colors.primary} strokeWidth={2} />
-              <Text style={styles.sectionLabel}>Venue name</Text>
+              <Text style={[styles.sectionLabel, { color: colors.dark }]}>Venue name</Text>
             </View>
             <TextInput
               value={venueName}
               onChangeText={setVenueName}
               placeholder="What's the venue?"
               placeholderTextColor={colors.mutedForeground}
-              style={styles.input}
+              style={[styles.input, { borderColor: colors.border, color: colors.dark, backgroundColor: colors.card }]}
               maxLength={200}
             />
           </View>
@@ -115,8 +118,8 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <NotebookPen size={18} color={colors.primary} strokeWidth={2} />
-              <Text style={styles.sectionLabel}>
-                Notes <Text style={styles.optional}>(optional)</Text>
+              <Text style={[styles.sectionLabel, { color: colors.dark }]}>
+                Notes <Text style={[styles.optional, { color: colors.mutedForeground }]}>(optional)</Text>
               </Text>
             </View>
             <View style={styles.descriptionWrapper}>
@@ -125,19 +128,23 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
                 onChangeText={(t) => setUserDescription(t.slice(0, DESCRIPTION_MAX))}
                 placeholder={`Tell us about the happy hour or event.\nDays, times, deals, menu highlights, anything helpful!`}
                 placeholderTextColor={colors.mutedForeground}
-                style={[styles.input, styles.descriptionInput]}
+                style={[
+                  styles.input,
+                  styles.descriptionInput,
+                  { borderColor: colors.border, color: colors.dark, backgroundColor: colors.card },
+                ]}
                 multiline
                 maxLength={DESCRIPTION_MAX}
               />
-              <Text style={styles.charCount}>{userDescription.length}/{DESCRIPTION_MAX}</Text>
+              <Text style={[styles.charCount, { color: colors.mutedForeground }]}>{userDescription.length}/{DESCRIPTION_MAX}</Text>
             </View>
           </View>
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Camera size={18} color={colors.primary} strokeWidth={2} />
-              <Text style={styles.sectionLabel}>
-                Add a photo <Text style={styles.optional}>(optional)</Text>
+              <Text style={[styles.sectionLabel, { color: colors.dark }]}>
+                Add a photo <Text style={[styles.optional, { color: colors.mutedForeground }]}>(optional)</Text>
               </Text>
             </View>
             <PhotoActionButtons hasPhoto={photoPayload != null} onPick={pickPhoto} />
@@ -148,7 +155,7 @@ export function SuggestVenueSheet({ citySlug, visible, onClose }: SuggestVenueSh
           ) : null}
 
           {userLocation ? (
-            <Text style={styles.locationNote}>📍 Location will be included</Text>
+            <Text style={[styles.locationNote, { color: colors.mutedForeground }]}>📍 Location will be included</Text>
           ) : null}
 
           {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
@@ -189,25 +196,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.dark,
   },
   optional: {
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '400',
-    color: colors.mutedForeground,
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontFamily: fonts.body,
     fontSize: 15,
-    color: colors.dark,
     minHeight: 44,
-    backgroundColor: colors.card,
   },
   descriptionWrapper: {
     position: 'relative',
@@ -223,11 +225,9 @@ const styles = StyleSheet.create({
     right: spacing.md,
     fontFamily: fonts.body,
     fontSize: 11,
-    color: colors.mutedForeground,
   },
   locationNote: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.mutedForeground,
   },
 })

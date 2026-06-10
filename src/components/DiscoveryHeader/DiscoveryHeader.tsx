@@ -2,7 +2,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { List, Map, Navigation } from 'lucide-react-native'
 
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
-import { colors, fonts, radius, spacing } from '@/theme/tokens'
+import { useTheme } from '@/hooks/useTheme'
+import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { DiscoveryFilterBar } from './DiscoveryFilterBar'
 
@@ -33,20 +34,21 @@ export function DiscoveryHeader({
   locationError = null,
   onSuggestVenue,
 }: DiscoveryHeaderProps) {
+  const { colors } = useTheme()
   const { applied, setSearch } = filters
   const searchPlaceholder =
     applied.contentType === 'events'
       ? 'Search events, venues, or trivia…'
       : 'Search venues, vibes, or deals…'
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { backgroundColor: colors.background }]}>
       <View style={styles.topRow}>
-        <Text style={styles.cityName}>{cityName}</Text>
+        <Text style={[styles.cityName, { color: colors.dark }]}>{cityName}</Text>
         <View style={styles.headerActions}>
           {showMapToggle && onToggleMap ? (
             <Pressable
               onPress={onToggleMap}
-              style={styles.mapButton}
+              style={[styles.mapButton, { backgroundColor: colors.card, borderColor: colors.border }]}
               accessibilityRole="button"
               accessibilityLabel={isMapMode ? 'Show list' : 'Show map'}
             >
@@ -67,7 +69,10 @@ export function DiscoveryHeader({
             onChangeText={setSearch}
             placeholder={searchPlaceholder}
             placeholderTextColor={colors.mutedForeground}
-            style={styles.searchInput}
+            style={[
+              styles.searchInput,
+              { backgroundColor: colors.card, borderColor: colors.border, color: colors.dark },
+            ]}
             returnKeyType="search"
             clearButtonMode="while-editing"
           />
@@ -78,7 +83,11 @@ export function DiscoveryHeader({
             disabled={useMyLocationLoading}
             style={[
               styles.locationIconButton,
-              useMyLocationActive && styles.locationIconButtonActive,
+              { backgroundColor: colors.card, borderColor: colors.border },
+              useMyLocationActive && {
+                borderColor: `${colors.primary}66`,
+                backgroundColor: `${colors.primary}1A`,
+              },
               useMyLocationLoading && styles.locationIconButtonDisabled,
             ]}
             accessibilityRole="button"
@@ -100,9 +109,13 @@ export function DiscoveryHeader({
       </View>
 
       {onUseMyLocation && !useMyLocationActive && !useMyLocationLoading ? (
-        <Text style={styles.locationHint}>Tap the location icon to see whats pouring near you</Text>
+        <Text style={[styles.locationHint, { color: colors.mutedForeground }]}>
+          Tap the location icon to see whats pouring near you
+        </Text>
       ) : null}
-      {locationError ? <Text style={styles.locationError}>{locationError}</Text> : null}
+      {locationError ? (
+        <Text style={[styles.locationError, { color: colors.danger }]}>{locationError}</Text>
+      ) : null}
 
       <DiscoveryFilterBar
         filters={filters}
@@ -115,7 +128,6 @@ export function DiscoveryHeader({
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
     paddingBottom: spacing.sm,
@@ -134,9 +146,7 @@ const styles = StyleSheet.create({
   mapButton: {
     width: 36,
     height: 36,
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -146,7 +156,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.dark,
   },
   searchRow: {
     flexDirection: 'row',
@@ -158,15 +167,12 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   searchInput: {
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
     fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.dark,
     minHeight: 36,
   },
   locationIconButton: {
@@ -174,14 +180,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  locationIconButtonActive: {
-    borderColor: `${colors.primary}66`,
-    backgroundColor: `${colors.primary}1A`,
   },
   locationIconButtonDisabled: {
     opacity: 0.7,
@@ -189,13 +189,11 @@ const styles = StyleSheet.create({
   locationHint: {
     fontFamily: fonts.body,
     fontSize: 11,
-    color: colors.mutedForeground,
     marginTop: -2,
   },
   locationError: {
     fontFamily: fonts.body,
     fontSize: 12,
-    color: colors.danger,
     marginTop: -2,
   },
 })

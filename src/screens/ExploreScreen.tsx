@@ -15,10 +15,10 @@ import { useExploreSelection } from '@/hooks/useExploreSelection'
 import { useHappyHourTimeline } from '@/hooks/useHappyHourTimeline'
 import { useMap, type MapViewport } from '@/hooks/useMap'
 import { usePeekCard } from '@/hooks/usePeekCard'
+import { useTheme } from '@/hooks/useTheme'
 import { useUserLocation } from '@/hooks/useUserLocation'
 import type { MapPinVenue } from '@/components/VenueMap/VenueMap'
 import type { VenueDetail } from '@/types/venue'
-import { colors } from '@/theme/tokens'
 import {
   eventBadgeToneToPinStatus,
   MAP_PIN_STATUS_PRIORITY,
@@ -37,6 +37,7 @@ function venuesForMap(
 
 export function ExploreScreen() {
   const insets = useSafeAreaInsets()
+  const { colors } = useTheme()
   const map = useMap()
   const discoveryFilters = useDiscoveryFilters()
   const { contentType } = discoveryFilters.applied
@@ -162,7 +163,7 @@ export function ExploreScreen() {
   }, [map, venues])
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
       {viewMode === 'timeline' && (
         <DiscoveryHeader
           cityName={cityName}
@@ -248,6 +249,5 @@ export function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
 })
