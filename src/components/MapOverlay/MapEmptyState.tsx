@@ -5,23 +5,38 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 
 export interface MapEmptyStateProps {
   hasActiveFilters: boolean
+  hasCity: boolean
 }
 
-export function MapEmptyState({ hasActiveFilters }: MapEmptyStateProps) {
+export function MapEmptyState({ hasActiveFilters, hasCity }: MapEmptyStateProps) {
   const { colors } = useTheme()
   return (
     <View
       style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}
       accessibilityRole="text"
     >
-      <Text style={styles.emoji} accessibilityElementsHidden>
-        🦗
-      </Text>
-      <Text style={[styles.title, { color: colors.dark }]}>It&apos;s quiet around here right now</Text>
-      <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-        No happy hours happening or coming up soon in this area. Try a different day and time
-        {hasActiveFilters ? ', or loosen up your filters' : ''}.
-      </Text>
+      {hasCity ? (
+        <>
+          <Text style={styles.emoji} accessibilityElementsHidden>
+            🦗
+          </Text>
+          <Text style={[styles.title, { color: colors.dark }]}>It&apos;s quiet around here right now</Text>
+          <Text style={[styles.hint, { color: colors.mutedForeground }]}>
+            No happy hours happening or coming up soon in this area. Try a different day and time
+            {hasActiveFilters ? ', or loosen up your filters' : ''}.
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.emoji} accessibilityElementsHidden>
+            🚀
+          </Text>
+          <Text style={[styles.title, { color: colors.dark }]}>We haven&apos;t made it to your city yet!</Text>
+          <Text style={[styles.hint, { color: colors.mutedForeground }]}>
+            Hang tight, we&apos;re working on it. Check back soon for happy hours near you.
+          </Text>
+        </>
+      )}
     </View>
   )
 }

@@ -9,12 +9,16 @@ import { useTheme } from '@/hooks/useTheme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 import { isStartsInBadgeLabel } from '@/utils/happyHour'
 
+const DEAL_CHIP_OVERFLOW_THRESHOLD = 4
+const DEAL_CHIP_DISPLAY_LIMIT = 3
+
 export interface VenueTimelineCardProps {
   entry: TimelineVenueEntry
   selected?: boolean
   isLiveDay: boolean
   hasUserLocation: boolean
   showDealChips?: boolean
+  showStatusBadge?: boolean
   style?: StyleProp<ViewStyle>
   onSelect: () => void
 }
@@ -25,6 +29,7 @@ export function VenueTimelineCard({
   isLiveDay,
   hasUserLocation,
   showDealChips = true,
+  showStatusBadge = true,
   style,
   onSelect,
 }: VenueTimelineCardProps) {
@@ -73,7 +78,7 @@ export function VenueTimelineCard({
                 <VenuePriceLevel level={venue.price_level} />
               </View>
             </View>
-            {isOpenNow ? (
+            {!showStatusBadge ? null : isOpenNow ? (
               <View style={styles.badgeContainer}>
                 <NowBadge />
               </View>
@@ -117,7 +122,7 @@ export function VenueTimelineCard({
 
           {showDealChips && dealChips.length > 0 ? (
             <View style={styles.chipRow}>
-              {dealChips.map((chip) => (
+              {dealChips.slice(0, DEAL_CHIP_DISPLAY_LIMIT).map((chip) => (
                 <View
                   key={chip}
                   style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
@@ -125,6 +130,9 @@ export function VenueTimelineCard({
                   <Text style={[styles.chipText, { color: colors.dark }]}>{chip}</Text>
                 </View>
               ))}
+              {dealChips.length >= DEAL_CHIP_OVERFLOW_THRESHOLD ? (
+                <Text style={[styles.chipMoreText, { color: colors.mutedForeground }]}>and more...</Text>
+              ) : null}
             </View>
           ) : null}
 
@@ -232,6 +240,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     fontWeight: '600',
+  },
+  chipMoreText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
+    alignSelf: 'center',
   },
   communityRow: {
     flexDirection: 'row',

@@ -1,39 +1,52 @@
-import { StyleSheet, View } from 'react-native'
+import { FlatList, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
+import type { ReactElement } from 'react'
+import type { RefreshControlProps } from 'react-native'
 
 import { EventTimelineCard } from '@/components/EventTimelineCard/EventTimelineCard'
-import type { EventTimelineSection } from '@/hooks/useEventTimeline'
+import type { EventTimelineSection, TimelineEventEntry } from '@/hooks/useEventTimeline'
 import { spacing } from '@/theme/tokens'
 
 export interface EventTimelineListProps {
   sections: EventTimelineSection[]
   selectedEventId: string | null
   onSelectEvent: (eventId: string, venueId: string) => void
+  style?: StyleProp<ViewStyle>
+  contentContainerStyle?: StyleProp<ViewStyle>
+  refreshControl?: ReactElement<RefreshControlProps>
 }
 
 export function EventTimelineList({
   sections,
   selectedEventId,
   onSelectEvent,
+  style,
+  contentContainerStyle,
+  refreshControl,
 }: EventTimelineListProps) {
   const entries = sections.flatMap((section) => section.entries)
 
   return (
-    <View style={styles.list}>
-      {entries.map((entry) => (
+    <FlatList
+      style={style}
+      contentContainerStyle={contentContainerStyle}
+      data={entries}
+      keyExtractor={(entry) => entry.event.id}
+      renderItem={({ item }: { item: TimelineEventEntry }) => (
         <EventTimelineCard
-          key={entry.event.id}
-          entry={entry}
-          selected={selectedEventId === entry.event.id}
-          onSelect={() => onSelectEvent(entry.event.id, entry.event.venue.id)}
+          entry={item}
+          selected={selectedEventId === item.event.id}
+          onSelect={() => onSelectEvent(item.event.id, item.event.venue.id)}
+          style={styles.cardSpacing}
         />
-      ))}
-    </View>
+      )}
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+    />
   )
 }
 
 const styles = StyleSheet.create({
-  list: {
-    gap: spacing.md,
-    width: '100%',
+  cardSpacing: {
+    marginBottom: spacing.md,
   },
 })

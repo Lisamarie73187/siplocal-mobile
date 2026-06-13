@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { SplashGate } from '@/components/SplashOverlay'
+import { ActiveCityProvider } from '@/hooks/useActiveCity'
 import { AppReadyProvider, useAppReady } from '@/hooks/useAppReady'
 import { AuthProvider, useAuth } from '@/hooks/useAuth'
 import { ProfileOnboardingProvider } from '@/hooks/useProfileOnboarding'
@@ -76,7 +77,9 @@ function App() {
         <AuthProvider>
           <ProfileOnboardingProvider>
             <UserLocationProvider>
-              <AppShell onReady={() => setIsReady(true)} />
+              <ActiveCityProvider>
+                <AppShell onReady={() => setIsReady(true)} />
+              </ActiveCityProvider>
             </UserLocationProvider>
           </ProfileOnboardingProvider>
         </AuthProvider>

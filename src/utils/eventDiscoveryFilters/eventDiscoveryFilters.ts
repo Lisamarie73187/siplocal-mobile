@@ -12,6 +12,9 @@ function eventMatchesSearch(event: EventDetail, query: string): boolean {
     event.description,
     event.venue.name,
     event.venue.address_line1,
+    event.venue.address_line2,
+    event.venue.postal_code,
+    event.city.name,
     event.event_type.replace(/_/g, ' '),
   ]
     .filter(Boolean)

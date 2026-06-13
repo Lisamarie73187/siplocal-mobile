@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
+import { useActiveCity } from '@/hooks/useActiveCity'
 import { useAppReady } from '@/hooks/useAppReady'
 import { useEvents } from '@/hooks/useEvents'
 import { useVenues } from '@/hooks/useVenues'
+import { distanceMiles } from '@/utils/geo'
+
+const MAX_CITY_VENUE_DISTANCE_MILES = 25
+
+export interface UseExploreDataOptions {
+  userLocation?: { latitude: number; longitude: number } | null
+}
 
 export interface UseExploreDataResult {
   venues: ReturnType<typeof useVenues>['venues']
@@ -16,15 +23,37 @@ export interface UseExploreDataResult {
   handleRetry: () => void
 }
 
-export function useExploreData(): UseExploreDataResult {
+export function useExploreData(options: UseExploreDataOptions = {}): UseExploreDataResult {
+  const { userLocation } = options
   const { markContentReady } = useAppReady()
-  const { venues, loading: venuesLoading, error: venuesError, refetch: refetchVenues } =
-    useVenues({ citySlug: DEFAULT_CITY_SLUG })
-  const { events, loading: eventsLoading, error: eventsError, refetch: refetchEvents } =
-    useEvents({ citySlug: DEFAULT_CITY_SLUG })
+  const { activeCity, loading: activeCityLoading } = useActiveCity()
+  const citySlug = activeCity?.slug ?? ''
+  const { venues: allVenues, loading: venuesLoading, error: venuesError, refetch: refetchVenues } =
+    useVenues({ citySlug })
+  const { events: allEvents, loading: eventsLoading, error: eventsError, refetch: refetchEvents } =
+    useEvents({ citySlug })
   const [refreshing, setRefreshing] = useState(false)
 
-  const loading = venuesLoading || eventsLoading
+  const centerLat = userLocation?.latitude ?? activeCity?.center_lat ?? 0
+  const centerLng = userLocation?.longitude ?? activeCity?.center_lng ?? 0
+  const hasCityCenter = centerLat !== 0 || centerLng !== 0
+
+  const venues = useMemo(() => {
+    if (!hasCityCenter) return allVenues
+    return allVenues.filter(
+      (venue) => distanceMiles(centerLat, centerLng, venue.lat, venue.lng) <= MAX_CITY_VENUE_DISTANCE_MILES,
+    )
+  }, [allVenues, centerLat, centerLng, hasCityCenter])
+
+  const events = useMemo(() => {
+    if (!hasCityCenter) return allEvents
+    return allEvents.filter(
+      (event) =>
+        distanceMiles(centerLat, centerLng, event.venue.lat, event.venue.lng) <= MAX_CITY_VENUE_DISTANCE_MILES,
+    )
+  }, [allEvents, centerLat, centerLng, hasCityCenter])
+
+  const loading = activeCityLoading || venuesLoading || eventsLoading
 
   useEffect(() => {
     if (!loading) {
@@ -43,8 +72,8 @@ export function useExploreData(): UseExploreDataResult {
   }, [handleRefresh])
 
   const cityName = useMemo(
-    () => venues[0]?.city.name ?? events[0]?.city.name ?? 'Bend, OR',
-    [venues, events],
+    () => activeCity?.name || venues[0]?.city.name || events[0]?.city.name || '',
+    [activeCity?.name, venues, events],
   )
 
   return {

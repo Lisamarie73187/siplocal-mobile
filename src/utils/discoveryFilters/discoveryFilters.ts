@@ -14,7 +14,15 @@ function venueMatchesSearch(venue: VenueDetail, query: string): boolean {
     .map((slot) => slot.deal_summary)
     .filter(Boolean)
     .join(' ')
-  const haystack = [venue.name, venue.description, venue.address_line1, slotSummaries]
+  const haystack = [
+    venue.name,
+    venue.description,
+    venue.address_line1,
+    venue.address_line2,
+    venue.postal_code,
+    venue.city.name,
+    slotSummaries,
+  ]
     .filter(Boolean)
     .join(' ')
     .toLowerCase()

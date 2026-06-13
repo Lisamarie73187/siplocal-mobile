@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import { getSupabaseClient } from '@/lib/supabase'
 import { logger } from '@/utils/logger'
 
-export function useMenuPhotoUrl(venueId: string): string | null {
-  const [url, setUrl] = useState<string | null>(null)
+export function useMenuPhotoUrls(venueId: string): string[] {
+  const [urls, setUrls] = useState<string[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -18,16 +18,17 @@ export function useMenuPhotoUrl(venueId: string): string | null {
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) {
-          logger.warn('useMenuPhotoUrl: invoke error', { error })
+          logger.warn('useMenuPhotoUrls: invoke error', { error })
           return
         }
-        const result = data as { url?: string | null }
-        logger.info('useMenuPhotoUrl: result', { url: result.url })
-        setUrl(result.url ?? null)
+        const result = data as { url?: string | null; urls?: string[] }
+        const resolvedUrls = result.urls ?? (result.url ? [result.url] : [])
+        logger.info('useMenuPhotoUrls: result', { count: resolvedUrls.length })
+        setUrls(resolvedUrls)
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        logger.warn('useMenuPhotoUrl: unexpected error', { err })
+        logger.warn('useMenuPhotoUrls: unexpected error', { err })
       })
 
     return () => {
@@ -35,5 +36,5 @@ export function useMenuPhotoUrl(venueId: string): string | null {
     }
   }, [venueId])
 
-  return url
+  return urls
 }

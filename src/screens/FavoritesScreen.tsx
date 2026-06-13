@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
@@ -84,7 +84,10 @@ export function FavoritesScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top }]}
+    >
       <Text style={[styles.header, { color: colors.dark }]}>Favorites</Text>
       <View style={styles.list}>
         {favoriteVenues.map((venue) => {
@@ -105,19 +108,21 @@ export function FavoritesScreen() {
               }}
               isLiveDay
               hasUserLocation={false}
+              showStatusBadge={false}
               onSelect={() => handleVenuePress(venue.id)}
             />
           )
         })}
       </View>
-    </View>
+    </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     padding: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
   centered: {
     flex: 1,

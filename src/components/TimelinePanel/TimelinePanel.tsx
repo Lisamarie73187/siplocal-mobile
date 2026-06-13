@@ -1,7 +1,8 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native'
 
+import { VenueTimelineCard } from '@/components/VenueTimelineCard/VenueTimelineCard'
 import type { EventTimelineSection } from '@/hooks/useEventTimeline'
-import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
+import type { TimelineSection, TimelineVenueEntry } from '@/hooks/useHappyHourTimeline'
 import type { DiscoveryContentType, UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import { useTheme } from '@/hooks/useTheme'
 import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
@@ -10,7 +11,7 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 import { TimelineEmptyVenueSuggest } from '@/components/TimelineEmptyVenueSuggest/TimelineEmptyVenueSuggest'
 
 import { EventTimelineList } from './EventTimelineList'
-import { TimelineSectionBlock } from './TimelineSectionBlock'
+import { TimelineSectionHeader } from './TimelineSectionBlock'
 import { TimelineSkeleton } from './TimelineSkeleton'
 
 export interface TimelinePanelProps {
@@ -32,6 +33,7 @@ export interface TimelinePanelProps {
   onRetry?: () => void
   variant?: 'default' | 'drawer'
   citySlug?: string
+  hasCity?: boolean
   onSuggestVenue?: () => void
 }
 
@@ -55,6 +57,7 @@ export function TimelinePanel({
   onRetry,
   variant = 'default',
   citySlug = DEFAULT_CITY_SLUG,
+  hasCity = true,
   onSuggestVenue,
 }: TimelinePanelProps) {
   const { colors } = useTheme()
@@ -79,52 +82,76 @@ export function TimelinePanel({
     )
   }
 
+  const refreshControl = onRefresh ? (
+    <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} tintColor={colors.primary} />
+  ) : undefined
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.content, isDrawer && styles.contentDrawer]}>
+          <TimelineSkeleton />
+        </View>
+      </View>
+    )
+  }
+
+  if (isEmpty) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.content, isDrawer && styles.contentDrawer]}>
+          <TimelineEmptyVenueSuggest
+            citySlug={citySlug}
+            contentType={contentType}
+            hasActiveFilters={hasActiveFilters}
+            hasCity={hasCity}
+            onClearFilters={clearAllFilters}
+            onSuggestVenuePress={onSuggestVenue}
+          />
+        </View>
+      </View>
+    )
+  }
+
+  if (isEventsMode) {
+    return (
+      <EventTimelineList
+        sections={eventSections}
+        selectedEventId={selectedEventId}
+        onSelectEvent={onSelectEvent}
+        style={[styles.container, { backgroundColor: colors.background }]}
+        contentContainerStyle={[styles.content, isDrawer && styles.contentDrawer]}
+        refreshControl={refreshControl}
+      />
+    )
+  }
+
   return (
-    <ScrollView
+    <SectionList
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.content, isDrawer && styles.contentDrawer]}
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            refreshing={refreshing ?? false}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        ) : undefined
-      }
-    >
-      {loading ? (
-        <TimelineSkeleton />
-      ) : isEmpty ? (
-        <TimelineEmptyVenueSuggest
-          citySlug={citySlug}
-          contentType={contentType}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={clearAllFilters}
-          onSuggestVenuePress={onSuggestVenue}
+      sections={venueSections.map((section) => ({ ...section, data: section.entries }))}
+      keyExtractor={(entry) => entry.venue.id}
+      renderItem={({ item }: { item: TimelineVenueEntry }) => (
+        <VenueTimelineCard
+          entry={item}
+          isLiveDay={isLiveDay}
+          hasUserLocation={hasUserLocation}
+          selected={selectedVenueId === item.venue.id}
+          onSelect={() => onSelectVenue(item.venue.id)}
+          style={styles.cardSpacing}
         />
-      ) : isEventsMode ? (
-        <EventTimelineList
-          sections={eventSections}
-          selectedEventId={selectedEventId}
-          onSelectEvent={onSelectEvent}
-        />
-      ) : (
-        <View>
-          {venueSections.map((section) => (
-            <TimelineSectionBlock
-              key={`venue-${section.id}`}
-              section={section}
-              nowLabel={section.id === 'happening_now' && isLiveDay ? nowLabel : null}
-              isLiveDay={isLiveDay}
-              selectedVenueId={selectedVenueId}
-              hasUserLocation={hasUserLocation}
-              onSelectVenue={onSelectVenue}
-            />
-          ))}
-        </View>
       )}
-    </ScrollView>
+      renderSectionHeader={({ section }) => (
+        <TimelineSectionHeader
+          section={section}
+          nowLabel={section.id === 'happening_now' && isLiveDay ? nowLabel : null}
+        />
+      )}
+      stickySectionHeadersEnabled={false}
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+    />
   )
 }
 
@@ -140,6 +167,9 @@ const styles = StyleSheet.create({
   contentDrawer: {
     paddingTop: spacing.xs,
     paddingHorizontal: spacing.md,
+  },
+  cardSpacing: {
+    marginBottom: spacing.md,
   },
   empty: {
     borderWidth: 1,

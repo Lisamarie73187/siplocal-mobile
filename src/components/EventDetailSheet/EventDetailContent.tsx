@@ -1,5 +1,5 @@
 import { ArrowRight, Calendar, Clock, Globe, Heart, Navigation, Phone, Share as ShareIcon } from 'lucide-react-native'
-import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useContext, useState } from 'react'
@@ -83,6 +83,15 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
       scrollEventThrottle={16}
       bounces={sheetScroll != null}
     >
+      {event.venue.image_url ? (
+        <Image
+          source={{ uri: event.venue.image_url }}
+          style={[styles.heroImage, { backgroundColor: colors.muted }]}
+          resizeMode="cover"
+          accessibilityLabel={`${event.venue.name} photo`}
+        />
+      ) : null}
+
       <View style={styles.header}>
         <View style={[styles.typePill, { backgroundColor: EVENT_TYPE_COLORS[event.event_type].bg }]}>
           {(() => { const Icon = EVENT_TYPE_ICONS[event.event_type]; return <Icon size={12} color={EVENT_TYPE_COLORS[event.event_type].text} strokeWidth={2.5} /> })()}
@@ -207,9 +216,9 @@ export function EventDetailContent({ event, viewDay, distanceLabel }: EventDetai
         accessibilityRole="button"
       >
         <View style={styles.correctionBody}>
-          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Become a Local Legend</Text>
+          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Know something we don't?</Text>
           <Text style={[styles.correctionHint, { color: colors.mutedForeground }]}>
-            Help fellow locals discover something new.
+            Become a Local Legend, Share the scoop and help us keep our event info fresh.
           </Text>
           <View style={[styles.correctionButton, { backgroundColor: colors.primary }]}>
             <Text style={styles.correctionButtonText}>Share a tip</Text>
@@ -250,6 +259,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
+  },
+  heroImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: radius.xl,
   },
   header: {
     gap: spacing.xs,

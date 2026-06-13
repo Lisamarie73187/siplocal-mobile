@@ -9,12 +9,15 @@ export interface EventVenueSummary {
   name: string
   slug: string
   address_line1: string
+  address_line2: string | null
+  postal_code: string | null
   lat: number
   lng: number
   price_level: Database['public']['Enums']['venue_price_level']
   venue_types: Database['public']['Enums']['venue_type'][]
   website_url: string | null
   phone: string | null
+  image_url: string | null
   last_verified_at: string | null
   last_scraped_at: string | null
 }

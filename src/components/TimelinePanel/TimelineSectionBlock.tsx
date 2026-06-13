@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { VenueTimelineCard } from '@/components/VenueTimelineCard/VenueTimelineCard'
 import type { TimelineSection } from '@/hooks/useHappyHourTimeline'
 import { useTheme } from '@/hooks/useTheme'
 import { fonts, spacing } from '@/theme/tokens'
@@ -20,7 +19,7 @@ export function getTimelineSectionDotTone(sectionId: string): TimelineSectionDot
   return 'time'
 }
 
-function formatSectionHeading(section: TimelineSection, nowLabel: string | null): string {
+export function formatSectionHeading(section: TimelineSection, nowLabel: string | null): string {
   if (section.id === 'happening_now' && nowLabel) {
     return `NOW · ${nowLabel}`
   }
@@ -33,23 +32,12 @@ function formatSectionHeading(section: TimelineSection, nowLabel: string | null)
   return section.title.toUpperCase()
 }
 
-export interface TimelineSectionBlockProps {
+export interface TimelineSectionHeaderProps {
   section: TimelineSection
   nowLabel: string | null
-  isLiveDay: boolean
-  selectedVenueId: string | null
-  hasUserLocation: boolean
-  onSelectVenue: (venueId: string) => void
 }
 
-export function TimelineSectionBlock({
-  section,
-  nowLabel,
-  isLiveDay,
-  selectedVenueId,
-  hasUserLocation,
-  onSelectVenue,
-}: TimelineSectionBlockProps) {
+export function TimelineSectionHeader({ section, nowLabel }: TimelineSectionHeaderProps) {
   const { colors } = useTheme()
   const dotTone = getTimelineSectionDotTone(section.id)
   const heading = formatSectionHeading(section, nowLabel)
@@ -64,36 +52,20 @@ export function TimelineSectionBlock({
   return (
     <View style={styles.block}>
       <Text style={[styles.heading, { color: headingColor }]}>{heading}</Text>
-      <View style={styles.entries}>
-        {section.entries.map((entry) => (
-          <VenueTimelineCard
-            key={entry.venue.id}
-            entry={entry}
-            isLiveDay={isLiveDay}
-            hasUserLocation={hasUserLocation}
-            selected={selectedVenueId === entry.venue.id}
-            onSelect={() => onSelectVenue(entry.venue.id)}
-          />
-        ))}
-      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   block: {
-    gap: spacing.md,
-    marginBottom: spacing.lg,
     width: '100%',
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
   },
   heading: {
     fontFamily: fonts.heading,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1,
-  },
-  entries: {
-    gap: spacing.md,
-    width: '100%',
   },
 })

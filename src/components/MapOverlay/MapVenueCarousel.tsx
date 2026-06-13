@@ -1,4 +1,4 @@
-import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { type LayoutChangeEvent, FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
@@ -62,32 +62,42 @@ export function MapVenueCarousel({
           <Text style={[styles.viewAllText, { color: colors.primary }]}>View all</Text>
         </Pressable>
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={MAP_CAROUSEL_CARD_WIDTH + spacing.md}
-        decelerationRate="fast"
-        contentContainerStyle={styles.row}
-      >
-        {isEvents
-          ? eventEntries.map((entry) => (
-              <MapEventCard
-                key={entry.event.id}
-                entry={entry}
-                selected={entry.event.venue.id === selectedVenueId}
-                onSelect={() => onSelectEvent(entry.event.id, entry.event.venue.id)}
-              />
-            ))
-          : venueEntries.map((entry) => (
-              <MapVenueCard
-                key={entry.venue.id}
-                entry={entry}
-                selected={entry.venue.id === selectedVenueId}
-                isLiveDay={isLiveDay}
-                onSelect={() => onSelectVenue(entry.venue.id)}
-              />
-            ))}
-      </ScrollView>
+      {isEvents ? (
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={MAP_CAROUSEL_CARD_WIDTH + spacing.md}
+          decelerationRate="fast"
+          contentContainerStyle={styles.row}
+          data={eventEntries}
+          keyExtractor={(entry) => entry.event.id}
+          renderItem={({ item }: { item: TimelineEventEntry }) => (
+            <MapEventCard
+              entry={item}
+              selected={item.event.venue.id === selectedVenueId}
+              onSelect={() => onSelectEvent(item.event.id, item.event.venue.id)}
+            />
+          )}
+        />
+      ) : (
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={MAP_CAROUSEL_CARD_WIDTH + spacing.md}
+          decelerationRate="fast"
+          contentContainerStyle={styles.row}
+          data={venueEntries}
+          keyExtractor={(entry) => entry.venue.id}
+          renderItem={({ item }: { item: TimelineVenueEntry }) => (
+            <MapVenueCard
+              entry={item}
+              selected={item.venue.id === selectedVenueId}
+              isLiveDay={isLiveDay}
+              onSelect={() => onSelectVenue(item.venue.id)}
+            />
+          )}
+        />
+      )}
     </View>
   )
 }

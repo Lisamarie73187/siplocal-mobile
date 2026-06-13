@@ -1,5 +1,5 @@
 import { Clock, Navigation } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
@@ -36,6 +36,14 @@ export function MapEventCard({ entry, selected, onSelect }: MapEventCardProps) {
       accessibilityState={{ selected }}
     >
       <View style={styles.topRow}>
+        {event.venue.image_url ? (
+          <Image
+            source={{ uri: event.venue.image_url }}
+            style={[styles.thumbnail, { backgroundColor: colors.muted }]}
+            resizeMode="cover"
+            accessibilityLabel={`${event.venue.name} photo`}
+          />
+        ) : null}
         <View style={styles.content}>
           <View style={styles.metaItem}>
             <Clock size={12} color={colors.secondary} strokeWidth={2} />
@@ -91,6 +99,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  thumbnail: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.lg,
   },
   content: {
     flex: 1,

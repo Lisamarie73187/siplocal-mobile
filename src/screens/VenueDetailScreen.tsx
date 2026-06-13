@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { VenueDetailBottomSheet } from '@/components/VenueDetailSheet/VenueDetailBottomSheet'
 import { VenueDetailContent } from '@/components/VenueDetailSheet/VenueDetailContent'
-import { DEFAULT_CITY_SLUG } from '@/lib/cityConfig'
+import { useActiveCity } from '@/hooks/useActiveCity'
 import { useDiscoveryFilters } from '@/hooks/useDiscoveryFilters'
 import { useVenues } from '@/hooks/useVenues'
 import type { RootStackParamList } from '@/navigation/types'
@@ -13,7 +13,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'VenueDetail'>
 
 export function VenueDetailScreen({ route, navigation }: Props) {
   const { venueId } = route.params
-  const { venues } = useVenues({ citySlug: DEFAULT_CITY_SLUG })
+  const { activeCity } = useActiveCity()
+  const { venues } = useVenues({ citySlug: activeCity?.slug ?? '' })
   const { applied } = useDiscoveryFilters()
 
   const venue = useMemo(

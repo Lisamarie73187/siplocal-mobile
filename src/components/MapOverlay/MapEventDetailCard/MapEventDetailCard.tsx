@@ -1,5 +1,5 @@
 import { ArrowRight, Calendar, Clock, Globe, Heart, Navigation, Phone, Share as ShareIcon, X } from 'lucide-react-native'
-import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import { useState } from 'react'
 
 import { DealDisclaimer } from '@/components/DealDisclaimer/DealDisclaimer'
@@ -122,6 +122,15 @@ export function MapEventDetailCard({ event, viewDay, distanceLabel, onClose }: M
         </View>
       </View>
 
+      {event.venue.image_url ? (
+        <Image
+          source={{ uri: event.venue.image_url }}
+          style={[styles.heroImage, { backgroundColor: colors.muted }]}
+          resizeMode="cover"
+          accessibilityLabel={`${event.venue.name} photo`}
+        />
+      ) : null}
+
       {event.description?.trim() ? (
         <Text style={[styles.description, { color: colors.mutedForeground }]}>{event.description.trim()}</Text>
       ) : null}
@@ -192,9 +201,9 @@ export function MapEventDetailCard({ event, viewDay, distanceLabel, onClose }: M
         accessibilityRole="button"
       >
         <View style={styles.correctionBody}>
-          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Become a Local Legend</Text>
+          <Text style={[styles.correctionTitle, { color: colors.dark }]}>Know something we don't?</Text>
           <Text style={[styles.correctionHint, { color: colors.mutedForeground }]}>
-            Help fellow locals discover something new.
+            Become a Local Legend, Share the scoop and help us keep our event info fresh.
           </Text>
           <View style={[styles.correctionButton, { backgroundColor: colors.primary }]}>
             <Text style={styles.correctionButtonText}>Share a tip</Text>
@@ -220,6 +229,11 @@ export function MapEventDetailCard({ event, viewDay, distanceLabel, onClose }: M
 const styles = StyleSheet.create({
   container: {
     gap: spacing.lg,
+  },
+  heroImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: radius.xl,
   },
   header: {
     gap: spacing.sm,

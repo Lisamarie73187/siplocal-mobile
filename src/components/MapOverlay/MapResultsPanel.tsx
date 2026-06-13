@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native'
 import Animated, {
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -78,6 +80,7 @@ export function MapResultsPanel({
   const dragStartY = useSharedValue(0)
   const scrollY = useSharedValue(0)
   const isExpanded = expanded && !isSingleVenue
+  const [panelFullyOpen, setPanelFullyOpen] = useState(false)
 
   useEffect(() => {
     onHeightChange?.(COLLAPSED_HEIGHT)
@@ -88,11 +91,27 @@ export function MapResultsPanel({
     translateY.value = withTiming(target, { duration: 220 })
   }, [isExpanded, isSingleVenue, halfOffset, peekOffset, translateY])
 
+  useAnimatedReaction(
+    () => translateY.value === 0,
+    (fullyOpen, previous) => {
+      if (fullyOpen !== previous) {
+        runOnJS(setPanelFullyOpen)(fullyOpen)
+      }
+    },
+    [translateY],
+  )
+
   useEffect(() => {
     if (isSingleVenue) {
       scrollViewRef.current?.scrollTo({ y: 0, animated: false })
     }
   }, [isSingleVenue, selectedEntry, selectedEventEntry])
+
+  useEffect(() => {
+    if (isSingleVenue && !panelFullyOpen) {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false })
+    }
+  }, [isSingleVenue, panelFullyOpen])
 
   const panGesture = Gesture.Pan()
     .onBegin(() => {
@@ -170,6 +189,7 @@ export function MapResultsPanel({
           style={styles.list}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          scrollEnabled={!isSingleVenue || panelFullyOpen}
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >

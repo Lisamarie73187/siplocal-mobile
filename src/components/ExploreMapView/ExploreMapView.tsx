@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useState } from 'react'
-import { List } from 'lucide-react-native'
+import { List, Search } from 'lucide-react-native'
 
 import { MapFilterDrawer } from '@/components/MapOverlay/MapFilterDrawer'
 import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
@@ -33,6 +33,7 @@ export interface ExploreMapViewProps {
   selectedVenueEntry: TimelineVenueEntry | null
   selectedEventEntry: TimelineEventEntry | null
   isLiveDay: boolean
+  hasCity: boolean
   eventPinStatusByVenueId?: Map<string, MapPinStatus>
   userLocation?: { latitude: number; longitude: number } | null
   onVenueSelect: (venueId: string) => void
@@ -41,6 +42,8 @@ export interface ExploreMapViewProps {
   onUseMyLocation: () => void
   onSelectEvent: (eventId: string, venueId: string) => void
   onDismissSelection: () => void
+  onSubmitSearch?: () => void
+  onSearchThisLocation?: () => void
 }
 
 export function ExploreMapView({
@@ -59,6 +62,7 @@ export function ExploreMapView({
   selectedVenueEntry,
   selectedEventEntry,
   isLiveDay,
+  hasCity,
   eventPinStatusByVenueId,
   userLocation,
   onVenueSelect,
@@ -67,6 +71,8 @@ export function ExploreMapView({
   onUseMyLocation,
   onSelectEvent,
   onDismissSelection,
+  onSubmitSearch,
+  onSearchThisLocation,
 }: ExploreMapViewProps) {
   const { colors } = useTheme()
   const { contentType, search } = discoveryFilters.applied
@@ -75,8 +81,8 @@ export function ExploreMapView({
 
   const searchPlaceholder =
     contentType === 'events'
-      ? 'Search events, venues, or trivia…'
-      : 'Search venues, vibes, or deals…'
+      ? 'Search events, venues, or location…'
+      : 'Search venues, vibes, and deals…'
 
   return (
     <View style={styles.container}>
@@ -96,9 +102,23 @@ export function ExploreMapView({
 
       {!loading && contentType === 'happy_hours' && mapVenues.length === 0 && (
         <View style={styles.emptyStateOverlay} pointerEvents="box-none">
-          <MapEmptyState hasActiveFilters={discoveryFilters.hasActiveFilters} />
+          <MapEmptyState hasActiveFilters={discoveryFilters.hasActiveFilters} hasCity={hasCity} />
         </View>
       )}
+
+      {!loading && onSearchThisLocation ? (
+        <View style={styles.searchAreaOverlay} pointerEvents="box-none">
+          <Pressable
+            onPress={onSearchThisLocation}
+            style={[styles.searchAreaButton, { backgroundColor: colors.card, borderColor: colors.border }]}
+            accessibilityRole="button"
+            accessibilityLabel="Search this location"
+          >
+            <Search size={14} color={colors.dark} strokeWidth={2.25} />
+            <Text style={[styles.searchAreaText, { color: colors.dark }]}>Search this location</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {!loading && (
         <>
@@ -106,6 +126,7 @@ export function ExploreMapView({
             <MapSearchBar
               search={discoveryFilters.applied.search}
               onChangeSearch={discoveryFilters.setSearch}
+              onSubmitSearch={onSubmitSearch}
               placeholder={searchPlaceholder}
               onUseMyLocation={onUseMyLocation}
               useMyLocationLoading={locatingUser}
@@ -225,6 +246,33 @@ const styles = StyleSheet.create({
     zIndex: 10,
     gap: spacing.sm,
     alignItems: 'flex-start',
+  },
+  searchAreaOverlay: {
+    position: 'absolute',
+    top: 130,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 11,
+  },
+  searchAreaButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  searchAreaText: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontWeight: '600',
   },
   emptyStateOverlay: {
     position: 'absolute',

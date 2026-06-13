@@ -1,5 +1,5 @@
 import { Calendar, Clock, MapPin } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
 import { NowBadge } from '@/components/NowBadge/NowBadge'
 import type { TimelineEventEntry } from '@/hooks/useEventTimeline'
@@ -36,6 +36,14 @@ export function EventTimelineCard({ entry, selected, style, onSelect }: EventTim
       accessibilityState={{ selected }}
     >
       <View style={styles.topRow}>
+        {event.venue.image_url ? (
+          <Image
+            source={{ uri: event.venue.image_url }}
+            style={[styles.thumbnail, { backgroundColor: colors.muted }]}
+            resizeMode="cover"
+            accessibilityLabel={`${event.venue.name} photo`}
+          />
+        ) : null}
         <View style={styles.content}>
           <Text style={[styles.title, { color: colors.dark }]}>{event.title}</Text>
           <Text style={[styles.venueName, { color: colors.mutedForeground }]}>{event.venue.name}</Text>
@@ -91,6 +99,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: spacing.md,
+  },
+  thumbnail: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.lg,
   },
   content: {
     flex: 1,

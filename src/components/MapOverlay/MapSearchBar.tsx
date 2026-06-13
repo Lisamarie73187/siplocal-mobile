@@ -7,6 +7,7 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 export interface MapSearchBarProps {
   search: string
   onChangeSearch: (value: string) => void
+  onSubmitSearch?: () => void
   placeholder: string
   onUseMyLocation?: () => void
   useMyLocationLoading?: boolean
@@ -17,6 +18,7 @@ export interface MapSearchBarProps {
 export function MapSearchBar({
   search,
   onChangeSearch,
+  onSubmitSearch,
   placeholder,
   onUseMyLocation,
   useMyLocationLoading = false,
@@ -39,6 +41,7 @@ export function MapSearchBar({
             ]}
             returnKeyType="search"
             clearButtonMode="while-editing"
+            onSubmitEditing={onSubmitSearch}
           />
         </View>
         {onUseMyLocation ? (

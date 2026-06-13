@@ -29,12 +29,15 @@ const EVENT_SELECT = `
     name,
     slug,
     address_line1,
+    address_line2,
+    postal_code,
     lat,
     lng,
     price_level,
     venue_types,
     website_url,
     phone,
+    image_url,
     last_verified_at,
     last_scraped_at
   )
@@ -104,6 +107,7 @@ export function useEvents(options: UseEventsOptions = {}): UseEventsResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['events', citySlug],
     queryFn: () => fetchEvents(citySlug),
+    enabled: citySlug !== '',
     staleTime: 5 * 60 * 1000,
     retry: 2,
   })

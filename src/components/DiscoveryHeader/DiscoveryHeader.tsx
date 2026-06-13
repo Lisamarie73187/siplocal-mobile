@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { List, Map, Navigation } from 'lucide-react-native'
+import { ChevronDown, List, Map, Navigation } from 'lucide-react-native'
 
 import type { UseDiscoveryFiltersResult } from '@/hooks/useDiscoveryFilters'
 import { useTheme } from '@/hooks/useTheme'
@@ -19,6 +19,8 @@ export interface DiscoveryHeaderProps {
   useMyLocationActive?: boolean
   locationError?: string | null
   onSuggestVenue?: () => void
+  onSubmitSearch?: () => void
+  onOpenCityPicker?: () => void
 }
 
 export function DiscoveryHeader({
@@ -33,17 +35,32 @@ export function DiscoveryHeader({
   useMyLocationActive = false,
   locationError = null,
   onSuggestVenue,
+  onSubmitSearch,
+  onOpenCityPicker,
 }: DiscoveryHeaderProps) {
   const { colors } = useTheme()
   const { applied, setSearch } = filters
   const searchPlaceholder =
     applied.contentType === 'events'
-      ? 'Search events, venues, or trivia…'
-      : 'Search venues, vibes, or deals…'
+      ? 'Search events, venues, or location…'
+      : 'Search venues, vibes, and deals…'
   return (
     <View style={[styles.header, { backgroundColor: colors.background }]}>
       <View style={styles.topRow}>
-        <Text style={[styles.cityName, { color: colors.dark }]}>{cityName}</Text>
+        <Pressable
+          onPress={onOpenCityPicker}
+          style={styles.cityButton}
+          accessibilityRole="button"
+          accessibilityLabel="Change city"
+          accessibilityHint={cityName ? `Currently showing ${cityName}` : 'Search for a city or zip code'}
+        >
+          {cityName ? (
+            <Text style={[styles.cityName, { color: colors.dark }]} numberOfLines={1}>
+              {cityName}
+            </Text>
+          ) : null}
+          <ChevronDown size={18} color={colors.mutedForeground} strokeWidth={2.25} />
+        </Pressable>
         <View style={styles.headerActions}>
           {showMapToggle && onToggleMap ? (
             <Pressable
@@ -75,6 +92,7 @@ export function DiscoveryHeader({
             ]}
             returnKeyType="search"
             clearButtonMode="while-editing"
+            onSubmitEditing={onSubmitSearch}
           />
         </View>
         {onUseMyLocation ? (
@@ -151,8 +169,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cityName: {
+  cityButton: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+  },
+  cityName: {
+    flexShrink: 1,
     fontFamily: fonts.heading,
     fontSize: 16,
     fontWeight: '600',

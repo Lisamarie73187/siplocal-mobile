@@ -54,6 +54,7 @@ export function useVenues(options: UseVenuesOptions = {}): UseVenuesResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['venues', citySlug],
     queryFn: () => fetchVenues(citySlug),
+    enabled: citySlug !== '',
     staleTime: 5 * 60 * 1000,
     retry: 2,
   })

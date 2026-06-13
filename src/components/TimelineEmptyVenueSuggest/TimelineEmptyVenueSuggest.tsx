@@ -11,6 +11,7 @@ import type { DiscoveryContentType } from '@/hooks/useDiscoveryFilters'
 export interface TimelineEmptyVenueSuggestProps {
   citySlug: string
   hasActiveFilters: boolean
+  hasCity: boolean
   contentType?: DiscoveryContentType
   onClearFilters?: () => void
   onSuggestVenuePress?: () => void
@@ -19,6 +20,7 @@ export interface TimelineEmptyVenueSuggestProps {
 export function TimelineEmptyVenueSuggest({
   citySlug,
   hasActiveFilters,
+  hasCity,
   contentType = 'happy_hours',
   onClearFilters,
   onSuggestVenuePress,
@@ -50,6 +52,13 @@ export function TimelineEmptyVenueSuggest({
               <Text style={styles.clearButtonText}>Clear filters</Text>
             </Pressable>
           ) : null}
+        </View>
+      ) : !hasCity ? (
+        <View style={[styles.filterHintCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.filterHintText, { color: colors.mutedForeground }]}>
+            We haven&apos;t made it to your city yet! Hang tight, we&apos;re working on it. Check back soon for
+            happy hours near you.
+          </Text>
         </View>
       ) : contentType === 'events' ? (
         <View style={[styles.filterHintCard, { backgroundColor: colors.card, borderColor: colors.border }]}>

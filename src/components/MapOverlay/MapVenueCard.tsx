@@ -11,6 +11,9 @@ import { getVenueDisplaySubtitle } from '@/utils/venueDisplay'
 
 export const MAP_CAROUSEL_CARD_WIDTH = 260
 
+const DEAL_CHIP_OVERFLOW_THRESHOLD = 4
+const DEAL_CHIP_DISPLAY_LIMIT = 3
+
 export interface MapVenueCardProps {
   entry: TimelineVenueEntry
   selected?: boolean
@@ -20,7 +23,7 @@ export interface MapVenueCardProps {
 
 export function MapVenueCard({ entry, selected, isLiveDay, onSelect }: MapVenueCardProps) {
   const { colors } = useTheme()
-  const { venue, hhWindow, badgeTone, badgeLabel, distanceLabel } = entry
+  const { venue, hhWindow, dealChips, badgeTone, badgeLabel, distanceLabel } = entry
   const isOpenNow = badgeTone === 'open'
   const showScheduleBadge =
     !isOpenNow && badgeLabel && (!isStartsInBadgeLabel(badgeLabel) || isLiveDay)
@@ -85,6 +88,24 @@ export function MapVenueCard({ entry, selected, isLiveDay, onSelect }: MapVenueC
           <Text style={[styles.metaText, { color: colors.mutedForeground }]} numberOfLines={1}>{distanceLabel} away</Text>
         </View>
       </View>
+
+      {dealChips.length > 0 ? (
+        <View style={styles.chipRow}>
+          {dealChips.slice(0, DEAL_CHIP_DISPLAY_LIMIT).map((chip) => (
+            <View
+              key={chip}
+              style={[styles.chip, { backgroundColor: `${colors.primary}22`, borderColor: `${colors.primary}50` }]}
+            >
+              <Text style={[styles.chipText, { color: colors.dark }]} numberOfLines={1}>
+                {chip}
+              </Text>
+            </View>
+          ))}
+          {dealChips.length >= DEAL_CHIP_OVERFLOW_THRESHOLD ? (
+            <Text style={[styles.chipMoreText, { color: colors.mutedForeground }]}>and more...</Text>
+          ) : null}
+        </View>
+      ) : null}
     </Pressable>
   )
 }
@@ -154,6 +175,28 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   timeText: {
+    fontWeight: '600',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  chip: {
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  chipText: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  chipMoreText: {
+    fontFamily: fonts.body,
+    fontSize: 12,
     fontWeight: '600',
   },
 })
