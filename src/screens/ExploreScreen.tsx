@@ -393,7 +393,6 @@ export function ExploreScreen() {
           locatingUser={locatingUser}
           userLocationActive={userLocation != null}
           locationError={locationError}
-          resultCount={resultCount}
           carouselVenueEntries={carouselVenueEntries}
           carouselEventEntries={carouselEventEntries}
           selectedVenueEntry={selection.selectedVenueEntry}

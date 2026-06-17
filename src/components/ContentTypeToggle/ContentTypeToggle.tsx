@@ -9,9 +9,11 @@ import { GoldenHourCalendarIcon } from './GoldenHourCalendarIcon'
 export interface ContentTypeToggleProps {
   value: DiscoveryContentType
   onChange: (value: DiscoveryContentType) => void
+  minHeight?: number
+  showIcons?: boolean
 }
 
-export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
+export function ContentTypeToggle({ value, onChange, minHeight = 30, showIcons = false }: ContentTypeToggleProps) {
   const { colors } = useTheme()
   const happyHoursActive = value === 'happy_hours'
   const eventsActive = value === 'events'
@@ -21,35 +23,43 @@ export function ContentTypeToggle({ value, onChange }: ContentTypeToggleProps) {
       <Pressable
         style={[
           styles.option,
+          showIcons && styles.optionWithIcon,
+          { minHeight },
           happyHoursActive && [styles.optionActive, { backgroundColor: colors.card }],
         ]}
         onPress={() => onChange('happy_hours')}
         accessibilityRole="button"
         accessibilityState={{ selected: happyHoursActive }}
       >
-        <Martini
-          size={16}
-          color={happyHoursActive ? colors.primary : colors.mutedForeground}
-          strokeWidth={2}
-        />
-        <Text style={[styles.text, { color: happyHoursActive ? colors.dark : colors.mutedForeground }]}>
+        {showIcons && (
+          <Martini
+            size={16}
+            color={happyHoursActive ? colors.primary : colors.mutedForeground}
+            strokeWidth={2}
+          />
+        )}
+        <Text style={[styles.text, showIcons && styles.textLarge, { color: happyHoursActive ? colors.dark : colors.mutedForeground }]} numberOfLines={1}>
           Happy Hours
         </Text>
       </Pressable>
       <Pressable
         style={[
           styles.option,
+          showIcons && styles.optionWithIcon,
+          { minHeight },
           eventsActive && [styles.optionActive, { backgroundColor: colors.card }],
         ]}
         onPress={() => onChange('events')}
         accessibilityRole="button"
         accessibilityState={{ selected: eventsActive }}
       >
-        <GoldenHourCalendarIcon
-          size={22}
-          color={eventsActive ? colors.primary : colors.mutedForeground}
-        />
-        <Text style={[styles.text, { color: eventsActive ? colors.dark : colors.mutedForeground }]}>Events</Text>
+        {showIcons && (
+          <GoldenHourCalendarIcon
+            size={22}
+            color={eventsActive ? colors.primary : colors.mutedForeground}
+          />
+        )}
+        <Text style={[styles.text, showIcons && styles.textLarge, { color: eventsActive ? colors.dark : colors.mutedForeground }]} numberOfLines={1}>Events</Text>
       </Pressable>
     </View>
   )
@@ -64,13 +74,14 @@ const styles = StyleSheet.create({
   },
   option: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: radius.lg,
-    minHeight: 38,
+    minHeight: 30,
+  },
+  optionWithIcon: {
+    flexDirection: 'row',
     gap: 5,
   },
   optionActive: {
@@ -82,7 +93,10 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: fonts.heading,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
+  },
+  textLarge: {
+    fontSize: 13,
   },
 })

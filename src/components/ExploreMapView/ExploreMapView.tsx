@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useState } from 'react'
 import { List, Search } from 'lucide-react-native'
 
+import { ContentTypeToggle } from '@/components/ContentTypeToggle/ContentTypeToggle'
 import { MapFilterDrawer } from '@/components/MapOverlay/MapFilterDrawer'
 import { MapFiltersPill } from '@/components/MapOverlay/MapFiltersPill'
 import { MapSearchBar } from '@/components/MapOverlay/MapSearchBar'
@@ -27,7 +28,6 @@ export interface ExploreMapViewProps {
   locatingUser: boolean
   userLocationActive: boolean
   locationError: string | null | undefined
-  resultCount: number
   carouselVenueEntries: TimelineVenueEntry[]
   carouselEventEntries: TimelineEventEntry[]
   selectedVenueEntry: TimelineVenueEntry | null
@@ -56,7 +56,6 @@ export function ExploreMapView({
   locatingUser,
   userLocationActive,
   locationError,
-  resultCount,
   carouselVenueEntries,
   carouselEventEntries,
   selectedVenueEntry,
@@ -76,6 +75,7 @@ export function ExploreMapView({
 }: ExploreMapViewProps) {
   const { colors } = useTheme()
   const { contentType, search } = discoveryFilters.applied
+  const { setContentType } = discoveryFilters
   const [carouselHeight, setCarouselHeight] = useState(0)
   const isSearching = search.trim().length > 0
 
@@ -142,10 +142,8 @@ export function ExploreMapView({
               >
                 <List size={18} color={colors.dark} strokeWidth={2} />
               </Pressable>
-              <View style={[styles.countPill, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <Text style={[styles.countText, { color: colors.dark }]}>
-                  {resultCount} {contentType === 'events' ? 'events' : 'spots'}
-                </Text>
+              <View style={styles.toggleWrapper}>
+                <ContentTypeToggle value={contentType} onChange={setContentType} />
               </View>
               <MapFiltersPill
                 active={filterDrawerOpen}
@@ -208,23 +206,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  countPill: {
+  toggleWrapper: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  countText: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    fontWeight: '600',
   },
   listViewButton: {
     width: 40,
@@ -249,7 +232,7 @@ const styles = StyleSheet.create({
   },
   searchAreaOverlay: {
     position: 'absolute',
-    top: 130,
+    top: 120,
     left: 0,
     right: 0,
     alignItems: 'center',

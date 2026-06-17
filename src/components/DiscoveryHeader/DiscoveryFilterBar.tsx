@@ -61,7 +61,7 @@ export function DiscoveryFilterBar({
 
   return (
     <View style={styles.container}>
-      <ContentTypeToggle value={applied.contentType} onChange={setContentType} />
+      <ContentTypeToggle value={applied.contentType} onChange={setContentType} minHeight={38} showIcons />
 
       <View style={styles.filterRow}>
         <DayTimeControls

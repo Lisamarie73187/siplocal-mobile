@@ -61,8 +61,6 @@ export function MapFilterDrawer({ open, onOpenChange, filters }: MapFilterDrawer
           ) : null}
         </View>
 
-        <ContentTypeToggle value={applied.contentType} onChange={setContentType} />
-
         <DayTimeControls
           applied={applied}
           setAppliedViewDay={setAppliedViewDay}
