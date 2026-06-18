@@ -7,7 +7,6 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { DEFAULT_TIMEZONE } from '@/lib/cityConfig'
 import { loadActiveCities, type CityOption } from '@/lib/cityApi'
@@ -26,17 +25,6 @@ export interface UseActiveCityResult {
   loading: boolean
   setActiveCity: (slug: string) => void
   setSearchedLocation: (location: SearchedLocation) => void
-}
-
-const ACTIVE_CITY_STORAGE_KEY = 'siplocal:active-city'
-
-interface StoredSelection {
-  type: 'city' | 'searched'
-  slug?: string
-  name?: string
-  latitude?: number
-  longitude?: number
-  timezone?: string
 }
 
 function toAdHocCityOption(location: SearchedLocation): CityOption {
@@ -62,36 +50,9 @@ export function ActiveCityProvider({ children }: { children: ReactNode }) {
 
     async function load(): Promise<void> {
       try {
-        const [loadedCities, storedRaw] = await Promise.all([
-          loadActiveCities(),
-          AsyncStorage.getItem(ACTIVE_CITY_STORAGE_KEY),
-        ])
-
+        const loadedCities = await loadActiveCities()
         if (cancelled) return
-
         setCities(loadedCities)
-
-        const stored = storedRaw ? (JSON.parse(storedRaw) as StoredSelection) : null
-        if (stored?.type === 'city' && stored.slug) {
-          const match = loadedCities.find((city) => city.slug === stored.slug)
-          if (match) {
-            setActiveCityState(match)
-          }
-        } else if (
-          stored?.type === 'searched' &&
-          stored.name &&
-          typeof stored.latitude === 'number' &&
-          typeof stored.longitude === 'number'
-        ) {
-          setActiveCityState(
-            toAdHocCityOption({
-              name: stored.name,
-              latitude: stored.latitude,
-              longitude: stored.longitude,
-              timezone: stored.timezone,
-            }),
-          )
-        }
       } catch (error) {
         logger.warn('Failed to load active cities', error)
       } finally {
@@ -112,31 +73,13 @@ export function ActiveCityProvider({ children }: { children: ReactNode }) {
     (slug: string): void => {
       const match = cities.find((city) => city.slug === slug)
       if (!match) return
-
       setActiveCityState(match)
-      AsyncStorage.setItem(ACTIVE_CITY_STORAGE_KEY, JSON.stringify({ type: 'city', slug })).catch(
-        (error: unknown) => {
-          logger.warn('Failed to persist active city', error)
-        },
-      )
     },
     [cities],
   )
 
   const setSearchedLocation = useCallback((location: SearchedLocation): void => {
     setActiveCityState(toAdHocCityOption(location))
-    AsyncStorage.setItem(
-      ACTIVE_CITY_STORAGE_KEY,
-      JSON.stringify({
-        type: 'searched',
-        name: location.name,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        timezone: location.timezone,
-      }),
-    ).catch((error: unknown) => {
-      logger.warn('Failed to persist searched location', error)
-    })
   }, [])
 
   const value = useMemo(

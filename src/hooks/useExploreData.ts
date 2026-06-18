@@ -28,6 +28,7 @@ export function useExploreData(options: UseExploreDataOptions = {}): UseExploreD
   const { markContentReady } = useAppReady()
   const { activeCity, loading: activeCityLoading } = useActiveCity()
   const citySlug = activeCity?.slug ?? ''
+
   const { venues: allVenues, loading: venuesLoading, error: venuesError, refetch: refetchVenues } =
     useVenues({ citySlug })
   const { events: allEvents, loading: eventsLoading, error: eventsError, refetch: refetchEvents } =

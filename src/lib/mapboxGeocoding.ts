@@ -48,6 +48,7 @@ export async function geocodeLocation(
     q: trimmed,
     access_token: accessToken,
     limit: '1',
+    country: 'US',
   })
 
   if (options.proximity) {
