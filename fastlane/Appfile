@@ -1,0 +1,4 @@
+app_identifier("com.siplocal.app")
+apple_id("lisamarieherzberg@gmail.com")
+itc_team_id(nil)
+team_id(nil)

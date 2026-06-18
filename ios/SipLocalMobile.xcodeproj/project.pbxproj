@@ -265,7 +265,7 @@
 				CODE_SIGN_ENTITLEMENTS = SipLocalMobile/SipLocalMobile.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 5C3QS59MCD;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = SipLocalMobile/Info.plist;
@@ -301,7 +301,7 @@
 				CODE_SIGN_ENTITLEMENTS = SipLocalMobile/SipLocalMobile.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 5C3QS59MCD;
 				INFOPLIST_FILE = SipLocalMobile/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;

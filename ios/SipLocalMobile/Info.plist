@@ -34,7 +34,7 @@
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<string>6</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -44,6 +44,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>GoldenHour uses your location to show distance to nearby happy hours.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>GoldenHour uses your location to show distance to nearby happy hours.</string>
 	<key>NSCameraUsageDescription</key>
